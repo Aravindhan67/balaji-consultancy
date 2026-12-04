@@ -1,46 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
-import { 
-  ShieldCheck, 
-  Search, 
-  ArrowRight, 
-  CheckCircle, 
-  PhoneCall, 
-  Sparkles, 
-  Wrench, 
-  Car, 
+import {
+  ShieldCheck,
+  ArrowRight,
+  PhoneCall,
   BadgePercent,
   Star,
-  Users,
-  ChevronRight,
-  MapPin,
   FileCheck,
   Check,
-  Award,
-  Layers,
-  Clock,
-  ThumbsUp,
   X,
   Plus,
-  MessageSquare,
-  Send
+  CheckCircle
 } from 'lucide-react';
 import { api } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
 import { ScrollReveal } from '../components/ScrollReveal';
-import { resolveImageUrl } from '../utils/imageUrl';
-import BlurText from '../components/BlurText';
-import EchoText from '../components/EchoText';
-import ShinyText from '../components/ShinyText';
-import SpotlightCard from '../components/SpotlightCard';
-import ShimmerButton from '../components/ShimmerButton';
 import BrandMarquee from '../components/BrandMarquee';
-import NumberTicker from '../components/NumberTicker';
-import Hero3DCanvas from '../components/Hero3DCanvas';
-import BorderBeam from '../components/BorderBeam';
-import Magnet from '../components/Magnet';
-import GradientText from '../components/GradientText';
 import HeroEditorial3D from '../components/HeroEditorial3D';
 
 const defaultReviews = [
@@ -117,99 +92,7 @@ export const Home = () => {
     comment: ''
   });
 
-  const [flightProgress, setFlightProgress] = useState(0);
-  const [flightDelta, setFlightDelta] = useState({ dx: 760, dy: 540 });
-  const [isDesktop, setIsDesktop] = useState(typeof window !== 'undefined' ? window.innerWidth >= 1024 : true);
-
-  const sourceWrapperRef = useRef(null);
-  const movingTractorRef = useRef(null);
-  const targetCardRef = useRef(null);
-
   const navigate = useNavigate();
-
-  // 3D Hero Parallax Motion Values
-  const heroMouseX = useMotionValue(0);
-  const heroMouseY = useMotionValue(0);
-  const smoothHeroX = useSpring(heroMouseX, { stiffness: 120, damping: 20 });
-  const smoothHeroY = useSpring(heroMouseY, { stiffness: 120, damping: 20 });
-  const heroRotateY = useTransform(smoothHeroX, [-0.5, 0.5], [-4, 4]);
-  const heroRotateX = useTransform(smoothHeroY, [-0.5, 0.5], [3, -3]);
-
-  const handleHeroMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    heroMouseX.set((e.clientX - rect.left) / rect.width - 0.5);
-    heroMouseY.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const handleHeroMouseLeave = () => {
-    heroMouseX.set(0);
-    heroMouseY.set(0);
-  };
-
-  useEffect(() => {
-    let animationFrameId;
-
-    const updateGeometry = () => {
-      if (typeof window === 'undefined') return;
-      const desktop = window.innerWidth >= 1024;
-      setIsDesktop(desktop);
-
-      if (!desktop) {
-        setFlightProgress(0);
-        return;
-      }
-
-      if (sourceWrapperRef.current && targetCardRef.current) {
-        const sRect = sourceWrapperRef.current.getBoundingClientRect();
-        const tRect = targetCardRef.current.getBoundingClientRect();
-        const dx = tRect.left - sRect.left;
-        const dy = (tRect.top + window.scrollY) - (sRect.top + window.scrollY);
-
-        if (dx > 50 && dy > 50) {
-          setFlightDelta({ dx, dy });
-        }
-      }
-    };
-
-    updateGeometry();
-    window.addEventListener('resize', updateGeometry);
-
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-
-      cancelAnimationFrame(animationFrameId);
-      animationFrameId = requestAnimationFrame(() => {
-        // Tractor card flight: moves down and across diagonally directly into Card 3 on the right
-        if (window.innerWidth >= 1024 && sourceWrapperRef.current && targetCardRef.current) {
-          const sRect = sourceWrapperRef.current.getBoundingClientRect();
-          const tRect = targetCardRef.current.getBoundingClientRect();
-
-          const sourceTopDoc = sRect.top + scrollY;
-          const targetTopDoc = tRect.top + scrollY;
-
-          // Start flight as Section 2 passes into viewing range
-          const flightStart = sourceTopDoc - (window.innerHeight * 0.45);
-          // End flight when Card 3 reaches viewing position
-          const flightEnd = targetTopDoc - (window.innerHeight * 0.42);
-
-          if (flightEnd > flightStart) {
-            const p = Math.min(Math.max((scrollY - flightStart) / (flightEnd - flightStart), 0), 1);
-            setFlightProgress(p);
-          }
-        } else {
-          setFlightProgress(0);
-        }
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', updateGeometry);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, []);
 
   useEffect(() => {
     const fetchFeatured = async () => {
@@ -307,24 +190,6 @@ export const Home = () => {
     }
   };
 
-  // Update geometry measurements whenever featured products load or screen changes
-  useEffect(() => {
-    if (!loading && typeof window !== 'undefined') {
-      const timer = setTimeout(() => {
-        if (sourceWrapperRef.current && targetCardRef.current && window.innerWidth >= 1024) {
-          const sRect = sourceWrapperRef.current.getBoundingClientRect();
-          const tRect = targetCardRef.current.getBoundingClientRect();
-          const dx = tRect.left - sRect.left;
-          const dy = (tRect.top + window.scrollY) - (sRect.top + window.scrollY);
-          if (dx > 50 && dy > 50) {
-            setFlightDelta({ dx, dy });
-          }
-        }
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, [loading]);
-
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const query = new URLSearchParams();
@@ -359,214 +224,109 @@ export const Home = () => {
         <BrandMarquee speed={32} />
       </section>
 
-      {/* 2. WHY BALAJI VEHICLE CONSULTANCY - 4 CLEAN PILLARS + DYNAMIC SCROLL TRACTOR */}
+      {/* 2. WHY BALAJI VEHICLE CONSULTANCY - 4 CLEAN PILLARS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <div className="inline-block text-[11px] font-bold tracking-wider uppercase bg-[#EAE3D7] px-4 py-1.5 rounded-full mb-2 border border-[#DCD4C7]">
-              <GradientText colors={['#2E7D32', '#111111', '#D97706', '#2E7D32']} animationSpeed={6}>
-                Zero Fraud • 100% Verified Consulting
-              </GradientText>
-            </div>
-            <h2 className="font-heading font-black text-2xl sm:text-4xl text-[#111111] tracking-tight flex justify-center">
-              <BlurText
-                text="Why Indian Farmers & Drivers Trust Balaji"
-                delay={50}
-                stepDuration={0.3}
-                className="justify-center text-center"
-              />
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="inline-block text-[11px] font-semibold tracking-wide text-[#2E7D32] bg-[#EAF3EB] px-3.5 py-1 rounded-full mb-2.5 border border-[#C8E0CD]">
+              Zero Fraud • Verified Consulting
+            </span>
+            <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111] tracking-tight">
+              Why Indian Farmers &amp; Drivers Trust Balaji
             </h2>
-            <p className="text-[#6B665F] text-xs sm:text-sm mt-2 leading-relaxed max-w-2xl mx-auto">
-              Buying or selling a pre-owned tractor or vehicle shouldn't feel like a gamble. We protect your hard-earned money with technical rigour and official legal documentation.
+            <p className="text-[#6B665F] text-sm mt-2 leading-relaxed">
+              Buying or selling a pre-owned tractor or vehicle shouldn't feel like a gamble. We protect your money with mechanical checks and clear legal documentation.
             </p>
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative">
-          {/* Left Column: Dynamic Tractor Image that moves with scroll down toward product cards */}
-          <div className="lg:col-span-5 relative" ref={sourceWrapperRef}>
-            {/* Background ghost / slot left in Section 2 when tractor flies to right card */}
-            <div className="hidden lg:flex flex-col items-center justify-center p-6 rounded-3xl border-2 border-dashed border-[#E3DBD0] bg-[#FAF8F5] min-h-[350px] text-center pointer-events-none">
-              <div className="w-12 h-12 rounded-full bg-[#EAE3D7] text-[#111111] flex items-center justify-center mb-3">
-                <CheckCircle className="w-6 h-6" />
-              </div>
-              <span className="text-sm font-heading font-bold text-[#111111]">
-                Mahindra 575 DI Sarpanch
-              </span>
-              <span className="text-xs text-[#6B665F] mt-1 max-w-[220px]">
-                Pre-owned vehicle certified by our mechanics and moved to live yard stock below
-              </span>
-              <div className="mt-4 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#111111] bg-white px-3 py-1 rounded-full border border-[#E3DBD0]">
-                <span>Moved to Right Card Below</span>
-                <ArrowRight className="w-3 h-3" />
-              </div>
-            </div>
-
-            {/* Flying / Moving Card */}
-            <div 
-              ref={movingTractorRef}
-              className={`will-change-transform ${
-                isDesktop ? 'lg:absolute lg:inset-0 z-30' : 'relative z-10'
-              }`}
-              style={{
-                transform: isDesktop && flightProgress > 0
-                  ? `translate3d(${flightProgress * flightDelta.dx}px, ${flightProgress * flightDelta.dy}px, 0) scale(${1 - flightProgress * 0.06})`
-                  : 'none',
-                opacity: isDesktop && flightProgress >= 0.95 
-                  ? Math.max(1 - (flightProgress - 0.95) * 20, 0) 
-                  : 1,
-                pointerEvents: isDesktop && flightProgress > 0.05 ? 'none' : 'auto',
-                transition: 'transform 0.08s ease-out, opacity 0.15s ease-out'
-              }}
-            >
-              <div className="taste-card bg-white p-4 rounded-3xl border border-[#E3DBD0] shadow-sm hover:border-[#111111] transition-all relative overflow-hidden group">
-                <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#FAF8F5] relative">
-                  <img
-                    src={resolveImageUrl('/static-uploads/tractor-mahindra-575.jpg')}
-                    alt="Verified Pre-Owned Tractor"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                  <div className="absolute top-3 left-3 bg-[#2E7D32] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
-                    <ShieldCheck className="w-3 h-3 text-white" />
-                    <span>Auto &amp; Agro Inspected</span>
-                  </div>
-                  <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md text-[#111111] text-[11px] font-bold px-3 py-1.5 rounded-full border border-[#E3DBD0]">
-                    <span>Mahindra 575 DI (45 HP)</span>
-                  </div>
-                  <div className="absolute bottom-3 right-3 bg-[#2E7D32] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
-                    <span>{flightProgress > 0.05 ? 'Moving to Card...' : 'Yard Stock'}</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <ScrollReveal delay={50}>
+            <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] h-full flex flex-col justify-between hover:border-[#2E7D32]/60 transition-colors">
+              <div>
+                <div className="w-10 h-10 rounded-xl bg-[#FAF8F5] text-[#2E7D32] flex items-center justify-center mb-4 border border-[#E3DBD0]">
+                  <ShieldCheck className="w-5 h-5" />
                 </div>
-
-                <div className="mt-3.5 px-1 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-heading font-bold text-[#111111] block text-sm">
-                      Field-Tested Workhorse
-                    </span>
-                    <span className="text-[#6B665F] text-[11px]">
-                      Zero blow-by • 1,600 kg hydraulic lift certified
-                    </span>
-                  </div>
-                  <a
-                    href="#featured-tractors"
-                    className="taste-btn shrink-0 inline-flex items-center gap-1 bg-[#FAF8F5] hover:bg-[#2E7D32] hover:text-white text-[#111111] text-[11px] font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors"
-                  >
-                    <span>View in Stock</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </a>
-                </div>
+                <h3 className="font-heading font-bold text-[#111111] text-base mb-1.5">
+                  120-Point Inspection
+                </h3>
+                <p className="text-xs text-[#6B665F] leading-relaxed">
+                  Every engine compression, hydraulic draft lift, PTO spline, car chassis, and meter reading is tested by our mechanics.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-[#F0EBE3] text-xs font-medium text-[#111111] flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#2E7D32]" />
+                Field-tested guarantee
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          {/* Right Column: 4 Clean Pillars */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-            <ScrollReveal delay={50}>
-              <SpotlightCard
-                spotlightColor="rgba(46, 125, 50, 0.08)"
-                className="taste-card bg-white p-6 rounded-2xl border border-[#E3DBD0] h-full flex flex-col justify-between hover:border-[#111111]"
-              >
-                <div>
-                  <div className="w-11 h-11 rounded-full bg-[#FAF8F5] text-[#111111] flex items-center justify-center mb-4 border border-[#E3DBD0]">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-heading font-bold text-[#111111] text-base mb-2">
-                    <NumberTicker value={120} suffix="-Point" /> Inspection
-                  </h3>
-                  <p className="text-xs text-[#6B665F] leading-relaxed font-normal">
-                    Every engine compression, hydraulic draft lift, PTO spline, car chassis, and meter reading is rigorously tested by our certified mechanics.
-                  </p>
+          <ScrollReveal delay={100}>
+            <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] h-full flex flex-col justify-between hover:border-[#2E7D32]/60 transition-colors">
+              <div>
+                <div className="w-10 h-10 rounded-xl bg-[#FAF8F5] text-[#2E7D32] flex items-center justify-center mb-4 border border-[#E3DBD0]">
+                  <FileCheck className="w-5 h-5" />
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#F0EBE3] text-[11px] font-bold text-[#111111] flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-[#111111]" />
-                  Field-tested guarantee
-                </div>
-              </SpotlightCard>
-            </ScrollReveal>
+                <h3 className="font-heading font-bold text-[#111111] text-base mb-1.5">Guaranteed RC &amp; NOC</h3>
+                <p className="text-xs text-[#6B665F] leading-relaxed">
+                  We check Vahan records, clear bank hypothecation, and handle all Form 29/30 and interstate NOC transfer paperwork.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-[#F0EBE3] text-xs font-medium text-[#111111] flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#2E7D32]" />
+                100% legal ownership
+              </div>
+            </div>
+          </ScrollReveal>
 
-            <ScrollReveal delay={120}>
-              <SpotlightCard
-                spotlightColor="rgba(46, 125, 50, 0.08)"
-                className="taste-card bg-white p-6 rounded-2xl border border-[#E3DBD0] h-full flex flex-col justify-between hover:border-[#111111]"
-              >
-                <div>
-                  <div className="w-11 h-11 rounded-full bg-[#FAF8F5] text-[#111111] flex items-center justify-center mb-4 border border-[#E3DBD0]">
-                    <FileCheck className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-heading font-bold text-[#111111] text-base mb-2">Guaranteed RC &amp; NOC</h3>
-                  <p className="text-xs text-[#6B665F] leading-relaxed font-normal">
-                    We check national Vahan records, clear bank hypothecation, and handle all Form 29/30 and interstate NOC transfer paperwork.
-                  </p>
+          <ScrollReveal delay={150}>
+            <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] h-full flex flex-col justify-between hover:border-[#2E7D32]/60 transition-colors">
+              <div>
+                <div className="w-10 h-10 rounded-xl bg-[#FAF8F5] text-[#2E7D32] flex items-center justify-center mb-4 border border-[#E3DBD0]">
+                  <ShieldCheck className="w-5 h-5" />
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#F0EBE3] text-[11px] font-bold text-[#111111] flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-[#111111]" />
-                  <NumberTicker value={100} suffix="%" /> legal ownership
-                </div>
-              </SpotlightCard>
-            </ScrollReveal>
+                <h3 className="font-heading font-bold text-[#111111] text-base mb-1.5">Field-Tested Trials</h3>
+                <p className="text-xs text-[#6B665F] leading-relaxed">
+                  Bring your own mechanic to test-drive any tractor or commercial vehicle at our Salem-Coimbatore NH yard under real load.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-[#F0EBE3] text-xs font-medium text-[#111111] flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#2E7D32]" />
+                Full transparency
+              </div>
+            </div>
+          </ScrollReveal>
 
-            <ScrollReveal delay={190}>
-              <SpotlightCard
-                spotlightColor="rgba(46, 125, 50, 0.08)"
-                className="taste-card bg-white p-6 rounded-2xl border border-[#E3DBD0] h-full flex flex-col justify-between hover:border-[#111111]"
-              >
-                <div>
-                  <div className="w-11 h-11 rounded-full bg-[#FAF8F5] text-[#111111] flex items-center justify-center mb-4 border border-[#E3DBD0]">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-heading font-bold text-[#111111] text-base mb-2">Field-Tested Trials</h3>
-                  <p className="text-xs text-[#6B665F] leading-relaxed font-normal">
-                    Bring your own mechanic to test-drive any tractor or commercial vehicle at our Salem-Coimbatore NH yard under real load before buying.
-                  </p>
+          <ScrollReveal delay={200}>
+            <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] h-full flex flex-col justify-between hover:border-[#2E7D32]/60 transition-colors">
+              <div>
+                <div className="w-10 h-10 rounded-xl bg-[#FAF8F5] text-[#2E7D32] flex items-center justify-center mb-4 border border-[#E3DBD0]">
+                  <BadgePercent className="w-5 h-5" />
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#F0EBE3] text-[11px] font-bold text-[#111111] flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-[#111111]" />
-                  Full transparency guarantee
-                </div>
-              </SpotlightCard>
-            </ScrollReveal>
-
-            <ScrollReveal delay={260}>
-              <SpotlightCard
-                spotlightColor="rgba(46, 125, 50, 0.08)"
-                className="taste-card bg-white p-6 rounded-2xl border border-[#E3DBD0] h-full flex flex-col justify-between hover:border-[#111111]"
-              >
-                <div>
-                  <div className="w-11 h-11 rounded-full bg-[#FAF8F5] text-[#111111] flex items-center justify-center mb-4 border border-[#E3DBD0]">
-                    <BadgePercent className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-heading font-bold text-[#111111] text-base mb-2">Instant Spot Cash</h3>
-                  <p className="text-xs text-[#6B665F] leading-relaxed font-normal">
-                    Selling your tractor or utility vehicle? Receive immediate spot cash bank transfer on verification with zero middleman broker fees.
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[#F0EBE3] text-[11px] font-bold text-[#111111] flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-[#111111]" />
-                  Same-day settlement
-                </div>
-              </SpotlightCard>
-            </ScrollReveal>
-          </div>
+                <h3 className="font-heading font-bold text-[#111111] text-base mb-1.5">Instant Spot Cash</h3>
+                <p className="text-xs text-[#6B665F] leading-relaxed">
+                  Selling your tractor or utility vehicle? Receive immediate bank transfer on verification with zero middleman broker fees.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-[#F0EBE3] text-xs font-medium text-[#111111] flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#2E7D32]" />
+                Same-day settlement
+              </div>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
-      {/* 3. FEATURED TRACTORS (SCROLL REVEAL) */}
+      {/* 3. FEATURED TRACTORS */}
       <section id="featured-tractors" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-6 gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#2E7D32] bg-[#EAF3EB] px-3.5 py-1 rounded-full mb-2 border border-[#C8E0CD]">
-                🚜 Auto &amp; Agro Consultancy • Agricultural Tractors
-              </div>
-              <h2 className="font-heading font-black text-2xl sm:text-3xl text-[#111111]">
-                <BlurText
-                  text="Featured Verified Pre-Owned Tractors"
-                  delay={50}
-                  stepDuration={0.3}
-                  className="justify-start"
-                />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2E7D32] bg-[#EAF3EB] px-3 py-1 rounded-full mb-2 border border-[#C8E0CD]">
+                Agricultural Tractors
+              </span>
+              <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111]">
+                Featured Verified Pre-Owned Tractors
               </h2>
               <p className="text-xs sm:text-sm text-[#6B665F] mt-1">
                 Popular Indian models from Mahindra, Swaraj, John Deere, and Sonalika tested and ready for agricultural operations.
@@ -574,7 +334,7 @@ export const Home = () => {
             </div>
             <Link
               to="/products?category=tractor"
-              className="taste-btn inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:bg-[#2E7D32] hover:text-white bg-white px-5 py-2 rounded-full border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:bg-[#2E7D32] hover:text-white bg-white px-5 py-2.5 rounded-xl border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors shrink-0"
             >
               View All Tractors
               <ArrowRight className="w-3.5 h-3.5" />
@@ -590,41 +350,25 @@ export const Home = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {tractors.map((item, idx) => {
-              const isTargetCard = idx === 2 || (idx === tractors.length - 1 && idx > 0);
-              const isDocked = isTargetCard && isDesktop && flightProgress >= 0.88;
-
-              return (
-                <div
-                  key={item._id}
-                  ref={isTargetCard ? targetCardRef : null}
-                  className="relative transition-all duration-300 rounded-2xl"
-                >
-                  <ScrollReveal delay={idx * 100}>
-                    <ProductCard product={item} />
-                  </ScrollReveal>
-                </div>
-              );
-            })}
+            {tractors.map((item, idx) => (
+              <ScrollReveal key={item._id} delay={idx * 80}>
+                <ProductCard product={item} />
+              </ScrollReveal>
+            ))}
           </div>
         )}
       </section>
 
-      {/* 5. FEATURED CARS & UTILITY VEHICLES (SCROLL REVEAL) */}
+      {/* 4. FEATURED CARS & UTILITY VEHICLES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-6 gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#111111] bg-[#EAE3D7] px-3.5 py-1 rounded-full mb-2 border border-[#DCD4C7]">
-                🚗 Commercial &amp; Family Utility Vehicles
-              </div>
-              <h2 className="font-heading font-black text-2xl sm:text-3xl text-[#111111]">
-                <BlurText
-                  text="Verified Pre-Owned Cars & Bolero Pickups"
-                  delay={50}
-                  stepDuration={0.3}
-                  className="justify-start"
-                />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#111111] bg-[#EAE3D7] px-3 py-1 rounded-full mb-2 border border-[#DCD4C7]">
+                Commercial &amp; Family Utility Vehicles
+              </span>
+              <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111]">
+                Verified Pre-Owned Cars &amp; Bolero Pickups
               </h2>
               <p className="text-xs sm:text-sm text-[#6B665F] mt-1">
                 Top models like Bolero Maxi Truck, Swift, i20, and Nexon with certified single-owner records and clean titles.
@@ -632,7 +376,7 @@ export const Home = () => {
             </div>
             <Link
               to="/products?category=car"
-              className="taste-btn inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:bg-[#2E7D32] hover:text-white bg-white px-5 py-2 rounded-full border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:bg-[#2E7D32] hover:text-white bg-white px-5 py-2.5 rounded-xl border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors shrink-0"
             >
               View All Utility Cars
               <ArrowRight className="w-3.5 h-3.5" />
@@ -649,7 +393,7 @@ export const Home = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {cars.map((item, idx) => (
-              <ScrollReveal key={item._id} delay={idx * 100}>
+              <ScrollReveal key={item._id} delay={idx * 80}>
                 <ProductCard product={item} />
               </ScrollReveal>
             ))}
@@ -657,14 +401,14 @@ export const Home = () => {
         )}
       </section>
 
-      {/* 8. 4-STEP VEHICLE CONSULTING PROCESS (SCROLL REVEAL) */}
+      {/* 5. 4-STEP VEHICLE CONSULTING PROCESS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#111111] bg-[#EAE3D7] px-4 py-1.5 rounded-full border border-[#DCD4C7]">
-              Clear 4-Step Process
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="text-[11px] font-semibold text-[#111111] bg-[#EAE3D7] px-3.5 py-1 rounded-full border border-[#DCD4C7]">
+              4-Step Process
             </span>
-            <h2 className="font-heading font-black text-2xl sm:text-4xl text-[#111111] mt-2">
+            <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111] mt-2.5">
               How Balaji Vehicle Consultancy Works
             </h2>
             <p className="text-xs sm:text-sm text-[#6B665F] mt-2">
@@ -673,7 +417,7 @@ export const Home = () => {
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
           {[
             {
               num: '1',
@@ -696,14 +440,14 @@ export const Home = () => {
               desc: 'Take delivery with full peace of mind, verified RC papers, and dedicated post-sale yard support.'
             }
           ].map((step, idx) => (
-            <ScrollReveal key={step.num} delay={idx * 80}>
-              <div className="taste-card bg-white p-6 rounded-2xl border border-[#E3DBD0] text-center relative h-full flex flex-col justify-between">
+            <ScrollReveal key={step.num} delay={idx * 70}>
+              <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] text-center h-full flex flex-col justify-between">
                 <div>
-                  <div className="w-10 h-10 rounded-full bg-[#2E7D32] text-white font-heading font-black text-sm flex items-center justify-center mx-auto mb-4 shadow-sm">
+                  <div className="w-9 h-9 rounded-full bg-[#2E7D32] text-white font-heading font-bold text-sm flex items-center justify-center mx-auto mb-4">
                     {step.num}
                   </div>
-                  <h4 className="font-heading font-bold text-[#111111] text-base mb-1.5">{step.title}</h4>
-                  <p className="text-xs text-[#6B665F] leading-relaxed font-normal">
+                  <h4 className="font-heading font-semibold text-[#111111] text-base mb-1.5">{step.title}</h4>
+                  <p className="text-xs text-[#6B665F] leading-relaxed">
                     {step.desc}
                   </p>
                 </div>
@@ -713,22 +457,17 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* 10. REAL CUSTOMER EXPERIENCES (SCROLL REVEAL) - WARM SAND SUPRO WALL */}
+      {/* 6. REAL CUSTOMER EXPERIENCES */}
       <section id="customer-reviews" className="bg-[#EFE9DF] py-16 border-y border-[#E3DBD0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#111111] bg-[#FAF8F5] px-3.5 py-1 rounded-full border border-[#E3DBD0]">
-                  Verified Customer Testimonials
+                <span className="text-[11px] font-semibold text-[#111111] bg-[#FAF8F5] px-3.5 py-1 rounded-full border border-[#E3DBD0]">
+                  Customer Testimonials
                 </span>
-                <h2 className="font-heading font-black text-2xl sm:text-4xl text-[#111111] mt-2">
-                  <BlurText
-                    text="Trusted by 5,800+ Farmers & Vehicle Owners"
-                    delay={50}
-                    stepDuration={0.3}
-                    className="justify-start"
-                  />
+                <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111] mt-2.5">
+                  Trusted by 5,800+ Farmers &amp; Vehicle Owners
                 </h2>
                 <p className="text-xs sm:text-sm text-[#6B665F] mt-1 max-w-xl">
                   Real feedback from farmers, transport operators, and families who bought or sold vehicles with Balaji Consultancy.
@@ -736,25 +475,24 @@ export const Home = () => {
               </div>
 
               {/* Action Button: Write a Review */}
-              <div className="shrink-0 flex items-center gap-3">
-                <ShimmerButton
+              <div className="shrink-0">
+                <button
                   type="button"
-                  variant="primary"
                   onClick={() => setIsReviewModalOpen(true)}
-                  className="py-3 px-6"
+                  className="inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#236628] text-white font-semibold text-xs px-5 py-3 rounded-xl transition-colors cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 stroke-[3]" />
+                  <Plus className="w-4 h-4" />
                   <span>Write a Customer Review</span>
-                </ShimmerButton>
+                </button>
               </div>
             </div>
           </ScrollReveal>
 
           {/* Toast Notification when a review is added */}
           {reviewSuccessMsg && (
-            <div className="mb-6 p-4 rounded-2xl bg-white border border-[#E3DBD0] text-[#111111] text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 animate-fade-in">
+            <div className="mb-6 p-4 rounded-2xl bg-white border border-[#E3DBD0] text-[#111111] text-xs sm:text-sm font-semibold flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <CheckCircle className="w-5 h-5 text-[#111111] shrink-0" />
+                <CheckCircle className="w-5 h-5 text-[#2E7D32] shrink-0" />
                 <span>{reviewSuccessMsg}</span>
               </div>
               <button 
@@ -774,16 +512,14 @@ export const Home = () => {
               const isJustAdded = rev._id === newReviewId;
 
               return (
-                <ScrollReveal key={rev._id || idx} delay={Math.min(idx * 70, 300)}>
-                  <SpotlightCard
-                    spotlightColor="rgba(46, 125, 50, 0.07)"
-                    className={`taste-card bg-white p-6 rounded-2xl border transition-all flex flex-col justify-between h-full relative hover:border-[#111111] ${
-                      isJustAdded ? 'border-[#111111] ring-2 ring-[#111111]/20' : 'border-[#E3DBD0]'
+                <ScrollReveal key={rev._id || idx} delay={Math.min(idx * 60, 240)}>
+                  <div
+                    className={`bg-white p-6 rounded-2xl border transition-colors flex flex-col justify-between h-full relative hover:border-[#2E7D32]/60 ${
+                      isJustAdded ? 'border-[#2E7D32] ring-2 ring-[#2E7D32]/20' : 'border-[#E3DBD0]'
                     }`}
                   >
                     {isJustAdded && (
-                      <span className="absolute -top-3 right-4 bg-[#111111] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-white" />
+                      <span className="absolute -top-3 right-4 bg-[#2E7D32] text-white text-[10px] font-semibold px-3 py-0.5 rounded-full">
                         Just Added
                       </span>
                     )}
@@ -800,31 +536,31 @@ export const Home = () => {
                           ))}
                         </div>
                         {rev.vehicleOrService && (
-                          <span className="text-[10px] font-semibold text-[#111111] bg-[#FAF8F5] px-2.5 py-0.5 rounded-full border border-[#E3DBD0]">
+                          <span className="text-[11px] font-medium text-[#111111] bg-[#FAF8F5] px-2.5 py-0.5 rounded-full border border-[#E3DBD0]">
                             {rev.vehicleOrService}
                           </span>
                         )}
                       </div>
 
                       {/* Comment */}
-                      <p className="text-xs text-[#555048] leading-relaxed italic font-normal">
+                      <p className="text-xs sm:text-[13px] text-[#555048] leading-relaxed">
                         "{rev.comment}"
                       </p>
                     </div>
 
                     {/* Customer Info */}
                     <div className="mt-4 pt-4 border-t border-[#F0EBE3] flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full font-bold flex items-center justify-center text-xs bg-[#FAF8F5] text-[#111111] border border-[#E3DBD0] shrink-0">
+                      <div className="w-9 h-9 rounded-full font-semibold flex items-center justify-center text-xs bg-[#FAF8F5] text-[#111111] border border-[#E3DBD0] shrink-0">
                         {initials}
                       </div>
                       <div className="overflow-hidden">
-                        <div className="font-bold text-[#111111] text-xs truncate">{rev.name}</div>
+                        <div className="font-semibold text-[#111111] text-xs truncate">{rev.name}</div>
                         <div className="text-[11px] text-[#8C857B] truncate">
                           {rev.role}{rev.location ? `, ${rev.location}` : ''}
                         </div>
                       </div>
                     </div>
-                  </SpotlightCard>
+                  </div>
                 </ScrollReveal>
               );
             })}
@@ -832,79 +568,35 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* 10. INTERACTIVE YARD EXPERIENCE (REACT BITS ECHOTEXT) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
-        <ScrollReveal>
-          <div className="bg-gradient-to-b from-[#FAF8F5] to-white rounded-3xl px-4 py-8 sm:p-12 text-center border border-[#E3DBD0] relative overflow-hidden shadow-xs">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest bg-[#EAF3EB] text-[#2E7D32] px-3.5 py-1.5 rounded-full border border-[#C8E0CD] mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-[#2E7D32]" />
-              <ShinyText variant="green">Direct Yard Atmosphere</ShinyText>
-            </div>
-            
-            <div className="py-3 sm:py-4 px-1 cursor-pointer overflow-hidden flex items-center justify-center select-none w-full" title="Click or hover to experience interactive motion echoes">
-              <EchoText
-                text="DIRECT YARD DEALS"
-                echoes={10}
-                lag={0.22}
-                offset={24}
-                direction="right"
-                fade={0.68}
-                blur={2.5}
-                tint="#2E7D32"
-                echoStyle="outline"
-                echoScale={1.05}
-                mode="both"
-                trail="pointer"
-                clickBurst={true}
-                cursorRadius={300}
-                fontSize="clamp(1.35rem, 6vw, 4.5rem)"
-                fontWeight={900}
-                color="#111111"
-                className="text-center"
-              />
-            </div>
-
-            <p className="text-xs sm:text-sm text-[#6B665F] max-w-xl mx-auto mt-2 leading-relaxed">
-              Hover your cursor or click on the text above to release motion waves. Every tractor &amp; vehicle in our yard is 100% verified with zero middleman commissions.
-            </p>
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* 11. FINAL CALL TO ACTION (SCROLL REVEAL + BORDERBEAM + MAGNET) */}
+      {/* 7. FINAL CALL TO ACTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <ScrollReveal>
-          <div className="bg-white rounded-3xl p-8 sm:p-14 text-[#111111] text-center relative overflow-hidden border border-[#E3DBD0]">
-            <BorderBeam size={260} duration={10} borderWidth={2} colorFrom="#2E7D32" colorTo="#D97706" />
-            <div className="relative z-10 max-w-2xl mx-auto space-y-5">
-              <span className="text-[10px] font-bold uppercase tracking-widest bg-[#EAE3D7] border border-[#DCD4C7] px-4 py-1.5 rounded-full inline-block">
-                <GradientText colors={['#2E7D32', '#111111', '#D97706', '#2E7D32']} animationSpeed={5}>
-                  Get Started Today
-                </GradientText>
+          <div className="bg-white rounded-3xl p-8 sm:p-12 text-[#111111] text-center border border-[#E3DBD0]">
+            <div className="max-w-2xl mx-auto space-y-4">
+              <span className="text-[11px] font-semibold text-[#2E7D32] bg-[#EAF3EB] border border-[#C8E0CD] px-3.5 py-1 rounded-full inline-block">
+                Get Started Today
               </span>
-              <h2 className="font-heading font-black text-2xl sm:text-4xl text-[#111111]">
+              <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111]">
                 Ready to Buy or Sell a Certified Vehicle?
               </h2>
               <p className="text-[#6B665F] text-xs sm:text-sm leading-relaxed">
-                Connect with our certified vehicle consultants for immediate valuation or yard visits across India.
+                Connect with our vehicle consultants for an honest market valuation or yard visit across India.
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-                <Magnet padding={40} magnetStrength={4}>
-                  <Link to="/quotation">
-                    <ShimmerButton variant="primary" className="py-3.5 px-8">
-                      <span>Request Free Quotation</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </ShimmerButton>
-                  </Link>
-                </Magnet>
-                <Magnet padding={40} magnetStrength={4}>
-                  <a href="tel:+918124336369">
-                    <ShimmerButton variant="light" className="py-3.5 px-7">
-                      <PhoneCall className="w-4 h-4" />
-                      <span>Call Yard (+91 81243 36369)</span>
-                    </ShimmerButton>
-                  </a>
-                </Magnet>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <Link
+                  to="/quotation"
+                  className="inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#236628] text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors"
+                >
+                  <span>Request Free Quotation</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <a
+                  href="tel:+918124336369"
+                  className="inline-flex items-center gap-2 bg-[#FAF8F5] hover:bg-[#EAE3D7] text-[#111111] font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl border border-[#E3DBD0] transition-colors"
+                >
+                  <PhoneCall className="w-4 h-4 text-[#2E7D32]" />
+                  <span>Call Yard (+91 81243 36369)</span>
+                </a>
               </div>
             </div>
           </div>
