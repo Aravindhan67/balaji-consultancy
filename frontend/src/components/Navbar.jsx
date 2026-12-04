@@ -4,8 +4,6 @@ import { motion } from 'motion/react';
 import { Logo } from './Logo';
 import { PhoneCall, Menu } from 'lucide-react';
 import { GoogleTranslate } from './GoogleTranslate';
-import { ShinyText } from './ShinyText';
-import { ShimmerButton } from './ShimmerButton';
 
 export const Navbar = ({ onOpenSideDrawer }) => {
   const location = useLocation();
@@ -31,8 +29,8 @@ export const Navbar = ({ onOpenSideDrawer }) => {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center justify-center gap-2 flex-wrap">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
-            <span className="font-bold uppercase tracking-wider text-[11px]">
-              <ShinyText variant="light">Auto &amp; Agro Consultancy</ShinyText>
+            <span className="font-semibold tracking-wide text-[11px]">
+              Auto &amp; Agro Consultancy
             </span>
             <span className="text-emerald-200 hidden sm:inline">•</span>
             <span className="text-emerald-100 hidden sm:inline">Certified Pre-Owned Tractors &amp; Commercial Vehicles</span>
@@ -84,17 +82,13 @@ export const Navbar = ({ onOpenSideDrawer }) => {
 
           {/* Right Action CTAs */}
           <div className="hidden sm:flex items-center gap-3 shrink-0">
-            <a href="tel:+918124336369" title="Direct Yard Call">
-              <ShimmerButton
-                variant="primary"
-                shimmerColor="rgba(255, 255, 255, 0.45)"
-                className="py-2 px-4 text-xs xl:text-sm font-semibold whitespace-nowrap shadow-none tracking-wide"
-              >
-                <div className="w-5 h-5 rounded-full bg-white/15 text-white flex items-center justify-center shrink-0">
-                  <PhoneCall className="w-3 h-3 text-white" />
-                </div>
-                <span>+91 81243 36369</span>
-              </ShimmerButton>
+            <a
+              href="tel:+918124336369"
+              title="Direct Yard Call"
+              className="inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#236628] text-white py-2 px-4 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors"
+            >
+              <PhoneCall className="w-3.5 h-3.5 text-white shrink-0" />
+              <span>+91 81243 36369</span>
             </a>
           </div>
 

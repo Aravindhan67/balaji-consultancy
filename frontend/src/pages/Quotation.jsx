@@ -10,13 +10,8 @@ import {
   Clock, 
   AlertCircle,
   Camera,
-  X,
-  Sparkles
+  X
 } from 'lucide-react';
-import BlurText from '../components/BlurText';
-import ShinyText from '../components/ShinyText';
-import SpotlightCard from '../components/SpotlightCard';
-import ShimmerButton from '../components/ShimmerButton';
 
 export const Quotation = () => {
   const [formData, setFormData] = useState({
@@ -98,20 +93,14 @@ export const Quotation = () => {
   return (
     <div className="min-h-screen bg-[#F5F1EB] py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* Header Banner - Supro Minimalist Card */}
-        <div className="bg-white rounded-2xl p-8 sm:p-12 relative overflow-hidden border border-[#E3DBD0] shadow-sm">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#2E7D32] uppercase tracking-wider bg-[#EAF3EB] px-3.5 py-1.5 rounded-full border border-[#C8E0CD]">
-              <Sparkles className="w-3.5 h-3.5 text-[#2E7D32]" />
+        {/* Header Banner */}
+        <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#E3DBD0]">
+          <div className="max-w-3xl space-y-3">
+            <span className="inline-block text-[11px] font-semibold text-[#2E7D32] bg-[#EAF3EB] px-3.5 py-1 rounded-full border border-[#C8E0CD]">
               Auto &amp; Agro Consultancy • Free Vehicle Valuation
-            </div>
-            <h1 className="font-heading font-extrabold text-2xl sm:text-4xl text-[#111111] tracking-tight">
-              <BlurText
-                text="Sell Your Tractor or Car at Fair Market Value."
-                delay={50}
-                stepDuration={0.3}
-                className="justify-start"
-              />
+            </span>
+            <h1 className="font-heading font-bold text-2xl sm:text-4xl text-[#111111] tracking-tight">
+              Sell Your Tractor or Car at Fair Market Value.
             </h1>
             <p className="text-[#6B665F] text-xs sm:text-sm leading-relaxed">
               Need an authentic price valuation or looking to sell your pre-owned vehicle fast? Fill in your machine details below. Our valuation team analyzes current mandi rates, RTO depreciation, and mechanical condition to deliver an authentic spot cash offer.
@@ -407,22 +396,21 @@ export const Quotation = () => {
                   </div>
                 )}
 
-                <ShimmerButton
+                <button
                   type="submit"
-                  variant="primary"
                   disabled={submitting}
-                  className="w-full py-4 text-xs tracking-wider"
+                  className="w-full bg-[#2E7D32] hover:bg-[#236628] disabled:bg-slate-300 text-white font-semibold py-3.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <FileCheck className="w-4 h-4 text-white" />
                   <span>{submitting ? 'Submitting Valuation Request...' : 'Get Instant Market Price Valuation'}</span>
-                </ShimmerButton>
+                </button>
               </form>
             )}
           </div>
 
           {/* Right Info Sidebar */}
           <div className="lg:col-span-4 space-y-6">
-            <SpotlightCard className="bg-white p-6 rounded-2xl border border-[#E3DBD0] shadow-sm space-y-4 hover:border-[#2E7D32]/60 hover:shadow-xl">
+            <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] space-y-4">
               <h3 className="font-heading font-bold text-[#111111] text-base">
                 Why Sell or Value With Balaji?
               </h3>
@@ -475,7 +463,7 @@ export const Quotation = () => {
                   Call Valuation Desk: +91 81243 36369
                 </a>
               </div>
-            </SpotlightCard>
+            </div>
           </div>
         </div>
       </div>

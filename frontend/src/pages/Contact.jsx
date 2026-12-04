@@ -11,13 +11,8 @@ import {
   CheckCircle2, 
   AlertCircle,
   HelpCircle,
-  ChevronDown,
-  Sparkles
+  ChevronDown
 } from 'lucide-react';
-import BlurText from '../components/BlurText';
-import ShinyText from '../components/ShinyText';
-import SpotlightCard from '../components/SpotlightCard';
-import ShimmerButton from '../components/ShimmerButton';
 
 export const Contact = () => {
   const [formData, setFormData] = useState({
@@ -91,22 +86,16 @@ export const Contact = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12 bg-[#F5F1EB] text-[#111111]">
-      {/* Header Banner - Supro Minimalist Editorial Card */}
-      <div className="bg-white text-[#111111] rounded-3xl p-8 sm:p-12 border border-[#E3DBD0]">
-        <div className="max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#2E7D32] uppercase tracking-wider bg-[#EAF3EB] px-3.5 py-1.5 rounded-full border border-[#C8E0CD]">
-            <Sparkles className="w-3.5 h-3.5 text-[#2E7D32]" />
+      {/* Header Banner */}
+      <div className="bg-white text-[#111111] rounded-3xl p-8 sm:p-10 border border-[#E3DBD0]">
+        <div className="max-w-3xl space-y-2.5">
+          <span className="inline-block text-[11px] font-semibold text-[#2E7D32] bg-[#EAF3EB] px-3.5 py-1 rounded-full border border-[#C8E0CD]">
             Auto &amp; Agro Consultancy Yard Desk
-          </div>
-          <h1 className="font-heading font-black text-3xl sm:text-5xl text-[#111111] tracking-tight">
-            <BlurText
-              text="Visit Our Yard or Enquire Online"
-              delay={50}
-              stepDuration={0.3}
-              className="justify-start"
-            />
+          </span>
+          <h1 className="font-heading font-bold text-3xl sm:text-4xl text-[#111111] tracking-tight">
+            Visit Our Yard or Enquire Online
           </h1>
-          <p className="text-[#6B665F] text-xs sm:text-sm leading-relaxed font-normal">
+          <p className="text-[#6B665F] text-xs sm:text-sm leading-relaxed">
             Have questions about a specific tractor or utility car? Need assistance with RTO transfer or valuation? Our team is available 7 days a week.
           </p>
         </div>
@@ -231,22 +220,21 @@ export const Contact = () => {
                 </div>
               )}
 
-              <ShimmerButton
+              <button
                 type="submit"
-                variant="primary"
                 disabled={submitting}
-                className="w-full py-3.5 text-xs tracking-wider"
+                className="w-full bg-[#2E7D32] hover:bg-[#236628] disabled:bg-slate-300 text-white font-semibold py-3.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 <span>{submitting ? 'Submitting Enquiry...' : 'Submit Enquiry'}</span>
-              </ShimmerButton>
+              </button>
             </form>
           )}
         </div>
 
         {/* Contact Info & Yard Location on Right */}
         <div className="lg:col-span-5 space-y-6">
-          <SpotlightCard className="bg-white p-6 sm:p-8 rounded-3xl border border-[#E3DBD0] space-y-6 hover:border-[#2E7D32]/60 hover:shadow-xl">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#E3DBD0] space-y-6">
             <h3 className="font-heading font-bold text-[#111111] text-base uppercase tracking-wider pb-3 border-b border-[#E3DBD0]">
               Balaji Consultation Yard
             </h3>
@@ -321,7 +309,7 @@ export const Contact = () => {
                 <MessageSquare className="w-4 h-4 fill-current" />
               </a>
             </div>
-          </SpotlightCard>
+          </div>
         </div>
       </div>
 
