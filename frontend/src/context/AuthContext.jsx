@@ -65,6 +65,30 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener('balaji-session-expired', handleExpired);
   }, [expireSession]);
 
+  // Periodic & focus-based session check so single-device displacement kicks in immediately
+  useEffect(() => {
+    if (!admin) return;
+
+    const checkSession = () => {
+      api.getAdminMe();
+    };
+
+    const intervalId = setInterval(checkSession, 15000);
+    const onFocus = () => checkSession();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') checkSession();
+    };
+
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [admin]);
+
   // Client-side inactivity timer while admin is signed in
   useEffect(() => {
     if (!admin) {
