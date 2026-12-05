@@ -1,4 +1,6 @@
 import express from 'express';
+import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 import { DataStore } from '../data/store.js';
 import { verifyAdmin } from '../middleware/auth.js';
 import { issueTokenPair, rotateRefreshToken, revokeSession, getReplacedSessionDevice } from '../config/authConfig.js';
@@ -57,7 +59,17 @@ router.post('/login', loginLimiter, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please provide email and password' });
     }
 
-    if (email.toLowerCase().trim() !== adminEmail.toLowerCase().trim() || password !== adminPassword) {
+    const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH;
+    let passwordMatches = false;
+    if (adminPasswordHash) {
+      passwordMatches = await bcrypt.compare(password, adminPasswordHash);
+    } else {
+      const a = crypto.createHash('sha256').update(String(password)).digest();
+      const b = crypto.createHash('sha256').update(String(adminPassword)).digest();
+      passwordMatches = crypto.timingSafeEqual(a, b);
+    }
+
+    if (email.toLowerCase().trim() !== adminEmail.toLowerCase().trim() || !passwordMatches) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
 

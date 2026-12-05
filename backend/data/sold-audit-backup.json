@@ -1,5 +1,5 @@
 {
-  "lastBackedUpAt": "2026-12-05T11:26:46.539Z",
+  "lastBackedUpAt": "2026-12-05T12:00:31.159Z",
   "totalRecords": 1,
   "totalSoldValue": 12345678,
   "records": [
@@ -13,11 +13,11 @@
       "soldPrice": 12345678,
       "hpPower": "45 HP",
       "kmOrHours": "123456",
-      "rtoPassing": "Verified All-India NOC",
+      "rtoPassing": "enc:v1:alQqE/iAW5g+W3Mz:Ki5p+CbsO69izqgmOaA2rg==:DesK6qUMMjyoBC1WEf6nXcxtcCKpCA==",
       "location": "Balaji Yard, Tamil Nadu",
       "image": "https://res.cloudinary.com/sembr85a/image/upload/v1795758327/Sribalajiautoconsulting/uploads/whatsapp-image-2026-11-20-at-10-19-14-pm-1795428667783-922413619.jpg",
       "action": "SYNCED_FROM_DB",
-      "soldBy": "admin@balajiconsultancy.com",
+      "soldBy": "enc:v1:HRSLQu7n08O9rTtK:nAdCBLC0bG8FxazfNdmCzw==:J6vjWTN5/0NBi2EX9sA0EwczqwPVpry+BxlE",
       "soldAt": "2026-12-05T11:26:46.533Z"
     }
   ]

@@ -686,8 +686,8 @@
       "_id": "enq_1794652437648",
       "status": "new",
       "name": "Karthik Raja",
-      "phone": "9840123456",
-      "message": "Enquiring about Swaraj 855 FE availability",
+      "phone": "enc:v1:FP93pfNvnV7qTfjY:JIj54DI3zm/9MOp2U+RBMQ==:xefaH9VfzswhvA==",
+      "message": "enc:v1:vK29zIxoh/fdldhD:yboWAX95OuAl8WbB7gEBgQ==:7+Ga3SmyHhXhxmEOztyDFnr5h8VK8+l0G4rhxRj/0iDLK4YNNL1oFDOm",
       "createdAt": "2026-11-14T10:33:57.648Z"
     }
   ],
@@ -696,7 +696,7 @@
       "_id": "quot_1795433150725",
       "status": "pending",
       "name": "aravindhna",
-      "phone": "8124336369",
+      "phone": "enc:v1:Od3I/xfKPeMnY5Ga:77LwHTLRVn1KBB42WxoFLA==:K1hL1dbVLpT7NQ==",
       "email": "",
       "city": "erode",
       "type": "sell_vehicle",
@@ -706,7 +706,7 @@
       "year": 2020,
       "expectedPrice": "50000",
       "condition": "Excellent",
-      "notes": "sdfghjk",
+      "notes": "enc:v1:6Ei4a2+FHxRZE+ui:Ko3HR5C9My8H2F/ZxghL2g==:D+Dg41hZIA==",
       "photos": [
         "https://res.cloudinary.com/sembr85a/image/upload/v1795758328/Sribalajiautoconsulting/uploads/whatsapp-image-2026-11-20-at-9-13-09-pm-1795433129900-360400962.jpg"
       ],
@@ -770,11 +770,11 @@
       "soldPrice": 12345678,
       "hpPower": "45 HP",
       "kmOrHours": "123456",
-      "rtoPassing": "Verified All-India NOC",
+      "rtoPassing": "enc:v1:alQqE/iAW5g+W3Mz:Ki5p+CbsO69izqgmOaA2rg==:DesK6qUMMjyoBC1WEf6nXcxtcCKpCA==",
       "location": "Balaji Yard, Tamil Nadu",
       "image": "https://res.cloudinary.com/sembr85a/image/upload/v1795758327/Sribalajiautoconsulting/uploads/whatsapp-image-2026-11-20-at-10-19-14-pm-1795428667783-922413619.jpg",
       "action": "SYNCED_FROM_DB",
-      "soldBy": "admin@balajiconsultancy.com",
+      "soldBy": "enc:v1:HRSLQu7n08O9rTtK:nAdCBLC0bG8FxazfNdmCzw==:J6vjWTN5/0NBi2EX9sA0EwczqwPVpry+BxlE",
       "soldAt": "2026-12-05T11:26:46.533Z"
     }
   ]

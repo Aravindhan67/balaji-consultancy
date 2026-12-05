@@ -9,6 +9,11 @@ import { Review } from '../models/Review.js';
 import { SoldAudit } from '../models/SoldAudit.js';
 import { initialProducts } from '../seed/initialData.js';
 import { deleteFromCloudinaryByUrl } from '../config/cloudinary.js';
+import { encryptFields, decryptFields } from '../config/encryption.js';
+
+const ENQUIRY_SENSITIVE_FIELDS = ['phone', 'email', 'message'];
+const QUOTATION_SENSITIVE_FIELDS = ['phone', 'email', 'notes'];
+const AUDIT_SENSITIVE_FIELDS = ['soldBy', 'rtoPassing'];
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -142,6 +147,12 @@ export const initFallbackDb = () => {
       if (!Array.isArray(fileDb.soldAudits)) {
         fileDb.soldAudits = [];
       }
+      // Encrypt any legacy plaintext sensitive PII at rest
+      fileDb.enquiries = (fileDb.enquiries || []).map((e) => encryptFields(e, ENQUIRY_SENSITIVE_FIELDS));
+      fileDb.quotations = (fileDb.quotations || []).map((q) => encryptFields(q, QUOTATION_SENSITIVE_FIELDS));
+      fileDb.soldAudits = (fileDb.soldAudits || []).map((a) => encryptFields(a, AUDIT_SENSITIVE_FIELDS));
+      saveFallbackDb();
+
       if (!Array.isArray(fileDb.reviews) || fileDb.reviews.length === 0) {
         fileDb.reviews = [...initialReviews];
         saveFallbackDb();
@@ -361,7 +372,7 @@ export const DataStore = {
   // SOLD PRODUCT AUDIT & BACKUP
   async recordSoldAudit(product, action = 'MARKED_SOLD', soldBy = 'admin@balajiconsultancy.com') {
     if (!product) return null;
-    const entry = {
+    const entry = encryptFields({
       productId: String(product._id || product.id || ''),
       title: product.title || 'Untitled Vehicle',
       category: product.category || 'tractor',
@@ -376,13 +387,13 @@ export const DataStore = {
       action,
       soldBy,
       soldAt: new Date().toISOString()
-    };
+    }, AUDIT_SENSITIVE_FIELDS);
 
     if (isMongoConnected()) {
       const created = await SoldAudit.create(entry);
       const all = await SoldAudit.find().sort({ soldAt: -1 }).lean();
       writeSoldAuditBackupFile(all);
-      return created;
+      return decryptFields(created, AUDIT_SENSITIVE_FIELDS);
     }
 
     if (!Array.isArray(fileDb.soldAudits)) fileDb.soldAudits = [];
@@ -393,7 +404,7 @@ export const DataStore = {
     fileDb.soldAudits.unshift(saved);
     saveFallbackDb();
     writeSoldAuditBackupFile(fileDb.soldAudits);
-    return saved;
+    return decryptFields(saved, AUDIT_SENSITIVE_FIELDS);
   },
 
   async syncAndGetSoldAudits(adminEmail = 'admin@balajiconsultancy.com') {
@@ -410,7 +421,7 @@ export const DataStore = {
 
       const all = await SoldAudit.find().sort({ soldAt: -1 }).lean();
       writeSoldAuditBackupFile(all);
-      return all;
+      return all.map((a) => decryptFields(a, AUDIT_SENSITIVE_FIELDS));
     }
 
     if (!Array.isArray(fileDb.soldAudits)) fileDb.soldAudits = [];
@@ -425,79 +436,91 @@ export const DataStore = {
     }
 
     writeSoldAuditBackupFile(fileDb.soldAudits);
-    return [...fileDb.soldAudits].sort((a, b) => new Date(b.soldAt) - new Date(a.soldAt));
+    return [...fileDb.soldAudits]
+      .sort((a, b) => new Date(b.soldAt) - new Date(a.soldAt))
+      .map((a) => decryptFields(a, AUDIT_SENSITIVE_FIELDS));
   },
 
   // ENQUIRIES
   async createEnquiry(data) {
+    const encrypted = encryptFields(data, ENQUIRY_SENSITIVE_FIELDS);
     if (isMongoConnected()) {
-      const enq = new Enquiry(data);
-      return await enq.save();
+      const enq = new Enquiry(encrypted);
+      const saved = await enq.save();
+      return decryptFields(saved, ENQUIRY_SENSITIVE_FIELDS);
     }
     const newEnq = {
       _id: `enq_${Date.now()}`,
       status: 'new',
-      ...data,
+      ...encrypted,
       createdAt: new Date().toISOString()
     };
     fileDb.enquiries.push(newEnq);
     saveFallbackDb();
-    return newEnq;
+    return decryptFields(newEnq, ENQUIRY_SENSITIVE_FIELDS);
   },
 
   async getEnquiries() {
     if (isMongoConnected()) {
-      return await Enquiry.find().sort({ createdAt: -1 });
+      const list = await Enquiry.find().sort({ createdAt: -1 }).lean();
+      return list.map((e) => decryptFields(e, ENQUIRY_SENSITIVE_FIELDS));
     }
-    return [...fileDb.enquiries].reverse();
+    return [...fileDb.enquiries].reverse().map((e) => decryptFields(e, ENQUIRY_SENSITIVE_FIELDS));
   },
 
   async updateEnquiryStatus(id, status) {
     if (isMongoConnected()) {
-      return await Enquiry.findByIdAndUpdate(id, { status }, { new: true });
+      const updated = await Enquiry.findByIdAndUpdate(id, { status }, { new: true }).lean();
+      return updated ? decryptFields(updated, ENQUIRY_SENSITIVE_FIELDS) : null;
     }
     const item = fileDb.enquiries.find(e => e._id === id);
     if (item) {
       item.status = status;
       saveFallbackDb();
+      return decryptFields(item, ENQUIRY_SENSITIVE_FIELDS);
     }
-    return item;
+    return null;
   },
 
   // QUOTATIONS
   async createQuotation(data) {
+    const encrypted = encryptFields(data, QUOTATION_SENSITIVE_FIELDS);
     if (isMongoConnected()) {
-      const quote = new Quotation(data);
-      return await quote.save();
+      const quote = new Quotation(encrypted);
+      const saved = await quote.save();
+      return decryptFields(saved, QUOTATION_SENSITIVE_FIELDS);
     }
     const newQuote = {
       _id: `quot_${Date.now()}`,
       status: 'pending',
-      ...data,
+      ...encrypted,
       createdAt: new Date().toISOString()
     };
     fileDb.quotations.push(newQuote);
     saveFallbackDb();
-    return newQuote;
+    return decryptFields(newQuote, QUOTATION_SENSITIVE_FIELDS);
   },
 
   async getQuotations() {
     if (isMongoConnected()) {
-      return await Quotation.find().sort({ createdAt: -1 });
+      const list = await Quotation.find().sort({ createdAt: -1 }).lean();
+      return list.map((q) => decryptFields(q, QUOTATION_SENSITIVE_FIELDS));
     }
-    return [...fileDb.quotations].reverse();
+    return [...fileDb.quotations].reverse().map((q) => decryptFields(q, QUOTATION_SENSITIVE_FIELDS));
   },
 
   async updateQuotationStatus(id, status) {
     if (isMongoConnected()) {
-      return await Quotation.findByIdAndUpdate(id, { status }, { new: true });
+      const updated = await Quotation.findByIdAndUpdate(id, { status }, { new: true }).lean();
+      return updated ? decryptFields(updated, QUOTATION_SENSITIVE_FIELDS) : null;
     }
     const item = fileDb.quotations.find(q => q._id === id);
     if (item) {
       item.status = status;
       saveFallbackDb();
+      return decryptFields(item, QUOTATION_SENSITIVE_FIELDS);
     }
-    return item;
+    return null;
   },
 
   // REVIEWS
