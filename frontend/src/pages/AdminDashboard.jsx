@@ -179,8 +179,24 @@ export const AdminDashboard = () => {
   const fileInputRef = useRef(null);
 
   const handleImageUpload = async (e) => {
-    const filesToUpload = Array.from(e.target.files || []);
-    if (filesToUpload.length === 0) return;
+    const rawFiles = Array.from(e.target.files || []);
+    if (rawFiles.length === 0) return;
+
+    const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB limit
+    const oversized = rawFiles.filter((f) => f.size > MAX_IMAGE_BYTES);
+    const filesToUpload = rawFiles.filter((f) => f.size <= MAX_IMAGE_BYTES);
+
+    if (oversized.length > 0) {
+      alert(
+        `The following image(s) exceed the 10 MB limit and were skipped:\n${oversized
+          .map((f) => `• ${f.name} (${(f.size / (1024 * 1024)).toFixed(1)} MB)`)
+          .join('\n')}`
+      );
+    }
+    if (filesToUpload.length === 0) {
+      if (e.target) e.target.value = '';
+      return;
+    }
 
     const readAsBase64 = (file) => new Promise((resolve) => {
       const reader = new FileReader();
@@ -656,7 +672,7 @@ export const AdminDashboard = () => {
                               {audit.kmOrHours || 'N/A'} • {audit.rtoPassing || 'Verified'}
                             </td>
                             <td className="py-3 px-4">
-                              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#EAF3EB] text-[#2E7D32] border border-[#C8E0CD]">
+                              <span className="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#EAF3EB] text-[#2E7D32] border border-[#C8E0CD]">
                                 {audit.action === 'DELETED_AFTER_SALE' ? 'Deleted After Sale' : audit.action === 'SYNCED_FROM_DB' ? 'DB Audit Sync' : 'Marked Sold'}
                               </span>
                             </td>
@@ -1013,357 +1029,390 @@ export const AdminDashboard = () => {
         </div>
       )}
 
-      {/* MODAL: ADD / EDIT PRODUCT */}
+      {/* FULL-SCREEN PAGE: ADD / EDIT PRODUCT */}
       {showProductModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-8 shadow-2xl space-y-5 sm:space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-heading font-bold text-slate-900 text-lg">
-                {editingProduct ? 'Edit Vehicle / Part' : 'Add New Inventory Item'}
-              </h3>
-              <button
-                onClick={() => setShowProductModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveProduct} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Title *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. 2021 Mahindra 575 DI Sarpanch (45 HP)"
-                  value={productForm.title}
-                  onChange={(e) => setProductForm(p => ({ ...p, title: e.target.value }))}
-                  className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Category *</label>
-                  <select
-                    value={productForm.category}
-                    onChange={(e) => setProductForm(p => ({ ...p, category: e.target.value }))}
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5"
-                  >
-                    <option value="tractor">🚜 Tractor</option>
-                    <option value="car">🚗 Car</option>
-                    <option value="truck">🚚 Truck</option>
-                    <option value="agro_equipment">🌾 Tractor Agro Equipment</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Stock Status *</label>
-                  <select
-                    value={productForm.status || 'available'}
-                    onChange={(e) => setProductForm(p => ({ ...p, status: e.target.value }))}
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-bold"
-                  >
-                    <option value="available">🟢 Available (In Stock)</option>
-                    <option value="reserved">🟡 Reserved / Booked</option>
-                    <option value="sold">🔴 Sold Out</option>
-                    <option value="under_inspection">🔵 Under Inspection</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Brand *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Mahindra, Swaraj, Maruti, Bosch"
-                    value={productForm.brand}
-                    onChange={(e) => setProductForm(p => ({ ...p, brand: e.target.value }))}
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Price (₹) *</label>
-                  <input
-                    type="number"
-                    required
-                    placeholder="e.g. 465000"
-                    value={productForm.price}
-                    onChange={(e) => setProductForm(p => ({ ...p, price: e.target.value }))}
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Model Year</label>
-                  <input
-                    type="number"
-                    value={productForm.modelYear}
-                    onChange={(e) => setProductForm(p => ({ ...p, modelYear: e.target.value }))}
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">HP / Power</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 45 HP or 89 BHP"
-                    value={productForm.hpPower}
-                    onChange={(e) => setProductForm(p => ({ ...p, hpPower: e.target.value }))}
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Hours / KMs Run</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 1,480 Hours or 42,000 km"
-                    value={productForm.kmOrHours}
-                    onChange={(e) => setProductForm(p => ({ ...p, kmOrHours: e.target.value }))}
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">RTO State Passing</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. TN-34 or All-India NOC"
-                    value={productForm.rtoPassing}
-                    onChange={(e) => setProductForm(p => ({ ...p, rtoPassing: e.target.value }))}
-                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5"
-                  />
-                </div>
-              </div>
-
-              {/* Product Photos Upload (Unlimited Photos, Min 1) */}
-              <div
-                onDragOver={(e) => { e.preventDefault(); setIsDraggingImages(true); }}
-                onDragLeave={() => setIsDraggingImages(false)}
-                onDrop={handleDropImages}
-                className={`space-y-2.5 p-3.5 sm:p-4 rounded-2xl border transition-colors ${
-                  isDraggingImages
-                    ? 'bg-[#EAF3EB]/60 border-[#2E7D32] border-dashed'
-                    : 'bg-slate-50/80 border-slate-200'
-                }`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <label className="block text-xs font-bold text-slate-800">
-                      Product Photos <span className="text-red-500">*</span>
-                      <span className="text-[11px] font-normal text-slate-500 ml-1.5">(Min 1, Unlimited)</span>
-                    </label>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      Choose files, drag &amp; drop photos here, or paste an image URL below.
-                    </p>
-                  </div>
-                  <span className={`shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${
-                    productForm.images.length >= 1
-                      ? 'bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/30'
-                      : 'bg-amber-100 text-amber-800 border border-amber-300'
-                  }`}>
-                    {productForm.images.length} Selected
-                  </span>
-                </div>
-
-                {/* Native Accessible File Input (Explicit extensions prevent Windows/OneDrive Chrome picker hang) */}
-                <input
-                  id="admin-product-photo-input"
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  accept=".jpg,.jpeg,.png,.webp,.gif"
-                  onChange={handleImageUpload}
-                  className="sr-only"
-                />
-
-                {/* Unlimited Photo Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                  {productForm.images.map((rawUrl, slotIdx) => {
-                    const imgUrl = resolveImageUrl(rawUrl);
-                    return (
-                      <div key={slotIdx} className="relative aspect-video rounded-xl overflow-hidden border-2 border-slate-300 bg-white shadow-xs group">
-                        <img
-                          src={imgUrl}
-                          alt={`Photo ${slotIdx + 1}`}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = '/static-uploads/tractor-mahindra-575.jpg';
-                          }}
-                        />
-                        <span className="absolute top-1.5 left-1.5 bg-black/75 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm">
-                          {slotIdx === 0 ? '★ Cover' : `#${slotIdx + 1}`}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveImage(slotIdx)}
-                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer"
-                          title="Remove photo"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    );
-                  })}
-
-                  {/* Always-available Add More Photos Tile */}
-                  <label
-                    htmlFor="admin-product-photo-input"
-                    className={`relative aspect-video rounded-xl border-2 border-dashed border-slate-300 hover:border-[#2E7D32] hover:bg-white text-slate-400 hover:text-[#2E7D32] flex flex-col items-center justify-center gap-1 transition-all p-2 cursor-pointer ${
-                      uploadingImage ? 'opacity-50 pointer-events-none' : ''
-                    }`}
-                  >
-                    <Camera className="w-5 h-5" />
-                    <span className="text-[10px] font-bold text-center">
-                      {productForm.images.length === 0 ? '+ Cover Photo' : '+ Add More'}
-                    </span>
-                  </label>
-                </div>
-
-                {/* Upload Actions & Quick URL Fallback */}
-                <div className="space-y-2 pt-2 border-t border-slate-200">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <label
-                        htmlFor="admin-product-photo-input"
-                        className={`inline-flex items-center gap-1.5 text-xs font-bold bg-[#2E7D32] hover:bg-[#236628] text-white px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                          uploadingImage ? 'bg-slate-300 pointer-events-none' : ''
-                        }`}
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        {uploadingImage ? 'Uploading Photos...' : 'Add Photos (Unlimited)'}
-                      </label>
-                      {uploadingImage && (
-                        <span className="text-xs text-[#2E7D32] font-semibold animate-pulse">
-                          Uploading to storage...
-                        </span>
-                      )}
-                    </div>
-
-                    {productForm.images.length === 0 && (
-                      <span className="text-[11px] text-amber-700 font-medium">
-                        ⚠️ Minimum 1 photo required
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="url"
-                      placeholder="Or paste image URL (https://...)"
-                      value={imageUrlInput}
-                      onChange={(e) => setImageUrlInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleAddImageUrl();
-                        }
-                      }}
-                      className="flex-1 min-w-0 text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:border-[#2E7D32]"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddImageUrl}
-                      className="shrink-0 text-xs font-bold bg-white hover:bg-[#EAF3EB] text-[#2E7D32] border border-[#2E7D32]/30 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
-                    >
-                      Add URL
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Custom Specifications / Label & Value Fields */}
-              <div className="space-y-2.5 p-3.5 sm:p-4 bg-slate-50/80 rounded-2xl border border-slate-200">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-800">
-                      Custom Labels &amp; Details
-                      <span className="text-[11px] font-normal text-slate-500 ml-1.5">(Shown on User Product Page)</span>
-                    </label>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      Add custom label and value pairs (e.g. Tyre Condition: 85%, Insurance: Valid, Battery: New Exide).
-                    </p>
-                  </div>
+        <div className="fixed inset-0 z-50 bg-[#F5F1EB] overflow-y-auto">
+          <form onSubmit={handleSaveProduct} className="min-h-screen flex flex-col">
+            {/* Sticky Full-Screen Header */}
+            <div className="sticky top-0 z-20 bg-white border-b border-[#E3DBD0] px-4 sm:px-6 lg:px-8 py-3.5">
+              <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <button
                     type="button"
-                    onClick={handleAddCustomField}
-                    className="self-start sm:self-auto shrink-0 inline-flex items-center gap-1 text-xs font-bold bg-[#111111] hover:bg-[#2E7D32] text-white px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                    onClick={() => setShowProductModal(false)}
+                    className="p-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EAE3D7] text-[#111111] border border-[#E3DBD0] transition-colors cursor-pointer shrink-0"
+                    title="Back to Inventory"
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    Add Field
+                    <X className="w-4 h-4" />
                   </button>
+                  <div className="min-w-0">
+                    <h3 className="font-heading font-bold text-[#111111] text-base sm:text-lg truncate">
+                      {editingProduct ? 'Edit Vehicle / Part' : 'Add New Inventory Item'}
+                    </h3>
+                    <p className="text-[11px] text-[#6B665F] hidden sm:block">
+                      Fill in vehicle specifications, upload photos (max 10 MB each), and save directly to stock.
+                    </p>
+                  </div>
                 </div>
 
-                {(productForm.customFields || []).length > 0 && (
-                  <div className="space-y-2 pt-1">
-                    {productForm.customFields.map((field, idx) => (
-                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white sm:bg-transparent p-2 sm:p-0 rounded-xl border sm:border-0 border-slate-200">
-                        <input
-                          type="text"
-                          placeholder="Label (e.g. Tyre Condition)"
-                          value={field.label}
-                          onChange={(e) => handleCustomFieldChange(idx, 'label', e.target.value)}
-                          className="sm:col-span-5 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 font-semibold text-slate-800 focus:outline-none focus:border-[#2E7D32]"
-                        />
-                        <div className="sm:col-span-7 flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowProductModal(false)}
+                    className="hidden sm:inline-flex px-4 py-2 rounded-xl border border-[#E3DBD0] text-xs font-semibold text-[#111111] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#236628] text-white text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    {editingProduct ? 'Update Vehicle' : 'Add to Stock'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Full-Screen 2-Column Aligned Form Body */}
+            <div className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Vehicle Details, Custom Fields, Description */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="bg-white rounded-2xl border border-[#E3DBD0] p-5 sm:p-6 space-y-4">
+                  <h4 className="font-heading font-bold text-sm text-[#111111] pb-2.5 border-b border-[#F0EBE3]">
+                    Vehicle Information
+                  </h4>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Title *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. 2021 Mahindra 575 DI Sarpanch (45 HP)"
+                      value={productForm.title}
+                      onChange={(e) => setProductForm(p => ({ ...p, title: e.target.value }))}
+                      className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+                      <select
+                        value={productForm.category}
+                        onChange={(e) => setProductForm(p => ({ ...p, category: e.target.value }))}
+                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                      >
+                        <option value="tractor">🚜 Tractor</option>
+                        <option value="car">🚗 Car</option>
+                        <option value="truck">🚚 Truck</option>
+                        <option value="agro_equipment">🌾 Tractor Agro Equipment</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Stock Status *</label>
+                      <select
+                        value={productForm.status || 'available'}
+                        onChange={(e) => setProductForm(p => ({ ...p, status: e.target.value }))}
+                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 font-bold focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                      >
+                        <option value="available">🟢 Available (In Stock)</option>
+                        <option value="reserved">🟡 Reserved / Booked</option>
+                        <option value="sold">🔴 Sold Out</option>
+                        <option value="under_inspection">🔵 Under Inspection</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Brand *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Mahindra, Swaraj, Maruti"
+                        value={productForm.brand}
+                        onChange={(e) => setProductForm(p => ({ ...p, brand: e.target.value }))}
+                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Price (₹) *</label>
+                      <input
+                        type="number"
+                        required
+                        placeholder="e.g. 465000"
+                        value={productForm.price}
+                        onChange={(e) => setProductForm(p => ({ ...p, price: e.target.value }))}
+                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Model Year</label>
+                      <input
+                        type="number"
+                        value={productForm.modelYear}
+                        onChange={(e) => setProductForm(p => ({ ...p, modelYear: e.target.value }))}
+                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">HP / Power</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 45 HP or 89 BHP"
+                        value={productForm.hpPower}
+                        onChange={(e) => setProductForm(p => ({ ...p, hpPower: e.target.value }))}
+                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Hours / KMs Run</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 1,480 Hours or 42,000 km"
+                        value={productForm.kmOrHours}
+                        onChange={(e) => setProductForm(p => ({ ...p, kmOrHours: e.target.value }))}
+                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">RTO State Passing</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. TN-34 or All-India NOC"
+                        value={productForm.rtoPassing}
+                        onChange={(e) => setProductForm(p => ({ ...p, rtoPassing: e.target.value }))}
+                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Description</label>
+                    <textarea
+                      rows={3}
+                      placeholder="Describe engine condition, service history, tyres, and documents..."
+                      value={productForm.description}
+                      onChange={(e) => setProductForm(p => ({ ...p, description: e.target.value }))}
+                      className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                    ></textarea>
+                  </div>
+                </div>
+
+                {/* Custom Specifications / Label & Value Fields */}
+                <div className="bg-white rounded-2xl border border-[#E3DBD0] p-5 sm:p-6 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#F0EBE3]">
+                    <div>
+                      <label className="block text-sm font-heading font-bold text-[#111111]">
+                        Custom Labels &amp; Details
+                      </label>
+                      <p className="text-[11px] text-[#6B665F] mt-0.5">
+                        Shown on User Product Page (e.g. Tyre Condition: 85%, Insurance: Valid).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddCustomField}
+                      className="self-start sm:self-auto shrink-0 inline-flex items-center gap-1 text-xs font-bold bg-[#111111] hover:bg-[#2E7D32] text-white px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add Field
+                    </button>
+                  </div>
+
+                  {(productForm.customFields || []).length > 0 ? (
+                    <div className="space-y-2 pt-1">
+                      {productForm.customFields.map((field, idx) => (
+                        <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-[#FAF8F5] sm:bg-transparent p-2 sm:p-0 rounded-xl border sm:border-0 border-[#E3DBD0]">
                           <input
                             type="text"
-                            placeholder="Value (e.g. 85% MRF Lug)"
-                            value={field.value}
-                            onChange={(e) => handleCustomFieldChange(idx, 'value', e.target.value)}
-                            className="flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:border-[#2E7D32]"
+                            placeholder="Label (e.g. Tyre Condition)"
+                            value={field.label}
+                            onChange={(e) => handleCustomFieldChange(idx, 'label', e.target.value)}
+                            className="sm:col-span-5 text-xs bg-white border border-[#E3DBD0] rounded-xl px-3 py-2 font-semibold text-[#111111] focus:outline-none focus:border-[#2E7D32]"
                           />
+                          <div className="sm:col-span-7 flex items-center gap-2">
+                            <input
+                              type="text"
+                              placeholder="Value (e.g. 85% MRF Lug)"
+                              value={field.value}
+                              onChange={(e) => handleCustomFieldChange(idx, 'value', e.target.value)}
+                              className="flex-1 text-xs bg-white border border-[#E3DBD0] rounded-xl px-3 py-2 text-[#111111] focus:outline-none focus:border-[#2E7D32]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveCustomField(idx)}
+                              className="h-8 w-8 shrink-0 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition-colors cursor-pointer"
+                              title="Remove field"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[#8C857B]">No custom fields added yet. Click "+ Add Field" to add extra specs.</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Right Column: Product Photos (Max 10 MB) + Mobile Actions */}
+              <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-20">
+                <div
+                  onDragOver={(e) => { e.preventDefault(); setIsDraggingImages(true); }}
+                  onDragLeave={() => setIsDraggingImages(false)}
+                  onDrop={handleDropImages}
+                  className={`bg-white rounded-2xl border p-5 sm:p-6 space-y-3 transition-colors ${
+                    isDraggingImages
+                      ? 'bg-[#EAF3EB]/40 border-[#2E7D32] border-dashed'
+                      : 'border-[#E3DBD0]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b border-[#F0EBE3]">
+                    <div className="min-w-0 flex-1">
+                      <label className="block text-sm font-heading font-bold text-[#111111]">
+                        Product Photos <span className="text-red-500">*</span>
+                      </label>
+                      <p className="text-[11px] text-[#6B665F] mt-0.5">
+                        Min 1 photo, unlimited count, <strong>max 10 MB per image</strong>.
+                      </p>
+                    </div>
+                    <span className={`shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${
+                      productForm.images.length >= 1
+                        ? 'bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/30'
+                        : 'bg-amber-100 text-amber-800 border border-amber-300'
+                    }`}>
+                      {productForm.images.length} Selected
+                    </span>
+                  </div>
+
+                  {/* Native Accessible File Input */}
+                  <input
+                    id="admin-product-photo-input"
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept=".jpg,.jpeg,.png,.webp,.gif"
+                    onChange={handleImageUpload}
+                    className="sr-only"
+                  />
+
+                  {/* Photo Grid */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                    {productForm.images.map((rawUrl, slotIdx) => {
+                      const imgUrl = resolveImageUrl(rawUrl);
+                      return (
+                        <div key={slotIdx} className="relative aspect-video rounded-xl overflow-hidden border border-[#E3DBD0] bg-[#FAF8F5] group">
+                          <img
+                            src={imgUrl}
+                            alt={`Photo ${slotIdx + 1}`}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = '/static-uploads/tractor-mahindra-575.jpg';
+                            }}
+                          />
+                          <span className="absolute top-1.5 left-1.5 bg-black/75 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
+                            {slotIdx === 0 ? '★ Cover' : `#${slotIdx + 1}`}
+                          </span>
                           <button
                             type="button"
-                            onClick={() => handleRemoveCustomField(idx)}
-                            className="h-8 w-8 shrink-0 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition-colors cursor-pointer"
-                            title="Remove field"
+                            onClick={() => handleRemoveImage(slotIdx)}
+                            className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center transition-colors cursor-pointer"
+                            title="Remove photo"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
+
+                    <label
+                      htmlFor="admin-product-photo-input"
+                      className={`relative aspect-video rounded-xl border-2 border-dashed border-[#D6CEC2] hover:border-[#2E7D32] hover:bg-[#FAF8F5] text-[#8C857B] hover:text-[#2E7D32] flex flex-col items-center justify-center gap-1 transition-all p-2 cursor-pointer ${
+                        uploadingImage ? 'opacity-50 pointer-events-none' : ''
+                      }`}
+                    >
+                      <Camera className="w-5 h-5" />
+                      <span className="text-[10px] font-bold text-center">
+                        {productForm.images.length === 0 ? '+ Cover Photo' : '+ Add More'}
+                      </span>
+                    </label>
                   </div>
-                )}
-              </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Description</label>
-                <textarea
-                  rows={3}
-                  value={productForm.description}
-                  onChange={(e) => setProductForm(p => ({ ...p, description: e.target.value }))}
-                  className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5"
-                ></textarea>
-              </div>
+                  {/* Upload Actions & URL Input */}
+                  <div className="space-y-2.5 pt-2 border-t border-[#F0EBE3]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="admin-product-photo-input"
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold bg-[#2E7D32] hover:bg-[#236628] text-white px-4 py-2 rounded-xl transition-colors cursor-pointer ${
+                          uploadingImage ? 'bg-slate-300 pointer-events-none' : ''
+                        }`}
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        {uploadingImage ? 'Uploading...' : 'Choose Photos (Max 10 MB)'}
+                      </label>
 
-              <div className="pt-2 flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowProductModal(false)}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-full border border-[#E3DBD0] text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <ShimmerButton
-                  type="submit"
-                  variant="primary"
-                  className="w-full sm:w-auto px-6 py-2.5 shadow-sm justify-center"
-                >
-                  <span>{editingProduct ? 'Update Vehicle' : 'Add to Stock'}</span>
-                </ShimmerButton>
+                      {productForm.images.length === 0 && (
+                        <span className="text-[11px] text-amber-700 font-medium">
+                          ⚠️ Min 1 photo required
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="url"
+                        placeholder="Or paste image URL (https://...)"
+                        value={imageUrlInput}
+                        onChange={(e) => setImageUrlInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddImageUrl();
+                          }
+                        }}
+                        className="flex-1 min-w-0 text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2 text-[#111111] focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddImageUrl}
+                        className="shrink-0 text-xs font-semibold bg-white hover:bg-[#EAF3EB] text-[#2E7D32] border border-[#2E7D32]/30 px-3 py-2 rounded-xl transition-colors cursor-pointer"
+                      >
+                        Add URL
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Submit Bar (Mobile & Desktop) */}
+                <div className="bg-white rounded-2xl border border-[#E3DBD0] p-4 flex flex-col-reverse sm:flex-row justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowProductModal(false)}
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-[#E3DBD0] text-xs font-semibold text-[#111111] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#236628] text-white text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    {editingProduct ? 'Update Vehicle' : 'Add to Stock'}
+                  </button>
+                </div>
               </div>
-            </form>
-          </div>
+            </div>
+          </form>
         </div>
       )}
       </div>
