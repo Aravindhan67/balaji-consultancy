@@ -70,7 +70,11 @@ const refreshAccessToken = async () => {
         body: JSON.stringify({ refreshToken })
       });
       if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
         clearStoredTokens();
+        if (errBody?.code === 'SESSION_REPLACED' && typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('balaji-session-expired', { detail: { reason: 'SESSION_REPLACED' } }));
+        }
         return null;
       }
       const data = await res.json();
@@ -107,6 +111,16 @@ const authFetch = async (url, options = {}, isFormData = false) => {
   });
 
   if (res.status === 401 || res.status === 403) {
+    const cloned = res.clone();
+    const errBody = await cloned.json().catch(() => ({}));
+    if (errBody?.code === 'SESSION_REPLACED') {
+      clearStoredTokens();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('balaji-session-expired', { detail: { reason: 'SESSION_REPLACED' } }));
+      }
+      return res;
+    }
+
     const newAccessToken = await refreshAccessToken();
     if (newAccessToken) {
       res = await fetch(url, {
@@ -118,7 +132,7 @@ const authFetch = async (url, options = {}, isFormData = false) => {
         }
       });
     } else if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('balaji-session-expired'));
+      window.dispatchEvent(new CustomEvent('balaji-session-expired', { detail: { reason: 'IDLE_TIMEOUT' } }));
     }
   }
 

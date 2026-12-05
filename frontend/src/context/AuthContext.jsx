@@ -17,13 +17,13 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(getStoredAccessToken() || null);
   const [loading, setLoading] = useState(true);
   const [sessionExpired, setSessionExpired] = useState(
-    () => sessionStorage.getItem(SESSION_EXPIRED_KEY) === '1'
+    () => sessionStorage.getItem(SESSION_EXPIRED_KEY) || ''
   );
   const idleTimerRef = useRef(null);
 
-  const expireSession = useCallback(async () => {
-    sessionStorage.setItem(SESSION_EXPIRED_KEY, '1');
-    setSessionExpired(true);
+  const expireSession = useCallback(async (reason = 'IDLE_TIMEOUT') => {
+    sessionStorage.setItem(SESSION_EXPIRED_KEY, reason);
+    setSessionExpired(reason);
     await api.adminLogout();
     setToken(null);
     setAdmin(null);
@@ -55,10 +55,11 @@ export const AuthProvider = ({ children }) => {
     verifySession();
   }, []);
 
-  // Listen for backend-triggered session expiration (401/refresh failure)
+  // Listen for backend-triggered session expiration (401/refresh failure/other device login)
   useEffect(() => {
-    const handleExpired = () => {
-      expireSession();
+    const handleExpired = (evt) => {
+      const reason = evt?.detail?.reason || 'IDLE_TIMEOUT';
+      expireSession(reason);
     };
     window.addEventListener('balaji-session-expired', handleExpired);
     return () => window.removeEventListener('balaji-session-expired', handleExpired);
@@ -96,7 +97,7 @@ export const AuthProvider = ({ children }) => {
     const accessToken = res.accessToken || res.token;
     if (res.success && accessToken) {
       sessionStorage.removeItem(SESSION_EXPIRED_KEY);
-      setSessionExpired(false);
+      setSessionExpired('');
       if (res.sessionIdleTimeoutSec) {
         localStorage.setItem(IDLE_TIMEOUT_STORAGE_KEY, String(res.sessionIdleTimeoutSec * 1000));
       }
@@ -113,7 +114,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     sessionStorage.removeItem(SESSION_EXPIRED_KEY);
-    setSessionExpired(false);
+    setSessionExpired('');
     await api.adminLogout();
     setToken(null);
     setAdmin(null);
@@ -121,7 +122,7 @@ export const AuthProvider = ({ children }) => {
 
   const clearSessionExpired = () => {
     sessionStorage.removeItem(SESSION_EXPIRED_KEY);
-    setSessionExpired(false);
+    setSessionExpired('');
   };
 
   return (

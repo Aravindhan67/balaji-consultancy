@@ -1,7 +1,7 @@
 import express from 'express';
 import { DataStore } from '../data/store.js';
 import { verifyAdmin } from '../middleware/auth.js';
-import { issueTokenPair, rotateRefreshToken, revokeSession } from '../config/authConfig.js';
+import { issueTokenPair, rotateRefreshToken, revokeSession, wasTokenReplaced } from '../config/authConfig.js';
 import { loginLimiter } from '../middleware/rateLimit.js';
 
 const router = express.Router();
@@ -55,6 +55,13 @@ router.post('/refresh', async (req, res) => {
 
     const rotated = rotateRefreshToken(refreshToken);
     if (!rotated) {
+      if (wasTokenReplaced(refreshToken)) {
+        return res.status(401).json({
+          success: false,
+          code: 'SESSION_REPLACED',
+          message: 'Signed out because this admin account logged in on another device.'
+        });
+      }
       return res.status(401).json({ success: false, message: 'Refresh token invalid or expired. Please sign in again.' });
     }
 

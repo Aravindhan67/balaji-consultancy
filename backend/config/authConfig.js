@@ -20,6 +20,7 @@ export const getIdleTimeoutSeconds = () => Math.floor(getIdleTimeoutMs() / 1000)
 
 const accessStore = new Map(); // hash(accessToken) -> { admin, refreshHash, expiresAt, lastActivityAt }
 const refreshStore = new Map(); // hash(refreshToken) -> { admin, accessHash, expiresAt, lastActivityAt }
+const replacedTokens = new Map(); // hash(token) -> expiresAt (tracks tokens displaced by a newer login)
 
 const hashToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
 const generateOpaqueToken = () => crypto.randomBytes(32).toString('hex');
@@ -30,6 +31,12 @@ const isExpiredOrIdle = (entry, now = Date.now()) => {
   const lastActivity = entry.lastActivityAt || now;
   if (now - lastActivity > getIdleTimeoutMs()) return true;
   return false;
+};
+
+const pruneReplacedTokens = (now = Date.now()) => {
+  for (const [k, exp] of replacedTokens.entries()) {
+    if (now > exp) replacedTokens.delete(k);
+  }
 };
 
 const loadSessions = () => {
@@ -57,6 +64,7 @@ const persistSessions = () => {
     for (const [k, v] of refreshStore.entries()) {
       if (isExpiredOrIdle(v, now)) refreshStore.delete(k);
     }
+    pruneReplacedTokens(now);
     fs.writeFileSync(
       sessionsFilePath,
       JSON.stringify({
@@ -73,9 +81,51 @@ const persistSessions = () => {
 loadSessions();
 
 /**
- * Issues a new opaque Access Token (15m) + Refresh Token (7d) pair with idle session tracking.
+ * Revokes all existing sessions for the given admin email (enforces 1 user/device at a time).
  */
-export const issueTokenPair = (adminPayload) => {
+const revokeExistingAdminSessions = (email) => {
+  if (!email) return;
+  const normalized = email.toLowerCase().trim();
+  const markerExpiry = Date.now() + 60 * 60 * 1000; // Remember displacement for 1 hour
+
+  for (const [k, v] of accessStore.entries()) {
+    if (v?.admin?.email?.toLowerCase().trim() === normalized) {
+      replacedTokens.set(k, markerExpiry);
+      accessStore.delete(k);
+    }
+  }
+  for (const [k, v] of refreshStore.entries()) {
+    if (v?.admin?.email?.toLowerCase().trim() === normalized) {
+      replacedTokens.set(k, markerExpiry);
+      refreshStore.delete(k);
+    }
+  }
+};
+
+/**
+ * Checks whether a token was invalidated because the admin logged in on another device.
+ */
+export const wasTokenReplaced = (token) => {
+  if (!token || typeof token !== 'string') return false;
+  const h = hashToken(token);
+  const exp = replacedTokens.get(h);
+  if (!exp) return false;
+  if (Date.now() > exp) {
+    replacedTokens.delete(h);
+    return false;
+  }
+  return true;
+};
+
+/**
+ * Issues a new opaque Access Token (15m) + Refresh Token (7d) pair.
+ * Enforces single active session per admin unless singleSession=false (used by rotation).
+ */
+export const issueTokenPair = (adminPayload, { singleSession = true } = {}) => {
+  if (singleSession && adminPayload?.email) {
+    revokeExistingAdminSessions(adminPayload.email);
+  }
+
   const accessToken = generateOpaqueToken();
   const refreshToken = generateOpaqueToken();
   const accessHash = hashToken(accessToken);
@@ -139,7 +189,6 @@ export const rotateRefreshToken = (refreshToken) => {
   const entry = refreshStore.get(refreshHash);
   const now = Date.now();
 
-  // Always consume/revoke the old refresh & paired access token (rotation)
   refreshStore.delete(refreshHash);
   if (entry?.accessHash) {
     accessStore.delete(entry.accessHash);
@@ -150,7 +199,7 @@ export const rotateRefreshToken = (refreshToken) => {
     return null;
   }
 
-  const nextPair = issueTokenPair(entry.admin);
+  const nextPair = issueTokenPair(entry.admin, { singleSession: false });
   return {
     ...nextPair,
     admin: entry.admin
