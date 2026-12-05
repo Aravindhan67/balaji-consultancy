@@ -44,7 +44,7 @@ router.post('/', verifyAdmin, async (req, res) => {
 // PUT update product (Protected)
 router.put('/:id', verifyAdmin, async (req, res) => {
   try {
-    const product = await DataStore.updateProduct(req.params.id, req.body);
+    const product = await DataStore.updateProduct(req.params.id, req.body, req.admin?.email);
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
@@ -57,7 +57,7 @@ router.put('/:id', verifyAdmin, async (req, res) => {
 // DELETE product (Protected)
 router.delete('/:id', verifyAdmin, async (req, res) => {
   try {
-    const product = await DataStore.deleteProduct(req.params.id);
+    const product = await DataStore.deleteProduct(req.params.id, req.admin?.email);
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }

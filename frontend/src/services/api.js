@@ -382,6 +382,16 @@ export const api = {
     }
   },
 
+  async getSoldAudits() {
+    try {
+      const res = await authFetch(`${API_BASE}/admin/sold-audit`);
+      return await safeJson(res, { success: false, count: 0, totalSoldValue: 0, data: [] });
+    } catch (err) {
+      console.error('getSoldAudits failed:', err);
+      return { success: false, count: 0, totalSoldValue: 0, data: [] };
+    }
+  },
+
   // Customer Reviews
   async getReviews(productId = null) {
     try {

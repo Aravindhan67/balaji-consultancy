@@ -758,5 +758,24 @@
       "verified": true,
       "createdAt": "2026-11-03T04:50:30.039Z"
     }
+  ],
+  "soldAudits": [
+    {
+      "_id": "audit_1796470006533_375",
+      "productId": "prod_1795428684831",
+      "title": "maa",
+      "category": "tractor",
+      "brand": "Mahindra",
+      "modelYear": 2021,
+      "soldPrice": 12345678,
+      "hpPower": "45 HP",
+      "kmOrHours": "123456",
+      "rtoPassing": "Verified All-India NOC",
+      "location": "Balaji Yard, Tamil Nadu",
+      "image": "https://res.cloudinary.com/sembr85a/image/upload/v1795758327/Sribalajiautoconsulting/uploads/whatsapp-image-2026-11-20-at-10-19-14-pm-1795428667783-922413619.jpg",
+      "action": "SYNCED_FROM_DB",
+      "soldBy": "admin@balajiconsultancy.com",
+      "soldAt": "2026-12-05T11:26:46.533Z"
+    }
   ]
 }

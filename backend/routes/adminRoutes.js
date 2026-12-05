@@ -115,4 +115,21 @@ router.get('/stats', verifyAdmin, async (req, res) => {
   }
 });
 
+// Sold Product Audit & Backup Records
+router.get('/sold-audit', verifyAdmin, async (req, res) => {
+  try {
+    const audits = await DataStore.syncAndGetSoldAudits(req.admin?.email);
+    const totalSoldValue = audits.reduce((sum, a) => sum + (Number(a.soldPrice) || 0), 0);
+    res.json({
+      success: true,
+      count: audits.length,
+      totalSoldValue,
+      backupFile: 'backend/data/sold-audit-backup.json',
+      data: audits
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 export default router;

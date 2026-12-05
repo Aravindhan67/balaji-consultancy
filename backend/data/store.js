@@ -6,12 +6,14 @@ import { Product } from '../models/Product.js';
 import { Enquiry } from '../models/Enquiry.js';
 import { Quotation } from '../models/Quotation.js';
 import { Review } from '../models/Review.js';
+import { SoldAudit } from '../models/SoldAudit.js';
 import { initialProducts } from '../seed/initialData.js';
 import { deleteFromCloudinaryByUrl } from '../config/cloudinary.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const dbFilePath = path.join(__dirname, 'db.json');
+const soldAuditBackupPath = path.join(__dirname, 'sold-audit-backup.json');
 const uploadsDir = path.join(__dirname, '..', 'uploads');
 
 const PROTECTED_UPLOAD_PREFIXES = ['balaji-logo', 'favicon', 'hero-', 'about-', 'tractor-360-'];
@@ -124,7 +126,8 @@ let fileDb = {
   products: [],
   enquiries: [],
   quotations: [],
-  reviews: []
+  reviews: [],
+  soldAudits: []
 };
 
 // Check if Mongoose is connected
@@ -136,6 +139,9 @@ export const initFallbackDb = () => {
     if (fs.existsSync(dbFilePath)) {
       const raw = fs.readFileSync(dbFilePath, 'utf8');
       fileDb = JSON.parse(raw);
+      if (!Array.isArray(fileDb.soldAudits)) {
+        fileDb.soldAudits = [];
+      }
       if (!Array.isArray(fileDb.reviews) || fileDb.reviews.length === 0) {
         fileDb.reviews = [...initialReviews];
         saveFallbackDb();
@@ -164,6 +170,20 @@ const saveFallbackDb = () => {
     fs.writeFileSync(dbFilePath, JSON.stringify(fileDb, null, 2), 'utf8');
   } catch (err) {
     console.error('Error saving fallback db:', err.message);
+  }
+};
+
+const writeSoldAuditBackupFile = (audits = []) => {
+  try {
+    const payload = {
+      lastBackedUpAt: new Date().toISOString(),
+      totalRecords: audits.length,
+      totalSoldValue: audits.reduce((sum, a) => sum + (Number(a.soldPrice) || 0), 0),
+      records: audits
+    };
+    fs.writeFileSync(soldAuditBackupPath, JSON.stringify(payload, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Error writing sold audit backup file:', err.message);
   }
 };
 
@@ -280,7 +300,7 @@ export const DataStore = {
     return newProd;
   },
 
-  async updateProduct(id, data) {
+  async updateProduct(id, data, adminEmail = 'admin@balajiconsultancy.com') {
     if (isMongoConnected()) {
       const existing = await Product.findById(id).lean();
       const updated = await Product.findByIdAndUpdate(id, data, { new: true });
@@ -288,10 +308,14 @@ export const DataStore = {
         const removedImages = (existing.images || []).filter((img) => !data.images.includes(img));
         await cleanupOrphanedProductImages(removedImages);
       }
+      if (updated && data.status === 'sold' && existing?.status !== 'sold') {
+        await this.recordSoldAudit(updated, 'MARKED_SOLD', adminEmail);
+      }
       return updated;
     }
     const index = fileDb.products.findIndex(p => p._id === id || String(p.id) === String(id));
     if (index === -1) return null;
+    const previousStatus = fileDb.products[index].status || 'available';
     const previousImages = fileDb.products[index].images || [];
     fileDb.products[index] = {
       ...fileDb.products[index],
@@ -304,13 +328,19 @@ export const DataStore = {
       const removedImages = previousImages.filter((img) => !data.images.includes(img));
       await cleanupOrphanedProductImages(removedImages);
     }
+    if (data.status === 'sold' && previousStatus !== 'sold') {
+      await this.recordSoldAudit(fileDb.products[index], 'MARKED_SOLD', adminEmail);
+    }
     return fileDb.products[index];
   },
 
-  async deleteProduct(id) {
+  async deleteProduct(id, adminEmail = 'admin@balajiconsultancy.com') {
     if (isMongoConnected()) {
       const removed = await Product.findByIdAndDelete(id);
       if (removed) {
+        if (removed.status === 'sold') {
+          await this.recordSoldAudit(removed, 'DELETED_AFTER_SALE', adminEmail);
+        }
         await cleanupOrphanedProductImages(removed.images || []);
       }
       return removed;
@@ -320,9 +350,82 @@ export const DataStore = {
     const [removed] = fileDb.products.splice(index, 1);
     saveFallbackDb();
     if (removed) {
+      if (removed.status === 'sold') {
+        await this.recordSoldAudit(removed, 'DELETED_AFTER_SALE', adminEmail);
+      }
       await cleanupOrphanedProductImages(removed.images || []);
     }
     return removed;
+  },
+
+  // SOLD PRODUCT AUDIT & BACKUP
+  async recordSoldAudit(product, action = 'MARKED_SOLD', soldBy = 'admin@balajiconsultancy.com') {
+    if (!product) return null;
+    const entry = {
+      productId: String(product._id || product.id || ''),
+      title: product.title || 'Untitled Vehicle',
+      category: product.category || 'tractor',
+      brand: product.brand || '',
+      modelYear: product.modelYear || null,
+      soldPrice: Number(product.price) || 0,
+      hpPower: product.hpPower || '',
+      kmOrHours: product.kmOrHours || '',
+      rtoPassing: product.rtoPassing || '',
+      location: product.location || '',
+      image: Array.isArray(product.images) && product.images[0] ? product.images[0] : '',
+      action,
+      soldBy,
+      soldAt: new Date().toISOString()
+    };
+
+    if (isMongoConnected()) {
+      const created = await SoldAudit.create(entry);
+      const all = await SoldAudit.find().sort({ soldAt: -1 }).lean();
+      writeSoldAuditBackupFile(all);
+      return created;
+    }
+
+    if (!Array.isArray(fileDb.soldAudits)) fileDb.soldAudits = [];
+    const saved = {
+      _id: `audit_${Date.now()}_${Math.round(Math.random() * 1000)}`,
+      ...entry
+    };
+    fileDb.soldAudits.unshift(saved);
+    saveFallbackDb();
+    writeSoldAuditBackupFile(fileDb.soldAudits);
+    return saved;
+  },
+
+  async syncAndGetSoldAudits(adminEmail = 'admin@balajiconsultancy.com') {
+    if (isMongoConnected()) {
+      const soldProducts = await Product.find({ status: 'sold' }).lean();
+      const existingAudits = await SoldAudit.find().lean();
+      const auditedIds = new Set(existingAudits.map((a) => String(a.productId)));
+
+      for (const prod of soldProducts) {
+        if (!auditedIds.has(String(prod._id))) {
+          await this.recordSoldAudit(prod, 'SYNCED_FROM_DB', adminEmail);
+        }
+      }
+
+      const all = await SoldAudit.find().sort({ soldAt: -1 }).lean();
+      writeSoldAuditBackupFile(all);
+      return all;
+    }
+
+    if (!Array.isArray(fileDb.soldAudits)) fileDb.soldAudits = [];
+    const auditedIds = new Set(fileDb.soldAudits.map((a) => String(a.productId)));
+    const soldProducts = (fileDb.products || []).filter((p) => p && p.status === 'sold');
+
+    for (const prod of soldProducts) {
+      const pid = String(prod._id || prod.id || '');
+      if (pid && !auditedIds.has(pid)) {
+        await this.recordSoldAudit(prod, 'SYNCED_FROM_DB', adminEmail);
+      }
+    }
+
+    writeSoldAuditBackupFile(fileDb.soldAudits);
+    return [...fileDb.soldAudits].sort((a, b) => new Date(b.soldAt) - new Date(a.soldAt));
   },
 
   // ENQUIRIES

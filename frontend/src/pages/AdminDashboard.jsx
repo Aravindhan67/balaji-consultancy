@@ -23,7 +23,9 @@ import {
   ExternalLink,
   Camera,
   Image as ImageIcon,
-  BarChart3
+  BarChart3,
+  Archive,
+  Download
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import SpotlightCard from '../components/SpotlightCard';
@@ -40,6 +42,8 @@ export const AdminDashboard = () => {
   const [products, setProducts] = useState([]);
   const [enquiries, setEnquiries] = useState([]);
   const [quotations, setQuotations] = useState([]);
+  const [soldAudits, setSoldAudits] = useState([]);
+  const [soldAuditTotal, setSoldAuditTotal] = useState(0);
   const [loading, setLoading] = useState(true);
 
   // Modal State for Add / Edit Product
@@ -77,17 +81,22 @@ export const AdminDashboard = () => {
   const loadAllData = async () => {
     setLoading(true);
     try {
-      const [statsRes, prodRes, enqRes, quotRes] = await Promise.all([
+      const [statsRes, prodRes, enqRes, quotRes, auditRes] = await Promise.all([
         api.getAdminStats(),
         api.getProducts(),
         api.getEnquiries(),
-        api.getQuotations()
+        api.getQuotations(),
+        api.getSoldAudits()
       ]);
 
       if (statsRes.success) setStats(statsRes.data);
       if (prodRes.success) setProducts(prodRes.data);
       if (enqRes.success) setEnquiries(prodRes.data ? enqRes.data : []);
       if (quotRes.success) setQuotations(quotRes.data || []);
+      if (auditRes.success) {
+        setSoldAudits(auditRes.data || []);
+        setSoldAuditTotal(auditRes.totalSoldValue || 0);
+      }
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     } finally {
@@ -335,11 +344,40 @@ export const AdminDashboard = () => {
       if (!res.success) {
         alert('Failed to update product status: ' + (res.message || 'Please try again'));
         loadAllData();
+      } else if (status === 'sold') {
+        loadAllData();
       }
     } catch (err) {
       alert('Failed to update product status');
       loadAllData();
     }
+  };
+
+  const handleExportSoldAuditCsv = () => {
+    if (!soldAudits.length) return;
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const headers = ['Title', 'Brand', 'Category', 'Model Year', 'Sold Price (INR)', 'Run', 'RTO', 'Action', 'Recorded By', 'Sold Date'];
+    const rows = soldAudits.map((a) => [
+      a.title,
+      a.brand,
+      a.category,
+      a.modelYear || '',
+      a.soldPrice,
+      a.kmOrHours || '',
+      a.rtoPassing || '',
+      a.action,
+      a.soldBy || '',
+      a.soldAt ? new Date(a.soldAt).toLocaleString('en-IN') : ''
+    ].map(escapeCsv).join(','));
+
+    const csvContent = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `balaji-sold-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleEnquiryStatus = async (id, status) => {
@@ -509,11 +547,129 @@ export const AdminDashboard = () => {
             <FileCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             <span className="truncate">Valuations ({quotations.length})</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('sold_audit')}
+            className={`col-span-2 sm:col-span-1 w-full sm:w-auto justify-center px-2.5 sm:px-4 py-2.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+              activeTab === 'sold_audit'
+                ? 'bg-[#2E7D32] text-white shadow-xs'
+                : 'text-[#6B665F] hover:text-[#111111] hover:bg-[#FAF8F5]'
+            }`}
+          >
+            <Archive className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="truncate">Sold Audit ({soldAudits.length})</span>
+          </button>
         </div>
 
         {/* TAB 0: ANALYTICS & GRAPHS */}
         {activeTab === 'analytics' && (
           <AdminAnalytics products={products} enquiries={enquiries} quotations={quotations} />
+        )}
+
+        {/* TAB 4: SOLD PRODUCT AUDIT & BACKUP */}
+        {activeTab === 'sold_audit' && (
+          <div className="space-y-4">
+            <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3DBD0] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-heading font-bold text-[#111111] text-lg">Sold Product Audit &amp; Backup</h2>
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#EAF3EB] text-[#2E7D32] px-2.5 py-0.5 rounded-full border border-[#C8E0CD]">
+                    Permanent Record
+                  </span>
+                </div>
+                <p className="text-xs text-[#6B665F]">
+                  Total Sold: <strong className="text-[#111111]">{soldAudits.length} units</strong> • Total Revenue:{' '}
+                  <strong className="text-[#2E7D32]">{formatINR(soldAuditTotal)}</strong> • Backed up to{' '}
+                  <code className="text-[11px] bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-[#E3DBD0]">sold-audit-backup.json</code>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleExportSoldAuditCsv}
+                disabled={soldAudits.length === 0}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2E7D32] hover:bg-[#236628] disabled:bg-slate-300 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-colors cursor-pointer shrink-0"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download CSV Backup</span>
+              </button>
+            </div>
+
+            {soldAudits.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-[#E3DBD0] p-8 text-center text-xs text-[#6B665F]">
+                No sold product audit records yet. Mark any vehicle as Sold Out to automatically create a permanent backup record.
+              </div>
+            ) : (
+              <>
+                {/* Mobile Sold Audit Cards */}
+                <div className="md:hidden space-y-3">
+                  {soldAudits.map((audit) => (
+                    <div key={audit._id || audit.productId} className="bg-white rounded-2xl border border-[#E3DBD0] p-4 shadow-xs space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-[#111111] text-sm">{audit.title}</div>
+                          <div className="text-[11px] text-[#6B665F]">
+                            {audit.brand} • {audit.modelYear || 'N/A'} • {audit.category}
+                          </div>
+                        </div>
+                        <span className="font-bold text-sm text-[#2E7D32] shrink-0">{formatINR(audit.soldPrice)}</span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F0EBE3] text-[11px] text-[#6B665F]">
+                        <span>Sold: {audit.soldAt ? new Date(audit.soldAt).toLocaleString('en-IN') : 'N/A'}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E3DBD0] font-semibold text-[#111111]">
+                          {audit.action === 'DELETED_AFTER_SALE' ? 'Deleted After Sale' : audit.action === 'SYNCED_FROM_DB' ? 'DB Audit Sync' : 'Marked Sold'}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Sold Audit Table */}
+                <div className="hidden md:block bg-white rounded-3xl border border-[#E3DBD0] shadow-xs overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#FAF8F5] text-[#6B665F] font-bold border-b border-[#E3DBD0] uppercase">
+                        <tr>
+                          <th className="py-3 px-4">Vehicle &amp; Brand</th>
+                          <th className="py-3 px-4">Category</th>
+                          <th className="py-3 px-4">Sold Price</th>
+                          <th className="py-3 px-4">Sold Date &amp; Time</th>
+                          <th className="py-3 px-4">Specs / RTO</th>
+                          <th className="py-3 px-4">Audit Event</th>
+                          <th className="py-3 px-4">Recorded By</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F0EBE3]">
+                        {soldAudits.map((audit) => (
+                          <tr key={audit._id || audit.productId} className="hover:bg-[#FAF8F5]/60">
+                            <td className="py-3 px-4">
+                              <div className="font-bold text-[#111111]">{audit.title}</div>
+                              <div className="text-[11px] text-[#6B665F]">{audit.brand} • {audit.modelYear || 'N/A'}</div>
+                            </td>
+                            <td className="py-3 px-4 capitalize text-[#111111] font-medium">
+                              {audit.category === 'agro_equipment' ? 'Agro Equipment' : audit.category}
+                            </td>
+                            <td className="py-3 px-4 font-bold text-[#2E7D32]">{formatINR(audit.soldPrice)}</td>
+                            <td className="py-3 px-4 text-[#6B665F]">
+                              {audit.soldAt ? new Date(audit.soldAt).toLocaleString('en-IN') : 'N/A'}
+                            </td>
+                            <td className="py-3 px-4 text-[#6B665F]">
+                              {audit.kmOrHours || 'N/A'} • {audit.rtoPassing || 'Verified'}
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#EAF3EB] text-[#2E7D32] border border-[#C8E0CD]">
+                                {audit.action === 'DELETED_AFTER_SALE' ? 'Deleted After Sale' : audit.action === 'SYNCED_FROM_DB' ? 'DB Audit Sync' : 'Marked Sold'}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-[#6B665F]">{audit.soldBy || 'Admin'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
         )}
 
       {/* TAB 1: INVENTORY MANAGEMENT */}
