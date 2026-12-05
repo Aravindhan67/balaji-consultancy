@@ -13,7 +13,7 @@ const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const getIdleTimeoutMs = () => {
   const mins = Number(process.env.ADMIN_IDLE_TIMEOUT_MINUTES);
   if (Number.isFinite(mins) && mins > 0) return mins * 60 * 1000;
-  return 30 * 60 * 1000; // Default: 30 minutes of inactivity
+  return 4 * 60 * 60 * 1000; // Default: 4 hours of inactivity
 };
 
 export const getIdleTimeoutSeconds = () => Math.floor(getIdleTimeoutMs() / 1000);

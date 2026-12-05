@@ -8,7 +8,7 @@ import {
 } from '../services/api';
 
 const AuthContext = createContext(null);
-const DEFAULT_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+const DEFAULT_IDLE_TIMEOUT_MS = 4 * 60 * 60 * 1000; // 4 hours
 const IDLE_TIMEOUT_STORAGE_KEY = 'balaji_admin_idle_timeout_ms';
 const SESSION_EXPIRED_KEY = 'balaji_admin_session_expired';
 
