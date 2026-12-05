@@ -19,7 +19,9 @@ const getEncryptionKey = () => {
 
   const envSecret = (process.env.DATA_ENCRYPTION_KEY || process.env.ENCRYPTION_KEY || '').trim();
   if (envSecret) {
-    cachedKey = crypto.createHash('sha256').update(envSecret).digest();
+    cachedKey = /^[a-f0-9]{64}$/i.test(envSecret)
+      ? Buffer.from(envSecret, 'hex')
+      : crypto.createHash('sha256').update(envSecret).digest();
     return cachedKey;
   }
 
