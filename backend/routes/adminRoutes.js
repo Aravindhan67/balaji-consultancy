@@ -36,6 +36,7 @@ router.post('/login', loginLimiter, async (req, res) => {
       refreshToken: tokens.refreshToken,
       accessExpiresIn: tokens.accessExpiresIn,
       refreshExpiresIn: tokens.refreshExpiresIn,
+      sessionIdleTimeoutSec: tokens.sessionIdleTimeoutSec,
       token: tokens.accessToken,
       admin: adminInfo
     });
@@ -63,6 +64,7 @@ router.post('/refresh', async (req, res) => {
       refreshToken: rotated.refreshToken,
       accessExpiresIn: rotated.accessExpiresIn,
       refreshExpiresIn: rotated.refreshExpiresIn,
+      sessionIdleTimeoutSec: rotated.sessionIdleTimeoutSec,
       token: rotated.accessToken,
       admin: {
         email: rotated.admin.email,

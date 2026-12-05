@@ -9,7 +9,7 @@ export const AdminLogin = () => {
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, sessionExpired, clearSessionExpired } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -45,6 +45,22 @@ export const AdminLogin = () => {
             Secure login for Balaji management to manage inventory, leads, and customer quotations.
           </p>
         </div>
+
+        {sessionExpired && !errorMsg && (
+          <div className="p-3 bg-amber-50 text-amber-800 rounded-xl text-xs flex items-center justify-between gap-2 border border-amber-200">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              Your admin session expired due to inactivity. Please sign in again.
+            </span>
+            <button
+              type="button"
+              onClick={clearSessionExpired}
+              className="text-amber-900 font-bold hover:underline shrink-0 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {errorMsg && (
           <div className="p-3 bg-red-50 text-red-700 rounded-xl text-xs flex items-center gap-2 border border-red-200">

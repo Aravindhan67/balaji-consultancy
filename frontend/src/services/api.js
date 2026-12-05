@@ -117,6 +117,8 @@ const authFetch = async (url, options = {}, isFormData = false) => {
           Authorization: `Bearer ${newAccessToken}`
         }
       });
+    } else if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('balaji-session-expired'));
     }
   }
 
