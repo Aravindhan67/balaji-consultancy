@@ -16,8 +16,34 @@ const getApiBaseUrl = () => {
 
 const API_BASE = getApiBaseUrl();
 
+const ACCESS_TOKEN_KEY = 'balaji_admin_access_token';
+const REFRESH_TOKEN_KEY = 'balaji_admin_refresh_token';
+const LEGACY_TOKEN_KEY = 'balaji_admin_token';
+
+export const getStoredAccessToken = () =>
+  localStorage.getItem(ACCESS_TOKEN_KEY) || localStorage.getItem(LEGACY_TOKEN_KEY);
+
+export const getStoredRefreshToken = () =>
+  localStorage.getItem(REFRESH_TOKEN_KEY);
+
+export const setStoredTokens = ({ accessToken, refreshToken }) => {
+  if (accessToken) {
+    localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+    localStorage.setItem(LEGACY_TOKEN_KEY, accessToken);
+  }
+  if (refreshToken) {
+    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  }
+};
+
+export const clearStoredTokens = () => {
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem(LEGACY_TOKEN_KEY);
+};
+
 const getHeaders = (isFormData = false) => {
-  const token = localStorage.getItem('balaji_admin_token');
+  const token = getStoredAccessToken();
   const headers = {};
   if (!isFormData) {
     headers['Content-Type'] = 'application/json';
@@ -26,6 +52,75 @@ const getHeaders = (isFormData = false) => {
     headers['Authorization'] = `Bearer ${token}`;
   }
   return headers;
+};
+
+let activeRefreshPromise = null;
+
+const refreshAccessToken = async () => {
+  if (activeRefreshPromise) return activeRefreshPromise;
+
+  activeRefreshPromise = (async () => {
+    const refreshToken = getStoredRefreshToken();
+    if (!refreshToken) return null;
+
+    try {
+      const res = await fetch(`${API_BASE}/admin/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken })
+      });
+      if (!res.ok) {
+        clearStoredTokens();
+        return null;
+      }
+      const data = await res.json();
+      if (data?.success && data.accessToken) {
+        setStoredTokens({
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken || refreshToken
+        });
+        return data.accessToken;
+      }
+      clearStoredTokens();
+      return null;
+    } catch {
+      return null;
+    } finally {
+      activeRefreshPromise = null;
+    }
+  })();
+
+  return activeRefreshPromise;
+};
+
+/**
+ * Authenticated fetch wrapper: automatically refreshes the Access Token using the
+ * Refresh Token on 401/403 and retries the request once.
+ */
+const authFetch = async (url, options = {}, isFormData = false) => {
+  let res = await fetch(url, {
+    ...options,
+    headers: {
+      ...getHeaders(isFormData),
+      ...(options.headers || {})
+    }
+  });
+
+  if (res.status === 401 || res.status === 403) {
+    const newAccessToken = await refreshAccessToken();
+    if (newAccessToken) {
+      res = await fetch(url, {
+        ...options,
+        headers: {
+          ...getHeaders(isFormData),
+          ...(options.headers || {}),
+          Authorization: `Bearer ${newAccessToken}`
+        }
+      });
+    }
+  }
+
+  return res;
 };
 
 const safeJson = async (res, defaultVal = { success: false }) => {
@@ -76,9 +171,8 @@ export const api = {
 
   async createProduct(productData) {
     try {
-      const res = await fetch(`${API_BASE}/products`, {
+      const res = await authFetch(`${API_BASE}/products`, {
         method: 'POST',
-        headers: getHeaders(),
         body: JSON.stringify(productData)
       });
       return await safeJson(res);
@@ -90,9 +184,8 @@ export const api = {
 
   async updateProduct(id, productData) {
     try {
-      const res = await fetch(`${API_BASE}/products/${id}`, {
+      const res = await authFetch(`${API_BASE}/products/${id}`, {
         method: 'PUT',
-        headers: getHeaders(),
         body: JSON.stringify(productData)
       });
       return await safeJson(res);
@@ -104,9 +197,8 @@ export const api = {
 
   async deleteProduct(id) {
     try {
-      const res = await fetch(`${API_BASE}/products/${id}`, {
-        method: 'DELETE',
-        headers: getHeaders()
+      const res = await authFetch(`${API_BASE}/products/${id}`, {
+        method: 'DELETE'
       });
       return await safeJson(res);
     } catch (err) {
@@ -120,11 +212,10 @@ export const api = {
     try {
       const formData = new FormData();
       formData.append('image', file);
-      const res = await fetch(`${API_BASE}/upload/single`, {
+      const res = await authFetch(`${API_BASE}/upload/single`, {
         method: 'POST',
-        headers: getHeaders(true),
         body: formData
-      });
+      }, true);
       return await safeJson(res);
     } catch (err) {
       console.error('uploadSingleImage failed:', err);
@@ -138,11 +229,10 @@ export const api = {
       for (let i = 0; i < files.length; i++) {
         formData.append('images', files[i]);
       }
-      const res = await fetch(`${API_BASE}/upload/multiple`, {
+      const res = await authFetch(`${API_BASE}/upload/multiple`, {
         method: 'POST',
-        headers: getHeaders(true),
         body: formData
-      });
+      }, true);
       return await safeJson(res, { success: false, urls: [] });
     } catch (err) {
       console.error('uploadMultipleImages failed:', err);
@@ -167,9 +257,7 @@ export const api = {
 
   async getEnquiries() {
     try {
-      const res = await fetch(`${API_BASE}/enquiries`, {
-        headers: getHeaders()
-      });
+      const res = await authFetch(`${API_BASE}/enquiries`);
       return await safeJson(res, { success: false, data: [] });
     } catch (err) {
       console.error('getEnquiries failed:', err);
@@ -179,9 +267,8 @@ export const api = {
 
   async updateEnquiryStatus(id, status) {
     try {
-      const res = await fetch(`${API_BASE}/enquiries/${id}/status`, {
+      const res = await authFetch(`${API_BASE}/enquiries/${id}/status`, {
         method: 'PUT',
-        headers: getHeaders(),
         body: JSON.stringify({ status })
       });
       return await safeJson(res);
@@ -208,9 +295,7 @@ export const api = {
 
   async getQuotations() {
     try {
-      const res = await fetch(`${API_BASE}/quotations`, {
-        headers: getHeaders()
-      });
+      const res = await authFetch(`${API_BASE}/quotations`);
       return await safeJson(res, { success: false, data: [] });
     } catch (err) {
       console.error('getQuotations failed:', err);
@@ -220,9 +305,8 @@ export const api = {
 
   async updateQuotationStatus(id, status) {
     try {
-      const res = await fetch(`${API_BASE}/quotations/${id}/status`, {
+      const res = await authFetch(`${API_BASE}/quotations/${id}/status`, {
         method: 'PUT',
-        headers: getHeaders(),
         body: JSON.stringify({ status })
       });
       return await safeJson(res);
@@ -247,11 +331,24 @@ export const api = {
     }
   },
 
+  async adminLogout() {
+    try {
+      const refreshToken = getStoredRefreshToken();
+      await fetch(`${API_BASE}/admin/logout`, {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({ refreshToken })
+      });
+    } catch (_) {
+      // Ignore network errors on logout cleanup
+    } finally {
+      clearStoredTokens();
+    }
+  },
+
   async getAdminMe() {
     try {
-      const res = await fetch(`${API_BASE}/admin/me`, {
-        headers: getHeaders()
-      });
+      const res = await authFetch(`${API_BASE}/admin/me`);
       return await safeJson(res);
     } catch (err) {
       console.error('getAdminMe failed:', err);
@@ -261,9 +358,7 @@ export const api = {
 
   async getAdminStats() {
     try {
-      const res = await fetch(`${API_BASE}/admin/stats`, {
-        headers: getHeaders()
-      });
+      const res = await authFetch(`${API_BASE}/admin/stats`);
       return await safeJson(res, { success: false });
     } catch (err) {
       console.error('getAdminStats failed:', err);

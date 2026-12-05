@@ -1,13 +1,12 @@
 import express from 'express';
-import jwt from 'jsonwebtoken';
 import { DataStore } from '../data/store.js';
 import { verifyAdmin } from '../middleware/auth.js';
-import { getJwtSecret } from '../config/authConfig.js';
+import { issueTokenPair, rotateRefreshToken, revokeSession } from '../config/authConfig.js';
 import { loginLimiter } from '../middleware/rateLimit.js';
 
 const router = express.Router();
 
-// Admin Login (Rate-limited)
+// Admin Login (Issues opaque Access Token + Refresh Token)
 router.post('/login', loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -22,18 +21,51 @@ router.post('/login', loginLimiter, async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
 
-    const token = jwt.sign(
-      { email: adminEmail, role: 'admin' },
-      getJwtSecret(),
-      { expiresIn: '7d' }
-    );
+    const adminInfo = {
+      email: adminEmail,
+      name: 'Balaji Management',
+      role: 'Super Admin'
+    };
+
+    const tokens = issueTokenPair({ email: adminEmail, role: 'admin' });
 
     res.json({
       success: true,
       message: 'Login successful',
-      token,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      accessExpiresIn: tokens.accessExpiresIn,
+      refreshExpiresIn: tokens.refreshExpiresIn,
+      token: tokens.accessToken,
+      admin: adminInfo
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// Rotate Refresh Token -> New Access Token + Refresh Token
+router.post('/refresh', async (req, res) => {
+  try {
+    const { refreshToken } = req.body || {};
+    if (!refreshToken) {
+      return res.status(401).json({ success: false, message: 'Refresh token is required' });
+    }
+
+    const rotated = rotateRefreshToken(refreshToken);
+    if (!rotated) {
+      return res.status(401).json({ success: false, message: 'Refresh token invalid or expired. Please sign in again.' });
+    }
+
+    res.json({
+      success: true,
+      accessToken: rotated.accessToken,
+      refreshToken: rotated.refreshToken,
+      accessExpiresIn: rotated.accessExpiresIn,
+      refreshExpiresIn: rotated.refreshExpiresIn,
+      token: rotated.accessToken,
       admin: {
-        email: adminEmail,
+        email: rotated.admin.email,
         name: 'Balaji Management',
         role: 'Super Admin'
       }
@@ -43,12 +75,22 @@ router.post('/login', loginLimiter, async (req, res) => {
   }
 });
 
+// Admin Logout (Revokes Access + Refresh tokens)
+router.post('/logout', (req, res) => {
+  const authHeader = req.headers.authorization;
+  const accessToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+  const { refreshToken } = req.body || {};
+  revokeSession({ accessToken, refreshToken });
+  res.json({ success: true, message: 'Logged out successfully' });
+});
+
 // Admin Profile verification
 router.get('/me', verifyAdmin, (req, res) => {
   res.json({
     success: true,
     admin: {
       email: req.admin.email,
+      name: 'Balaji Management',
       role: 'Super Admin'
     }
   });

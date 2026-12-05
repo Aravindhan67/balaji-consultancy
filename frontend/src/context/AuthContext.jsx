@@ -1,45 +1,62 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { api } from '../services/api';
+import {
+  api,
+  getStoredAccessToken,
+  getStoredRefreshToken,
+  setStoredTokens,
+  clearStoredTokens
+} from '../services/api';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [admin, setAdmin] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('balaji_admin_token') || null);
+  const [token, setToken] = useState(getStoredAccessToken() || null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const verifyToken = async () => {
-      if (token) {
+    const verifySession = async () => {
+      const hasAccess = getStoredAccessToken();
+      const hasRefresh = getStoredRefreshToken();
+      if (hasAccess || hasRefresh) {
         try {
           const res = await api.getAdminMe();
           if (res.success) {
             setAdmin(res.admin);
+            setToken(getStoredAccessToken());
           } else {
-            logout();
+            clearStoredTokens();
+            setToken(null);
+            setAdmin(null);
           }
         } catch (err) {
-          logout();
+          clearStoredTokens();
+          setToken(null);
+          setAdmin(null);
         }
       }
       setLoading(false);
     };
-    verifyToken();
-  }, [token]);
+    verifySession();
+  }, []);
 
   const login = async (email, password) => {
     const res = await api.adminLogin(email, password);
-    if (res.success && res.token) {
-      localStorage.setItem('balaji_admin_token', res.token);
-      setToken(res.token);
+    const accessToken = res.accessToken || res.token;
+    if (res.success && accessToken) {
+      setStoredTokens({
+        accessToken,
+        refreshToken: res.refreshToken
+      });
+      setToken(accessToken);
       setAdmin(res.admin);
       return { success: true };
     }
     return { success: false, message: res.message || 'Login failed' };
   };
 
-  const logout = () => {
-    localStorage.removeItem('balaji_admin_token');
+  const logout = async () => {
+    await api.adminLogout();
     setToken(null);
     setAdmin(null);
   };
