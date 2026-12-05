@@ -11,6 +11,7 @@ const AuthContext = createContext(null);
 const DEFAULT_IDLE_TIMEOUT_MS = 4 * 60 * 60 * 1000; // 4 hours
 const IDLE_TIMEOUT_STORAGE_KEY = 'balaji_admin_idle_timeout_ms';
 const SESSION_EXPIRED_KEY = 'balaji_admin_session_expired';
+const SESSION_EXPIRED_DEVICE_KEY = 'balaji_admin_session_device';
 
 export const AuthProvider = ({ children }) => {
   const [admin, setAdmin] = useState(null);
@@ -19,11 +20,21 @@ export const AuthProvider = ({ children }) => {
   const [sessionExpired, setSessionExpired] = useState(
     () => sessionStorage.getItem(SESSION_EXPIRED_KEY) || ''
   );
+  const [sessionExpiredDevice, setSessionExpiredDevice] = useState(
+    () => sessionStorage.getItem(SESSION_EXPIRED_DEVICE_KEY) || ''
+  );
   const idleTimerRef = useRef(null);
 
-  const expireSession = useCallback(async (reason = 'IDLE_TIMEOUT') => {
+  const expireSession = useCallback(async (reason = 'IDLE_TIMEOUT', deviceName = '') => {
     sessionStorage.setItem(SESSION_EXPIRED_KEY, reason);
     setSessionExpired(reason);
+    if (deviceName) {
+      sessionStorage.setItem(SESSION_EXPIRED_DEVICE_KEY, deviceName);
+      setSessionExpiredDevice(deviceName);
+    } else {
+      sessionStorage.removeItem(SESSION_EXPIRED_DEVICE_KEY);
+      setSessionExpiredDevice('');
+    }
     await api.adminLogout();
     setToken(null);
     setAdmin(null);
@@ -59,7 +70,8 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const handleExpired = (evt) => {
       const reason = evt?.detail?.reason || 'IDLE_TIMEOUT';
-      expireSession(reason);
+      const deviceName = evt?.detail?.deviceName || '';
+      expireSession(reason, deviceName);
     };
     window.addEventListener('balaji-session-expired', handleExpired);
     return () => window.removeEventListener('balaji-session-expired', handleExpired);
@@ -121,7 +133,9 @@ export const AuthProvider = ({ children }) => {
     const accessToken = res.accessToken || res.token;
     if (res.success && accessToken) {
       sessionStorage.removeItem(SESSION_EXPIRED_KEY);
+      sessionStorage.removeItem(SESSION_EXPIRED_DEVICE_KEY);
       setSessionExpired('');
+      setSessionExpiredDevice('');
       if (res.sessionIdleTimeoutSec) {
         localStorage.setItem(IDLE_TIMEOUT_STORAGE_KEY, String(res.sessionIdleTimeoutSec * 1000));
       }
@@ -138,7 +152,9 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     sessionStorage.removeItem(SESSION_EXPIRED_KEY);
+    sessionStorage.removeItem(SESSION_EXPIRED_DEVICE_KEY);
     setSessionExpired('');
+    setSessionExpiredDevice('');
     await api.adminLogout();
     setToken(null);
     setAdmin(null);
@@ -146,7 +162,9 @@ export const AuthProvider = ({ children }) => {
 
   const clearSessionExpired = () => {
     sessionStorage.removeItem(SESSION_EXPIRED_KEY);
+    sessionStorage.removeItem(SESSION_EXPIRED_DEVICE_KEY);
     setSessionExpired('');
+    setSessionExpiredDevice('');
   };
 
   return (
@@ -156,6 +174,7 @@ export const AuthProvider = ({ children }) => {
         token,
         isAuthenticated: !!admin,
         sessionExpired,
+        sessionExpiredDevice,
         clearSessionExpired,
         login,
         logout,

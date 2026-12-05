@@ -9,7 +9,7 @@ export const AdminLogin = () => {
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login, sessionExpired, clearSessionExpired } = useAuth();
+  const { login, sessionExpired, sessionExpiredDevice, clearSessionExpired } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -50,9 +50,14 @@ export const AdminLogin = () => {
           <div className="p-3 bg-amber-50 text-amber-800 rounded-xl text-xs flex items-center justify-between gap-2 border border-amber-200">
             <span className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              {sessionExpired === 'SESSION_REPLACED'
-                ? 'Signed out because this admin account logged in on another device.'
-                : 'Your admin session expired due to inactivity. Please sign in again.'}
+              {sessionExpired === 'SESSION_REPLACED' ? (
+                <span>
+                  Signed out because this admin account logged in on{' '}
+                  <strong>{sessionExpiredDevice || 'another device'}</strong>.
+                </span>
+              ) : (
+                'Your admin session expired due to inactivity. Please sign in again.'
+              )}
             </span>
             <button
               type="button"

@@ -34,8 +34,8 @@ const isExpiredOrIdle = (entry, now = Date.now()) => {
 };
 
 const pruneReplacedTokens = (now = Date.now()) => {
-  for (const [k, exp] of replacedTokens.entries()) {
-    if (now > exp) replacedTokens.delete(k);
+  for (const [k, entry] of replacedTokens.entries()) {
+    if (!entry || now > entry.expiresAt) replacedTokens.delete(k);
   }
 };
 
@@ -83,47 +83,50 @@ loadSessions();
 /**
  * Revokes all existing sessions for the given admin email (enforces 1 user/device at a time).
  */
-const revokeExistingAdminSessions = (email) => {
+const revokeExistingAdminSessions = (email, newDeviceName = 'another device') => {
   if (!email) return;
   const normalized = email.toLowerCase().trim();
   const markerExpiry = Date.now() + 60 * 60 * 1000; // Remember displacement for 1 hour
 
   for (const [k, v] of accessStore.entries()) {
     if (v?.admin?.email?.toLowerCase().trim() === normalized) {
-      replacedTokens.set(k, markerExpiry);
+      replacedTokens.set(k, { expiresAt: markerExpiry, deviceName: newDeviceName });
       accessStore.delete(k);
     }
   }
   for (const [k, v] of refreshStore.entries()) {
     if (v?.admin?.email?.toLowerCase().trim() === normalized) {
-      replacedTokens.set(k, markerExpiry);
+      replacedTokens.set(k, { expiresAt: markerExpiry, deviceName: newDeviceName });
       refreshStore.delete(k);
     }
   }
 };
 
 /**
- * Checks whether a token was invalidated because the admin logged in on another device.
+ * Checks whether a token was invalidated because the admin logged in on another device,
+ * and returns the displacing device name (or null if not replaced).
  */
-export const wasTokenReplaced = (token) => {
-  if (!token || typeof token !== 'string') return false;
+export const getReplacedSessionDevice = (token) => {
+  if (!token || typeof token !== 'string') return null;
   const h = hashToken(token);
-  const exp = replacedTokens.get(h);
-  if (!exp) return false;
-  if (Date.now() > exp) {
+  const entry = replacedTokens.get(h);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
     replacedTokens.delete(h);
-    return false;
+    return null;
   }
-  return true;
+  return entry.deviceName || 'another device';
 };
+
+export const wasTokenReplaced = (token) => Boolean(getReplacedSessionDevice(token));
 
 /**
  * Issues a new opaque Access Token (15m) + Refresh Token (7d) pair.
  * Enforces single active session per admin unless singleSession=false (used by rotation).
  */
-export const issueTokenPair = (adminPayload, { singleSession = true } = {}) => {
+export const issueTokenPair = (adminPayload, { singleSession = true, deviceName = 'another device' } = {}) => {
   if (singleSession && adminPayload?.email) {
-    revokeExistingAdminSessions(adminPayload.email);
+    revokeExistingAdminSessions(adminPayload.email, deviceName);
   }
 
   const accessToken = generateOpaqueToken();

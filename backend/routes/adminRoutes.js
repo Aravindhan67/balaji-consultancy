@@ -1,15 +1,45 @@
 import express from 'express';
 import { DataStore } from '../data/store.js';
 import { verifyAdmin } from '../middleware/auth.js';
-import { issueTokenPair, rotateRefreshToken, revokeSession, wasTokenReplaced } from '../config/authConfig.js';
+import { issueTokenPair, rotateRefreshToken, revokeSession, getReplacedSessionDevice } from '../config/authConfig.js';
 import { loginLimiter } from '../middleware/rateLimit.js';
 
 const router = express.Router();
 
+const parseDeviceNameFromUA = (ua = '') => {
+  const browser = /Edg\//i.test(ua)
+    ? 'Edge'
+    : /OPR|Opera/i.test(ua)
+    ? 'Opera'
+    : /Chrome/i.test(ua)
+    ? 'Chrome'
+    : /Firefox/i.test(ua)
+    ? 'Firefox'
+    : /Safari/i.test(ua)
+    ? 'Safari'
+    : 'Browser';
+
+  const os = /iPhone/i.test(ua)
+    ? 'iPhone'
+    : /iPad/i.test(ua)
+    ? 'iPad'
+    : /Android/i.test(ua)
+    ? 'Android Mobile'
+    : /Windows/i.test(ua)
+    ? 'Windows PC'
+    : /Macintosh|Mac OS/i.test(ua)
+    ? 'Mac'
+    : /Linux/i.test(ua)
+    ? 'Linux PC'
+    : 'Another Device';
+
+  return `${browser} on ${os}`;
+};
+
 // Admin Login (Issues opaque Access Token + Refresh Token)
 router.post('/login', loginLimiter, async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, deviceName } = req.body;
     const adminEmail = process.env.ADMIN_EMAIL || 'admin@balajiconsultancy.com';
     const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
 
@@ -21,13 +51,19 @@ router.post('/login', loginLimiter, async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
 
+    const resolvedDeviceName =
+      typeof deviceName === 'string' && deviceName.trim()
+        ? deviceName.trim().slice(0, 80)
+        : parseDeviceNameFromUA(req.headers['user-agent'] || '');
+
     const adminInfo = {
       email: adminEmail,
       name: 'Balaji Management',
-      role: 'Super Admin'
+      role: 'Super Admin',
+      deviceName: resolvedDeviceName
     };
 
-    const tokens = issueTokenPair({ email: adminEmail, role: 'admin' });
+    const tokens = issueTokenPair({ email: adminEmail, role: 'admin' }, { deviceName: resolvedDeviceName });
 
     res.json({
       success: true,
@@ -55,11 +91,13 @@ router.post('/refresh', async (req, res) => {
 
     const rotated = rotateRefreshToken(refreshToken);
     if (!rotated) {
-      if (wasTokenReplaced(refreshToken)) {
+      const replacedByDevice = getReplacedSessionDevice(refreshToken);
+      if (replacedByDevice) {
         return res.status(401).json({
           success: false,
           code: 'SESSION_REPLACED',
-          message: 'Signed out because this admin account logged in on another device.'
+          replacedByDevice,
+          message: `Signed out because this admin account logged in on ${replacedByDevice}.`
         });
       }
       return res.status(401).json({ success: false, message: 'Refresh token invalid or expired. Please sign in again.' });

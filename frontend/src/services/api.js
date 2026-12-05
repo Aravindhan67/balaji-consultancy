@@ -73,7 +73,11 @@ const refreshAccessToken = async () => {
         const errBody = await res.json().catch(() => ({}));
         clearStoredTokens();
         if (errBody?.code === 'SESSION_REPLACED' && typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('balaji-session-expired', { detail: { reason: 'SESSION_REPLACED' } }));
+          window.dispatchEvent(
+            new CustomEvent('balaji-session-expired', {
+              detail: { reason: 'SESSION_REPLACED', deviceName: errBody?.replacedByDevice || '' }
+            })
+          );
         }
         return null;
       }
@@ -116,7 +120,11 @@ const authFetch = async (url, options = {}, isFormData = false) => {
     if (errBody?.code === 'SESSION_REPLACED') {
       clearStoredTokens();
       if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('balaji-session-expired', { detail: { reason: 'SESSION_REPLACED' } }));
+        window.dispatchEvent(
+          new CustomEvent('balaji-session-expired', {
+            detail: { reason: 'SESSION_REPLACED', deviceName: errBody?.replacedByDevice || '' }
+          })
+        );
       }
       return res;
     }
@@ -335,10 +343,37 @@ export const api = {
   // Admin Auth & Stats
   async adminLogin(email, password) {
     try {
+      const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+      const browser = /Edg\//i.test(ua)
+        ? 'Edge'
+        : /OPR|Opera/i.test(ua)
+        ? 'Opera'
+        : /Chrome/i.test(ua)
+        ? 'Chrome'
+        : /Firefox/i.test(ua)
+        ? 'Firefox'
+        : /Safari/i.test(ua)
+        ? 'Safari'
+        : 'Browser';
+      const os = /iPhone/i.test(ua)
+        ? 'iPhone'
+        : /iPad/i.test(ua)
+        ? 'iPad'
+        : /Android/i.test(ua)
+        ? 'Android Mobile'
+        : /Windows/i.test(ua)
+        ? 'Windows PC'
+        : /Macintosh|Mac OS/i.test(ua)
+        ? 'Mac'
+        : /Linux/i.test(ua)
+        ? 'Linux PC'
+        : 'Another Device';
+      const deviceName = `${browser} on ${os}`;
+
       const res = await fetch(`${API_BASE}/admin/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password, deviceName })
       });
       return await safeJson(res);
     } catch (err) {

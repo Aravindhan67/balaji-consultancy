@@ -1,4 +1,4 @@
-import { verifyAccessToken, wasTokenReplaced } from '../config/authConfig.js';
+import { verifyAccessToken, getReplacedSessionDevice } from '../config/authConfig.js';
 
 export const verifyAdmin = (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -9,11 +9,13 @@ export const verifyAdmin = (req, res, next) => {
   const accessToken = authHeader.split(' ')[1];
   const decoded = verifyAccessToken(accessToken);
   if (!decoded) {
-    if (wasTokenReplaced(accessToken)) {
+    const replacedByDevice = getReplacedSessionDevice(accessToken);
+    if (replacedByDevice) {
       return res.status(401).json({
         success: false,
         code: 'SESSION_REPLACED',
-        message: 'Signed out because this admin account logged in on another device.'
+        replacedByDevice,
+        message: `Signed out because this admin account logged in on ${replacedByDevice}.`
       });
     }
     return res.status(401).json({
