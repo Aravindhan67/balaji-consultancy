@@ -160,6 +160,70 @@ const safeJson = async (res, defaultVal = { success: false }) => {
   }
 };
 
+const formatHardwareModel = (rawModel = '') => {
+  const m = String(rawModel || '').trim();
+  if (!m || m.toUpperCase() === 'K') return '';
+  if (/^RMX/i.test(m) && !/realme/i.test(m)) return `Realme ${m}`;
+  if (/^(CPH|LE2|NE2|IN2|KB2|MT2|DE2|GM19|HD19|AC20)/i.test(m) && !/oneplus|oppo/i.test(m)) return `OnePlus / Oppo ${m}`;
+  if (/^SM-/i.test(m) && !/samsung/i.test(m)) return `Samsung ${m}`;
+  if (/^(V2\d{3}|I2\d{3}|PD\d+)/i.test(m) && !/vivo|iqoo/i.test(m)) return `Vivo / iQOO ${m}`;
+  if (/^(M\d{4}|2[1-5]\d{4}|POCO|Redmi|Mi )/i.test(m) && !/xiaomi|redmi|poco/i.test(m)) return `Xiaomi ${m}`;
+  if (/^XT\d+/i.test(m) && !/motorola|moto/i.test(m)) return `Motorola ${m}`;
+  if (/^Nothing|^A0\d{2}/i.test(m) && !/nothing/i.test(m)) return `Nothing ${m}`;
+  return m;
+};
+
+const getClientDeviceName = async () => {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const browser = /Edg\//i.test(ua)
+    ? 'Edge'
+    : /OPR|Opera/i.test(ua)
+    ? 'Opera'
+    : /Chrome/i.test(ua)
+    ? 'Chrome'
+    : /Firefox/i.test(ua)
+    ? 'Firefox'
+    : /Safari/i.test(ua)
+    ? 'Safari'
+    : 'Browser';
+
+  let rawModel = '';
+  try {
+    if (typeof navigator !== 'undefined' && navigator.userAgentData?.getHighEntropyValues) {
+      const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform']);
+      if (hints?.model) rawModel = hints.model;
+    }
+  } catch (_) {}
+
+  if (!rawModel && ua) {
+    const androidMatch = ua.match(/Android\s[^;]+;\s*([^;)]+?)(?:\s+Build\/|\))/i);
+    if (androidMatch && androidMatch[1] && androidMatch[1].trim().toUpperCase() !== 'K') {
+      rawModel = androidMatch[1].trim();
+    }
+  }
+
+  const friendlyModel = formatHardwareModel(rawModel);
+  if (friendlyModel) {
+    return `${browser} on ${friendlyModel}`;
+  }
+
+  const os = /iPhone/i.test(ua)
+    ? 'iPhone'
+    : /iPad/i.test(ua)
+    ? 'iPad'
+    : /Android/i.test(ua)
+    ? 'Android Mobile'
+    : /Windows/i.test(ua)
+    ? 'Windows PC'
+    : /Macintosh|Mac OS/i.test(ua)
+    ? 'Mac'
+    : /Linux/i.test(ua)
+    ? 'Linux PC'
+    : 'Another Device';
+
+  return `${browser} on ${os}`;
+};
+
 export const api = {
   // Products
   async getProducts(params = {}) {
@@ -343,32 +407,7 @@ export const api = {
   // Admin Auth & Stats
   async adminLogin(email, password) {
     try {
-      const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
-      const browser = /Edg\//i.test(ua)
-        ? 'Edge'
-        : /OPR|Opera/i.test(ua)
-        ? 'Opera'
-        : /Chrome/i.test(ua)
-        ? 'Chrome'
-        : /Firefox/i.test(ua)
-        ? 'Firefox'
-        : /Safari/i.test(ua)
-        ? 'Safari'
-        : 'Browser';
-      const os = /iPhone/i.test(ua)
-        ? 'iPhone'
-        : /iPad/i.test(ua)
-        ? 'iPad'
-        : /Android/i.test(ua)
-        ? 'Android Mobile'
-        : /Windows/i.test(ua)
-        ? 'Windows PC'
-        : /Macintosh|Mac OS/i.test(ua)
-        ? 'Mac'
-        : /Linux/i.test(ua)
-        ? 'Linux PC'
-        : 'Another Device';
-      const deviceName = `${browser} on ${os}`;
+      const deviceName = await getClientDeviceName();
 
       const res = await fetch(`${API_BASE}/admin/login`, {
         method: 'POST',

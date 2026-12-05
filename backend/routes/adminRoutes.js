@@ -6,7 +6,7 @@ import { loginLimiter } from '../middleware/rateLimit.js';
 
 const router = express.Router();
 
-const parseDeviceNameFromUA = (ua = '') => {
+const parseDeviceNameFromUA = (ua = '', hintModel = '') => {
   const browser = /Edg\//i.test(ua)
     ? 'Edge'
     : /OPR|Opera/i.test(ua)
@@ -18,6 +18,16 @@ const parseDeviceNameFromUA = (ua = '') => {
     : /Safari/i.test(ua)
     ? 'Safari'
     : 'Browser';
+
+  const cleanHint = String(hintModel || '').replace(/^"|"$/g, '').trim();
+  if (cleanHint && cleanHint.toUpperCase() !== 'K') {
+    return `${browser} on ${cleanHint}`;
+  }
+
+  const androidMatch = ua.match(/Android\s[^;]+;\s*([^;)]+?)(?:\s+Build\/|\))/i);
+  if (androidMatch && androidMatch[1] && androidMatch[1].trim().toUpperCase() !== 'K') {
+    return `${browser} on ${androidMatch[1].trim()}`;
+  }
 
   const os = /iPhone/i.test(ua)
     ? 'iPhone'
@@ -54,7 +64,7 @@ router.post('/login', loginLimiter, async (req, res) => {
     const resolvedDeviceName =
       typeof deviceName === 'string' && deviceName.trim()
         ? deviceName.trim().slice(0, 80)
-        : parseDeviceNameFromUA(req.headers['user-agent'] || '');
+        : parseDeviceNameFromUA(req.headers['user-agent'] || '', req.headers['sec-ch-ua-model'] || '');
 
     const adminInfo = {
       email: adminEmail,
