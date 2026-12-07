@@ -9,10 +9,10 @@ import { resolveImageUrl } from '../utils/imageUrl';
 
 export const About = () => {
   return (
-    <div className="space-y-16 py-8 bg-[#F5F1EB] text-[#111111]">
+    <div className="space-y-8 sm:space-y-10 py-4 sm:py-6 bg-[#F5F1EB] text-[#111111]">
       {/* Hero Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white text-[#111111] rounded-3xl p-8 sm:p-12 border border-[#E3DBD0]">
+        <div className="bg-white text-[#111111] rounded-2xl p-5 sm:p-7 border border-[#E3DBD0]">
           <div className="max-w-3xl space-y-4">
             <span className="inline-block text-[11px] font-semibold text-[#2E7D32] bg-[#EAF3EB] px-3.5 py-1 rounded-full border border-[#C8E0CD]">
               Balaji Auto &amp; Agro Consultancy

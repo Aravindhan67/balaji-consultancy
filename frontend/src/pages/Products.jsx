@@ -161,14 +161,14 @@ export const Products = () => {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-[#F5F1EB] text-[#111111]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4 sm:space-y-5 bg-[#F5F1EB] text-[#111111]">
       {/* Header Banner */}
-      <div className="bg-white text-[#111111] rounded-3xl p-8 sm:p-10 border border-[#E3DBD0]">
-        <div className="max-w-2xl space-y-2.5">
+      <div className="bg-white text-[#111111] rounded-2xl p-5 sm:p-6 border border-[#E3DBD0]">
+        <div className="space-y-2">
           <span className="inline-block text-[11px] font-semibold text-[#2E7D32] bg-[#EAF3EB] px-3.5 py-1 rounded-full border border-[#C8E0CD]">
             Balaji Certified Stock
           </span>
-          <h1 className="font-heading font-bold text-3xl sm:text-4xl text-[#111111] tracking-tight">
+          <h1 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111] tracking-tight">
             Certified Tractors &amp; Utility Cars
           </h1>
           <p className="text-[#6B665F] text-xs sm:text-sm leading-relaxed">
@@ -178,9 +178,9 @@ export const Products = () => {
       </div>
 
       {/* Main Filter & Content Area */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 items-start">
         {/* Left Sidebar Filters */}
-        <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] space-y-6 lg:sticky lg:top-28 shadow-xs">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E3DBD0] space-y-4 lg:sticky lg:top-24 shadow-xs">
           <div className="flex items-center justify-between pb-4 border-b border-[#E3DBD0]">
             <h3 className="font-heading font-bold text-[#111111] text-sm uppercase tracking-wider flex items-center gap-2">
               <Filter className="w-4 h-4 text-[#111111]" />
@@ -283,9 +283,9 @@ export const Products = () => {
         </div>
 
         {/* Right Main Product Listing */}
-        <div className="lg:col-span-3 space-y-6">
+        <div className="lg:col-span-3 space-y-4">
           {/* Top Sort & Count Control Bar */}
-          <div className="bg-white p-4 rounded-2xl border border-[#E3DBD0] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#E3DBD0] flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="text-xs text-[#6B665F]">
               Showing <strong className="text-[#111111] font-bold">{filteredProducts.length}</strong> verified vehicles &amp; equipments
             </div>

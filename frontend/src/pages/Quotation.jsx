@@ -91,10 +91,10 @@ export const Quotation = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F1EB] py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <div className="min-h-screen bg-[#F5F1EB] py-4 sm:py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         {/* Header Banner */}
-        <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#E3DBD0]">
+        <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#E3DBD0]">
           <div className="max-w-3xl space-y-3">
             <span className="inline-block text-[11px] font-semibold text-[#2E7D32] bg-[#EAF3EB] px-3.5 py-1 rounded-full border border-[#C8E0CD]">
               Auto &amp; Agro Consultancy • Free Vehicle Valuation
