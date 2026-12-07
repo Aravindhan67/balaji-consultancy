@@ -15,7 +15,6 @@ import {
 import { api } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
 import { ScrollReveal } from '../components/ScrollReveal';
-import BrandMarquee from '../components/BrandMarquee';
 import HeroEditorial3D from '../components/HeroEditorial3D';
 
 const defaultReviews = [
@@ -211,7 +210,7 @@ export const Home = () => {
   const cars = allCars.slice(0, 3);
 
   return (
-    <div className="space-y-16 sm:space-y-24 bg-[#F5F1EB] text-[#111111]">
+    <div className="space-y-10 sm:space-y-14 bg-[#F5F1EB] text-[#111111]">
       {/* 1. HERO SECTION - 3D EDITORIAL SPLIT STUDIO */}
       <HeroEditorial3D
         searchKeyword={searchKeyword}
@@ -219,15 +218,10 @@ export const Home = () => {
         handleSearchSubmit={handleSearchSubmit}
       />
 
-      {/* Brand Partner Marquee from 21st.dev / React Bits */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
-        <BrandMarquee speed={32} />
-      </section>
-
       {/* 2. WHY BALAJI VEHICLE CONSULTANCY - 4 CLEAN PILLARS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
-          <div className="text-center max-w-2xl mx-auto mb-10">
+          <div className="text-center max-w-2xl mx-auto mb-7">
             <span className="inline-block text-[11px] font-semibold tracking-wide text-[#2E7D32] bg-[#EAF3EB] px-3.5 py-1 rounded-full mb-2.5 border border-[#C8E0CD]">
               Zero Fraud • Verified Consulting
             </span>
@@ -401,64 +395,8 @@ export const Home = () => {
         )}
       </section>
 
-      {/* 5. 4-STEP VEHICLE CONSULTING PROCESS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <ScrollReveal>
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="text-[11px] font-semibold text-[#111111] bg-[#EAE3D7] px-3.5 py-1 rounded-full border border-[#DCD4C7]">
-              4-Step Process
-            </span>
-            <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111] mt-2.5">
-              How Balaji Vehicle Consultancy Works
-            </h2>
-            <p className="text-xs sm:text-sm text-[#6B665F] mt-2">
-              Whether you are buying or selling, we protect your time and money with complete transparency.
-            </p>
-          </div>
-        </ScrollReveal>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
-          {[
-            {
-              num: '1',
-              title: 'Browse or Submit',
-              desc: 'Explore certified stock online or submit your vehicle details for a free market valuation.'
-            },
-            {
-              num: '2',
-              title: '120-Point Physical Check',
-              desc: 'Test-drive at our yard or have our consultant inspect the vehicle on your farm or doorstep.'
-            },
-            {
-              num: '3',
-              title: 'Guaranteed RTO NOC',
-              desc: 'We clear bank hypothecation, handle Form 29/30, and secure legal interstate NOCs.'
-            },
-            {
-              num: '4',
-              title: 'Secure Delivery & Support',
-              desc: 'Take delivery with full peace of mind, verified RC papers, and dedicated post-sale yard support.'
-            }
-          ].map((step, idx) => (
-            <ScrollReveal key={step.num} delay={idx * 70}>
-              <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] text-center h-full flex flex-col justify-between">
-                <div>
-                  <div className="w-9 h-9 rounded-full bg-[#2E7D32] text-white font-heading font-bold text-sm flex items-center justify-center mx-auto mb-4">
-                    {step.num}
-                  </div>
-                  <h3 className="font-heading font-semibold text-[#111111] text-base mb-1.5">{step.title}</h3>
-                  <p className="text-xs text-[#6B665F] leading-relaxed">
-                    {step.desc}
-                  </p>
-                </div>
-              </div>
-            </ScrollReveal>
-          ))}
-        </div>
-      </section>
-
-      {/* 6. REAL CUSTOMER EXPERIENCES */}
-      <section id="customer-reviews" className="bg-[#EFE9DF] py-16 border-y border-[#E3DBD0]">
+      {/* 5. REAL CUSTOMER EXPERIENCES */}
+      <section id="customer-reviews" className="bg-[#EFE9DF] py-12 border-y border-[#E3DBD0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
@@ -568,8 +506,8 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* 7. FINAL CALL TO ACTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+      {/* 6. FINAL CALL TO ACTION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
         <ScrollReveal>
           <div className="bg-white rounded-3xl p-8 sm:p-12 text-[#111111] text-center border border-[#E3DBD0]">
             <div className="max-w-2xl mx-auto space-y-4">
