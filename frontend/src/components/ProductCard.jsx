@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Fuel, Calendar, Gauge, ArrowRight, MessageSquare, MapPin } from 'lucide-react';
 import { formatINR } from '../utils/formatters';
-import { resolveImageUrl } from '../utils/imageUrl';
+import { resolveImageUrl, optimizeCloudinaryUrl } from '../utils/imageUrl';
 
 export const ProductCard = ({ product }) => {
   if (!product) return null;
@@ -49,7 +49,7 @@ export const ProductCard = ({ product }) => {
   };
 
   const rawImage = images && images.length > 0 ? images[0] : getDefaultFallbackImage();
-  const imageUrl = resolveImageUrl(rawImage);
+  const imageUrl = optimizeCloudinaryUrl(resolveImageUrl(rawImage), { width: 640, height: 400, crop: 'fill' });
 
   const categoryLabel =
     category === 'tractor' ? 'Tractor' :
@@ -68,6 +68,9 @@ export const ProductCard = ({ product }) => {
         <img
           src={imageUrl}
           alt={title}
+          width="640"
+          height="400"
+          decoding="async"
           className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           loading="lazy"
           onError={(e) => {
@@ -122,16 +125,16 @@ export const ProductCard = ({ product }) => {
           </Link>
 
           {/* Key Specs */}
-          <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-3 pt-3 border-t border-[#F0EBE3] text-xs text-[#6B665F]">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-3 pt-3 border-t border-[#F0EBE3] text-xs text-[#5C564F]">
             {kmOrHours && (
               <div className="flex items-center gap-1.5 truncate">
-                <Gauge className="w-3.5 h-3.5 text-[#8C857B] shrink-0" />
+                <Gauge className="w-3.5 h-3.5 text-[#5C564F] shrink-0" />
                 <span className="truncate">{kmOrHours}</span>
               </div>
             )}
             {hpPower && (
               <div className="flex items-center gap-1.5 truncate">
-                <span className="text-[10px] font-semibold text-[#6B665F] bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-[#E3DBD0] shrink-0">
+                <span className="text-[10px] font-semibold text-[#5C564F] bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-[#E3DBD0] shrink-0">
                   HP
                 </span>
                 <span className="truncate">{hpPower}</span>
@@ -139,13 +142,13 @@ export const ProductCard = ({ product }) => {
             )}
             {fuelType && (
               <div className="flex items-center gap-1.5 truncate">
-                <Fuel className="w-3.5 h-3.5 text-[#8C857B] shrink-0" />
+                <Fuel className="w-3.5 h-3.5 text-[#5C564F] shrink-0" />
                 <span className="truncate">{fuelType}</span>
               </div>
             )}
             {rtoPassing && (
               <div className="flex items-center gap-1.5 truncate">
-                <MapPin className="w-3.5 h-3.5 text-[#8C857B] shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-[#5C564F] shrink-0" />
                 <span className="truncate">{typeof rtoPassing === 'string' ? rtoPassing.split(' ')[0] : rtoPassing}</span>
               </div>
             )}

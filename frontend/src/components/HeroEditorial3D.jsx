@@ -173,6 +173,10 @@ export const HeroEditorial3D = () => {
           <img
             src={resolveImageUrl('/static-uploads/hero-studio-bmw-front.png')}
             alt="Balaji Certified Vehicle"
+            width="702"
+            height="537"
+            fetchPriority="high"
+            decoding="async"
             draggable={false}
             className="relative z-10 w-full h-auto object-contain select-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)]"
             onError={(e) => {

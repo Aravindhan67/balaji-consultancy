@@ -131,3 +131,13 @@ export const resolveImageUrl = (path) => {
 
   return cleanPath;
 };
+
+/**
+ * Applies Cloudinary responsive sizing & auto format/quality for res.cloudinary.com URLs.
+ */
+export const optimizeCloudinaryUrl = (url, { width = 640, height = 400, crop = 'fill' } = {}) => {
+  if (!url || typeof url !== 'string') return url;
+  if (!url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) return url;
+  const transform = `f_auto,q_auto,w_${width},h_${height},c_${crop}`;
+  return url.replace('/image/upload/', `/image/upload/${transform}/`);
+};

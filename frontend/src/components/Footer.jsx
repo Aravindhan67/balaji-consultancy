@@ -15,7 +15,7 @@ export const Footer = () => {
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-heading font-bold text-[#111111] text-sm">120-Point Inspection</h4>
+              <h3 className="font-heading font-bold text-[#111111] text-sm">120-Point Inspection</h3>
               <p className="text-xs text-[#6B665F]">Engine, hydraulics &amp; chassis verified</p>
             </div>
           </div>
@@ -25,7 +25,7 @@ export const Footer = () => {
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-heading font-bold text-[#111111] text-sm">RC Transfer &amp; NOC</h4>
+              <h3 className="font-heading font-bold text-[#111111] text-sm">RC Transfer &amp; NOC</h3>
               <p className="text-xs text-[#6B665F]">Complete hassle-free RTO paperwork</p>
             </div>
           </div>
@@ -35,7 +35,7 @@ export const Footer = () => {
               <HeartHandshake className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-heading font-bold text-[#111111] text-sm">Instant Spot Cash</h4>
+              <h3 className="font-heading font-bold text-[#111111] text-sm">Instant Spot Cash</h3>
               <p className="text-xs text-[#6B665F]">Same-day payment upon verified inspection</p>
             </div>
           </div>
@@ -45,7 +45,7 @@ export const Footer = () => {
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-heading font-bold text-[#111111] text-sm">Best Price Sell</h4>
+              <h3 className="font-heading font-bold text-[#111111] text-sm">Best Price Sell</h3>
               <p className="text-xs text-[#6B665F]">Direct yard valuation without middlemen</p>
             </div>
           </div>
@@ -73,9 +73,9 @@ export const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-heading font-bold text-[#111111] text-xs uppercase tracking-widest mb-4">
+            <h3 className="font-heading font-bold text-[#111111] text-xs uppercase tracking-widest mb-4">
               Vehicle Categories
-            </h4>
+            </h3>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link to="/products?category=tractor" className="hover:text-[#111111] flex items-center gap-1 transition-colors text-[#6B665F]">
@@ -112,9 +112,9 @@ export const Footer = () => {
 
           {/* Consultancy Services */}
           <div>
-            <h4 className="font-heading font-bold text-[#111111] text-xs uppercase tracking-widest mb-4">
+            <h3 className="font-heading font-bold text-[#111111] text-xs uppercase tracking-widest mb-4">
               Our Services
-            </h4>
+            </h3>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link to="/about" className="hover:text-[#111111] flex items-center gap-1 transition-colors text-[#6B665F]">
@@ -151,9 +151,9 @@ export const Footer = () => {
 
           {/* Yard Contact & Office */}
           <div className="space-y-3">
-            <h4 className="font-heading font-bold text-[#111111] text-xs uppercase tracking-widest mb-4">
+            <h3 className="font-heading font-bold text-[#111111] text-xs uppercase tracking-widest mb-4">
               Balaji Yard Desk
-            </h4>
+            </h3>
             <div className="text-xs space-y-2.5 text-[#6B665F]">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#111111] flex-shrink-0 mt-0.5" />

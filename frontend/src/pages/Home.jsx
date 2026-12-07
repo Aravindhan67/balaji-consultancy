@@ -446,7 +446,7 @@ export const Home = () => {
                   <div className="w-9 h-9 rounded-full bg-[#2E7D32] text-white font-heading font-bold text-sm flex items-center justify-center mx-auto mb-4">
                     {step.num}
                   </div>
-                  <h4 className="font-heading font-semibold text-[#111111] text-base mb-1.5">{step.title}</h4>
+                  <h3 className="font-heading font-semibold text-[#111111] text-base mb-1.5">{step.title}</h3>
                   <p className="text-xs text-[#6B665F] leading-relaxed">
                     {step.desc}
                   </p>
@@ -555,7 +555,7 @@ export const Home = () => {
                       </div>
                       <div className="overflow-hidden">
                         <div className="font-semibold text-[#111111] text-xs truncate">{rev.name}</div>
-                        <div className="text-[11px] text-[#8C857B] truncate">
+                        <div className="text-[11px] text-[#5C564F] truncate">
                           {rev.role}{rev.location ? `, ${rev.location}` : ''}
                         </div>
                       </div>

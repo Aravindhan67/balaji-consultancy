@@ -11,7 +11,7 @@
       "destination": "https://balaji-consultancy.onrender.com/uploads/:match*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|uploads/|robots\\.txt$|favicon\\.svg$|static-uploads/).*)",
       "destination": "/frontend/dist/index.html"
     }
   ]
