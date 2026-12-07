@@ -92,7 +92,7 @@ export const Quotation = () => {
 
   return (
     <div className="min-h-screen bg-[#F5F1EB] py-4 sm:py-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         {/* Header Banner */}
         <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#E3DBD0]">
           <div className="max-w-3xl space-y-3">

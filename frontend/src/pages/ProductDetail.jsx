@@ -223,7 +223,7 @@ export const ProductDetail = () => {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
+      <div className="w-full px-4 py-20 text-center">
         <div className="w-12 h-12 border-4 border-[#2E7D32] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
         <p className="text-sm font-semibold text-[#6B665F]">Loading vehicle specifications &amp; inspection report...</p>
       </div>
@@ -268,7 +268,7 @@ export const ProductDetail = () => {
 
   return (
     <div className="min-h-screen bg-[#F5F1EB] py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Breadcrumb Navigation */}
         <div className="flex items-center gap-2 text-xs text-[#6B665F]">
           <Link to="/" className="hover:text-[#111111]">Home</Link>

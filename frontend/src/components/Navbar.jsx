@@ -26,7 +26,7 @@ export const Navbar = ({ onOpenSideDrawer }) => {
     <header className="sticky top-0 z-30 bg-[#F5F1EB]/95 backdrop-blur-md border-b border-[#E3DBD0] transition-all">
       {/* Top Auto & Agro Consultancy Farmer Green Announcement Bar with Language Selector */}
       <div className="bg-[#2E7D32] text-white py-1.5 px-4 text-[11px] font-medium tracking-wide">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center justify-center gap-2 flex-wrap">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
             <span className="font-semibold tracking-wide text-[11px]">
@@ -46,7 +46,7 @@ export const Navbar = ({ onOpenSideDrawer }) => {
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20 gap-4">
           {/* Brand Logo */}
           <div className="shrink-0">

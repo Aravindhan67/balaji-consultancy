@@ -161,7 +161,7 @@ export const Products = () => {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4 sm:space-y-5 bg-[#F5F1EB] text-[#111111]">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4 sm:space-y-5 bg-[#F5F1EB] text-[#111111]">
       {/* Header Banner */}
       <div className="bg-white text-[#111111] rounded-2xl p-5 sm:p-6 border border-[#E3DBD0]">
         <div className="space-y-2">

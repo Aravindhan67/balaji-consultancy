@@ -7,7 +7,7 @@ import { MapPin, Phone, Mail, Clock, ShieldCheck, HeartHandshake, CheckCircle2, 
 export const Footer = () => {
   return (
     <footer className="bg-[#EFE9DF] text-[#6B665F] pt-16 pb-12 border-t border-[#E3DBD0]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         {/* Top Feature Pillars - Minimalist White Supro Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-12 border-b border-[#E3DBD0] mb-12">
           <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-[#E3DBD0]">

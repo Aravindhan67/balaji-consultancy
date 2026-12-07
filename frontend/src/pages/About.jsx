@@ -11,7 +11,7 @@ export const About = () => {
   return (
     <div className="space-y-8 sm:space-y-10 py-4 sm:py-6 bg-[#F5F1EB] text-[#111111]">
       {/* Hero Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-8">
         <div className="bg-white text-[#111111] rounded-2xl p-5 sm:p-7 border border-[#E3DBD0]">
           <div className="max-w-3xl space-y-4">
             <span className="inline-block text-[11px] font-semibold text-[#2E7D32] bg-[#EAF3EB] px-3.5 py-1 rounded-full border border-[#C8E0CD]">
@@ -30,7 +30,7 @@ export const About = () => {
       </section>
 
       {/* Story & Philosophy with Mission Image */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-5">
             <span className="inline-block text-[11px] font-semibold text-[#111111] bg-[#EAE3D7] px-3.5 py-1 rounded-full border border-[#DCD4C7]">
@@ -252,7 +252,7 @@ export const About = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+      <section className="w-full px-4 sm:px-6 lg:px-8 pb-12">
         <div className="bg-white rounded-3xl p-8 sm:p-12 text-[#111111] text-center border border-[#E3DBD0]">
           <div className="max-w-2xl mx-auto space-y-4">
             <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111]">

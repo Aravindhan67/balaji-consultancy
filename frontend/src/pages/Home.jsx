@@ -219,7 +219,7 @@ export const Home = () => {
       />
 
       {/* 2. WHY BALAJI VEHICLE CONSULTANCY - 4 CLEAN PILLARS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="text-center max-w-2xl mx-auto mb-7">
             <span className="inline-block text-[11px] font-semibold tracking-wide text-[#2E7D32] bg-[#EAF3EB] px-3.5 py-1 rounded-full mb-2.5 border border-[#C8E0CD]">
@@ -312,7 +312,7 @@ export const Home = () => {
       </section>
 
       {/* 3. FEATURED TRACTORS */}
-      <section id="featured-tractors" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="featured-tractors" className="w-full px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-6 gap-4">
             <div>
@@ -354,7 +354,7 @@ export const Home = () => {
       </section>
 
       {/* 4. FEATURED CARS & UTILITY VEHICLES */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-6 gap-4">
             <div>
@@ -397,7 +397,7 @@ export const Home = () => {
 
       {/* 5. REAL CUSTOMER EXPERIENCES */}
       <section id="customer-reviews" className="bg-[#EFE9DF] py-12 border-y border-[#E3DBD0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
               <div>
@@ -507,7 +507,7 @@ export const Home = () => {
       </section>
 
       {/* 6. FINAL CALL TO ACTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+      <section className="w-full px-4 sm:px-6 lg:px-8 pb-8">
         <ScrollReveal>
           <div className="bg-white rounded-3xl p-8 sm:p-12 text-[#111111] text-center border border-[#E3DBD0]">
             <div className="max-w-2xl mx-auto space-y-4">

@@ -424,7 +424,7 @@ export const AdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-[#F5F1EB] text-[#111111]">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-8">
+      <div className="w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-8">
         {/* Top Admin Header - User Panel Editorial Theme */}
         <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-[#E3DBD0] shadow-xs">
           <div className="space-y-2 w-full md:w-auto">
@@ -1035,7 +1035,7 @@ export const AdminDashboard = () => {
           <form onSubmit={handleSaveProduct} className="min-h-screen flex flex-col">
             {/* Sticky Full-Screen Header */}
             <div className="sticky top-0 z-20 bg-white border-b border-[#E3DBD0] px-4 sm:px-6 lg:px-8 py-3.5">
-              <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+              <div className="w-full flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <button
                     type="button"
@@ -1074,7 +1074,7 @@ export const AdminDashboard = () => {
             </div>
 
             {/* Full-Screen 2-Column Aligned Form Body */}
-            <div className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left Column: Vehicle Details, Custom Fields, Description */}
               <div className="lg:col-span-7 space-y-6">
                 <div className="bg-white rounded-2xl border border-[#E3DBD0] p-5 sm:p-6 space-y-4">

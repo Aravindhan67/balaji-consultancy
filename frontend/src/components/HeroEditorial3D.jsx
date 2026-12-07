@@ -126,7 +126,7 @@ export const HeroEditorial3D = () => {
       />
 
       {/* Top Editorial Header */}
-      <div className="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-8 pt-6 sm:pt-9 text-center space-y-2.5">
+      <div className="relative z-20 w-full px-4 sm:px-8 pt-6 sm:pt-9 text-center space-y-2.5">
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EAF3EB] text-[#2E7D32] border border-[#C8E0CD] text-[10px] font-bold uppercase tracking-[0.18em] shadow-2xs">
           <ShieldCheck className="w-3.5 h-3.5 text-[#2E7D32]" />
           <span>120-Point Certified Studio</span>
@@ -188,7 +188,7 @@ export const HeroEditorial3D = () => {
       </div>
 
       {/* Bottom Premium Action Bar (spaced cleanly above mobile bottom nav) */}
-      <div className="relative z-20 max-w-7xl mx-auto w-full px-5 sm:px-10 pb-14 sm:pb-9 pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="relative z-20 w-full px-5 sm:px-10 pb-14 sm:pb-9 pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="text-center sm:text-left">
           <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2E7D32]">
             Auto &amp; Agro Consultancy
