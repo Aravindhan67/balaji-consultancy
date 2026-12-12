@@ -33,24 +33,35 @@ app.use((req, res, next) => {
 });
 
 // Strict Production-Ready CORS configuration
-const allowedOrigins = [
+const envOrigins = [process.env.CLIENT_URL, process.env.ALLOWED_ORIGINS]
+  .filter(Boolean)
+  .flatMap((val) => val.split(','))
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(new Set([
+  'https://www.sribalajiautoconsulting.com',
+  'https://sribalajiautoconsulting.com',
   'https://balaji-consultancy.vercel.app',
   'http://localhost:5173',
   'http://localhost:5000',
   'http://localhost:3000',
-  process.env.CLIENT_URL
-].filter(Boolean);
+  ...envOrigins
+]));
 
 const corsOptions = {
   origin: (origin, callback) => {
     // Allow non-browser requests (e.g. curl, mobile apps, server-to-server)
     if (!origin) return callback(null, true);
 
-    // Allow configured origins, Vercel preview/production deployments, and local dev ports
+    const normalizedOrigin = origin.replace(/\/+$/, '');
+
+    // Allow configured origins, custom domain, Vercel deployments, and local dev ports
     if (
-      allowedOrigins.includes(origin) ||
-      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin) ||
-      /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+      allowedOrigins.includes(normalizedOrigin) ||
+      /^https:\/\/([a-z0-9-]+\.)?sribalajiautoconsulting\.com$/i.test(normalizedOrigin) ||
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalizedOrigin) ||
+      /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalizedOrigin)
     ) {
       return callback(null, true);
     }
