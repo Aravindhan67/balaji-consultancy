@@ -1,137 +1,104 @@
-﻿import React, { useState, useEffect } from 'react';
-import ParticleText from './ParticleText';
+﻿import React, { useEffect } from 'react';
+import { motion } from 'motion/react';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 export const Preloader = ({ onFinish }) => {
-  const [fade, setFade] = useState(false);
-
   useEffect(() => {
-    // 2.4s presentation to let the particle text assemble gracefully and settle
-    const timer1 = setTimeout(() => {
-      setFade(true);
-    }, 2400);
-
-    const timer2 = setTimeout(() => {
+    const timer = setTimeout(() => {
       if (onFinish) onFinish();
-    }, 2800);
+    }, 1650);
 
-    return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-    };
+    return () => clearTimeout(timer);
   }, [onFinish]);
 
-  const handleSkip = () => {
-    setFade(true);
-    setTimeout(() => {
-      if (onFinish) onFinish();
-    }, 300);
-  };
-
   return (
-    <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F5F1EB] transition-opacity duration-500 ${
-        fade ? 'opacity-0 pointer-events-none' : 'opacity-100'
-      }`}
+    <motion.div
+      key="balaji-car-preloader"
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-b from-[#FAF8F5] via-[#F2EDE4] to-[#E9E2D6] px-4 overflow-hidden"
     >
-      <div className="flex flex-col items-center text-center px-4 w-full max-w-4xl animate-in fade-in zoom-in-95 duration-300">
-        {/* Original Clean Vector Brand Emblem */}
-        <div className="relative mb-2">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 via-amber-500 to-[#2E7D32] p-0.5 shadow-xl shadow-orange-500/15 flex items-center justify-center">
-            <div className="w-full h-full rounded-[14px] bg-slate-900 p-2 flex items-center justify-center relative overflow-hidden">
-              <svg
-                viewBox="0 0 64 64"
-                className="w-full h-full"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                {/* Tractor Heavy Duty Rear Wheel */}
-                <circle cx="21" cy="44" r="11" stroke="#F59E0B" strokeWidth="3.5" fill="#0F172A" />
-                <circle cx="21" cy="44" r="4.5" fill="#FBBF24" />
-                <line x1="21" y1="36" x2="21" y2="52" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
-                <line x1="13" y1="44" x2="29" y2="44" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
+      {/* Subtle Farmer Green Studio Spotlight */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 52%, rgba(46, 125, 50, 0.14) 0%, rgba(46, 125, 50, 0.04) 42%, transparent 72%)'
+        }}
+      />
 
-                {/* Front Wheel */}
-                <circle cx="47" cy="46" r="7.5" stroke="#F59E0B" strokeWidth="2.5" fill="#0F172A" />
-                <circle cx="47" cy="46" r="3" fill="#FBBF24" />
+      <div className="relative z-10 flex flex-col items-center text-center w-full max-w-lg">
+        {/* Brand Emblem & Title */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#E3DBD0] shadow-xs mb-5"
+        >
+          <img
+            src="/sri-balaji-logo.jpg"
+            alt="Sri Balaji Auto Consulting"
+            className="w-6 h-6 rounded-md object-contain"
+          />
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2E7D32]">
+            Sri Balaji Auto Consulting
+          </span>
+        </motion.div>
 
-                {/* Tractor Body */}
-                <path
-                  d="M15 37V22H31L37 31H51V42H33"
-                  stroke="#FFFFFF"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path d="M12 22H30" stroke="#F97316" strokeWidth="2.8" strokeLinecap="round" />
+        {/* Shared-Element Hero Car (glides straight into HeroEditorial3D on finish) */}
+        <motion.div
+          layoutId="hero-bmw-car"
+          initial={{ opacity: 0, scale: 0.72, y: 24 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-full max-w-[260px] sm:max-w-[340px]"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-[82%] h-7 bg-[#111111]/30 blur-xl rounded-full pointer-events-none"
+          />
+          <img
+            src={resolveImageUrl('/static-uploads/hero-studio-bmw-front.png')}
+            alt="Balaji Certified Vehicle"
+            width="702"
+            height="537"
+            decoding="async"
+            draggable={false}
+            className="relative z-10 w-full h-auto object-contain select-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)]"
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = '/static-uploads/car-mahindra-bolero.jpg';
+            }}
+          />
+        </motion.div>
 
-                {/* Exhaust */}
-                <path d="M39 15V22M37 15H41" stroke="#34D399" strokeWidth="2" strokeLinecap="round" />
-
-                {/* Car Roofline */}
-                <path
-                  d="M19 22C25 12 39 12 47 21"
-                  stroke="#60A5FA"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeDasharray="2 2"
-                />
-
-                {/* Tilak */}
-                <path d="M31 7V13" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
-                <circle cx="31" cy="15.5" r="1.2" fill="#F59E0B" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        {/* Interactive ParticleText Assembly for "Balaji Consultancy" */}
-        <div className="w-full h-44 sm:h-56 relative flex items-center justify-center my-1">
-          <ParticleText
-            text="Balaji Consultancy"
-            particleSize={2.2}
-            density={3.2}
-            color="#111111"
-            highlightColor="#2E7D32"
-            highlightMode="motion"
-            shape="circle"
-            intro="gather"
-            scatter={160}
-            gatherDuration={1300}
-            stagger={300}
-            clickBurst={true}
-            burstStrength={1.2}
-            pointerRepel={45}
-            repelRadius={110}
-            idleDrift={0.6}
-            trigger="hover"
-            fontSize="clamp(2.2rem, 5.8vw, 4.2rem)"
-            fontWeight={900}
-            fontFamily="Outfit, sans-serif"
-            glow={true}
+        {/* Smooth Progress Bar */}
+        <div className="w-52 h-1.5 bg-[#E3DBD0] rounded-full overflow-hidden mt-7">
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: 'left' }}
+            className="h-full bg-gradient-to-r from-[#2E7D32] via-emerald-500 to-[#2E7D32] rounded-full"
           />
         </div>
 
-        {/* Subtitle Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF3EB] text-[#2E7D32] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider border border-[#C8E0CD]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#2E7D32] animate-pulse"></span>
-          Auto &amp; Agro Consultancy • Salem-Coimbatore NH Yard
-        </div>
-
-        {/* Slim Loading Bar */}
-        <div className="w-48 h-1 bg-[#E3DBD0] rounded-full overflow-hidden mt-5">
-          <div className="h-full bg-gradient-to-r from-[#2E7D32] via-emerald-400 to-[#2E7D32] rounded-full animate-pulse w-full"></div>
-        </div>
+        <p className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B665F]">
+          Preparing Certified Yard...
+        </p>
 
         {/* Quick Skip Option */}
         <button
           type="button"
-          onClick={handleSkip}
+          onClick={() => onFinish && onFinish()}
           className="mt-3 text-[11px] font-semibold text-[#8C857B] hover:text-[#111111] transition-colors cursor-pointer"
         >
           Skip intro &rarr;
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

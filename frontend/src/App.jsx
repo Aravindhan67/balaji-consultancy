@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
+import { PreloaderContext } from './context/PreloaderContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { WhatsAppPill } from './components/WhatsAppPill';
@@ -86,13 +88,22 @@ function AppContent() {
 }
 
 export function App() {
+  const [loading, setLoading] = useState(true);
+
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <Router>
-          <ScrollToTop />
-          <AppContent />
-        </Router>
+        <PreloaderContext.Provider value={{ isPreloading: loading }}>
+          <LayoutGroup>
+            <AnimatePresence>
+              {loading && <Preloader key="preloader" onFinish={() => setLoading(false)} />}
+            </AnimatePresence>
+            <Router>
+              <ScrollToTop />
+              <AppContent />
+            </Router>
+          </LayoutGroup>
+        </PreloaderContext.Provider>
       </AuthProvider>
     </ErrorBoundary>
   );

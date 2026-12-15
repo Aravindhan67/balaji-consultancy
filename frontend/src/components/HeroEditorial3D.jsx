@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { resolveImageUrl } from '../utils/imageUrl';
+import { usePreloader } from '../context/PreloaderContext';
 import ShimmerButton from './ShimmerButton';
 
 /**
@@ -13,6 +14,7 @@ import ShimmerButton from './ShimmerButton';
  * - Crisp editorial typography & clean Explore Stock CTA
  */
 export const HeroEditorial3D = () => {
+  const { isPreloading } = usePreloader();
   const isInteracting = useRef(false);
   const hasGyro = useRef(false);
 
@@ -152,39 +154,45 @@ export const HeroEditorial3D = () => {
 
       {/* Centerpiece: ONLY ONE Clean Studio Product with 3D Parallax */}
       <div className="relative z-10 flex items-center justify-center px-4 py-2 sm:py-4">
-        <motion.div
-          style={{
-            rotateX: vehicleRotateX,
-            rotateY: vehicleRotateY,
-            x: vehicleTranslateX,
-            transformStyle: 'preserve-3d'
-          }}
-          initial={{ opacity: 0, scale: 0.92, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full max-w-[270px] sm:max-w-[380px] lg:max-w-[440px]"
-        >
-          {/* Realistic Soft Floor Contact Shadow */}
+        {isPreloading ? (
           <div
             aria-hidden="true"
-            className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-[84%] h-8 bg-[#111111]/30 blur-xl rounded-full pointer-events-none"
+            className="relative w-full max-w-[270px] sm:max-w-[380px] lg:max-w-[440px] aspect-[702/537]"
           />
-
-          <img
-            src={resolveImageUrl('/static-uploads/hero-studio-bmw-front.png')}
-            alt="Balaji Certified Vehicle"
-            width="702"
-            height="537"
-            fetchPriority="high"
-            decoding="async"
-            draggable={false}
-            className="relative z-10 w-full h-auto object-contain select-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)]"
-            onError={(e) => {
-              e.target.onerror = null;
-              e.target.src = '/static-uploads/car-mahindra-bolero.jpg';
+        ) : (
+          <motion.div
+            layoutId="hero-bmw-car"
+            style={{
+              rotateX: vehicleRotateX,
+              rotateY: vehicleRotateY,
+              x: vehicleTranslateX,
+              transformStyle: 'preserve-3d'
             }}
-          />
-        </motion.div>
+            transition={{ type: 'spring', stiffness: 120, damping: 20, mass: 0.9 }}
+            className="relative w-full max-w-[270px] sm:max-w-[380px] lg:max-w-[440px]"
+          >
+            {/* Realistic Soft Floor Contact Shadow */}
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-[84%] h-8 bg-[#111111]/30 blur-xl rounded-full pointer-events-none"
+            />
+
+            <img
+              src={resolveImageUrl('/static-uploads/hero-studio-bmw-front.png')}
+              alt="Balaji Certified Vehicle"
+              width="702"
+              height="537"
+              fetchPriority="high"
+              decoding="async"
+              draggable={false}
+              className="relative z-10 w-full h-auto object-contain select-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)]"
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = '/static-uploads/car-mahindra-bolero.jpg';
+              }}
+            />
+          </motion.div>
+        )}
       </div>
 
       {/* Bottom Premium Action Bar (spaced cleanly above mobile bottom nav) */}
