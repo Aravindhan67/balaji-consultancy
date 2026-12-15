@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-route
 import { AnimatePresence, motion } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { WhatsAppPill } from './components/WhatsAppPill';
@@ -87,17 +86,9 @@ function AppContent() {
 }
 
 export function App() {
-  // Display preloader on initial load and every page refresh
-  const [loading, setLoading] = useState(true);
-
-  const handleFinishPreloader = () => {
-    setLoading(false);
-  };
-
   return (
     <ErrorBoundary>
       <AuthProvider>
-        {loading && <Preloader onFinish={handleFinishPreloader} />}
         <Router>
           <ScrollToTop />
           <AppContent />
