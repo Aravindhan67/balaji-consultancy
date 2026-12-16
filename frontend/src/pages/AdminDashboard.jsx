@@ -55,6 +55,18 @@ export const AdminDashboard = () => {
   // Modal State for Add / Edit Product
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const RC_BOOK_SPEC_KEYS = [
+    'Regn. Number',
+    'Date of Regn.',
+    'Regn. Validity',
+    'Owner Serial',
+    'Owner Name',
+    'Chassis No.',
+    'Engine No.',
+    'Fuel Used',
+    'Tax Up To'
+  ];
+
   const [productForm, setProductForm] = useState({
     title: '',
     category: 'tractor',
@@ -63,12 +75,16 @@ export const AdminDashboard = () => {
     modelYear: new Date().getFullYear(),
     price: '',
     condition: 'Excellent',
-    kmOrHours: '',
     fuelType: 'Diesel',
     rtoPassing: 'Verified All-India NOC',
     ownership: '1st Owner',
-    hpPower: '',
-    description: '',
+    regnNumber: '',
+    regnDate: '',
+    regnValidity: '',
+    ownerName: '',
+    chassisNo: '',
+    engineNo: '',
+    taxValidity: '',
     location: 'Balaji Yard, Tamil Nadu',
     status: 'available',
     images: []
@@ -120,6 +136,8 @@ export const AdminDashboard = () => {
 
   const handleAddNew = () => {
     setEditingProduct(null);
+    setProductErrors({});
+    setProductFormError('');
     setProductForm({
       title: '',
       category: 'tractor',
@@ -128,12 +146,16 @@ export const AdminDashboard = () => {
       modelYear: 2021,
       price: '',
       condition: 'Excellent',
-      kmOrHours: '',
       fuelType: 'Diesel',
-      rtoPassing: 'Verified All-India NOC',
+      rtoPassing: 'RTO Salem (TN-30)',
       ownership: '1st Owner',
-      hpPower: '45 HP',
-      description: '',
+      regnNumber: '',
+      regnDate: '',
+      regnValidity: '',
+      ownerName: '',
+      chassisNo: '',
+      engineNo: '',
+      taxValidity: 'LTT (Life Time Tax)',
       location: 'Balaji Yard, Tamil Nadu',
       status: 'available',
       images: [],
@@ -144,9 +166,12 @@ export const AdminDashboard = () => {
 
   const handleEdit = (prod) => {
     setEditingProduct(prod);
-    const existingSpecs = prod.specs && typeof prod.specs === 'object'
-      ? Object.entries(prod.specs).map(([label, value]) => ({ label, value: String(value ?? '') }))
-      : [];
+    setProductErrors({});
+    setProductFormError('');
+    const specsObj = prod.specs && typeof prod.specs === 'object' ? prod.specs : {};
+    const existingSpecs = Object.entries(specsObj)
+      .filter(([label]) => !RC_BOOK_SPEC_KEYS.includes(label))
+      .map(([label, value]) => ({ label, value: String(value ?? '') }));
     setProductForm({
       title: prod.title || '',
       category: prod.category || 'tractor',
@@ -155,12 +180,16 @@ export const AdminDashboard = () => {
       modelYear: prod.modelYear || 2021,
       price: prod.price || '',
       condition: prod.condition || 'Excellent',
-      kmOrHours: prod.kmOrHours || '',
-      fuelType: prod.fuelType || 'Diesel',
+      fuelType: specsObj['Fuel Used'] || prod.fuelType || 'Diesel',
       rtoPassing: prod.rtoPassing || '',
-      ownership: prod.ownership || '1st Owner',
-      hpPower: prod.hpPower || '',
-      description: prod.description || '',
+      ownership: specsObj['Owner Serial'] || prod.ownership || '1st Owner',
+      regnNumber: specsObj['Regn. Number'] || '',
+      regnDate: specsObj['Date of Regn.'] || '',
+      regnValidity: specsObj['Regn. Validity'] || '',
+      ownerName: specsObj['Owner Name'] || '',
+      chassisNo: specsObj['Chassis No.'] || '',
+      engineNo: specsObj['Engine No.'] || '',
+      taxValidity: specsObj['Tax Up To'] || '',
       location: prod.location || 'Balaji Yard, Tamil Nadu',
       status: prod.status || 'available',
       images: prod.images || [],
@@ -340,6 +369,16 @@ export const AdminDashboard = () => {
 
     try {
       const specsObj = {};
+      if (productForm.regnNumber?.trim()) specsObj['Regn. Number'] = productForm.regnNumber.trim().toUpperCase();
+      if (productForm.regnDate?.trim()) specsObj['Date of Regn.'] = productForm.regnDate.trim();
+      if (productForm.regnValidity?.trim()) specsObj['Regn. Validity'] = productForm.regnValidity.trim();
+      if (productForm.ownership?.trim()) specsObj['Owner Serial'] = productForm.ownership.trim();
+      if (productForm.ownerName?.trim()) specsObj['Owner Name'] = productForm.ownerName.trim();
+      if (productForm.chassisNo?.trim()) specsObj['Chassis No.'] = productForm.chassisNo.trim().toUpperCase();
+      if (productForm.engineNo?.trim()) specsObj['Engine No.'] = productForm.engineNo.trim().toUpperCase();
+      if (productForm.fuelType?.trim()) specsObj['Fuel Used'] = productForm.fuelType.trim();
+      if (productForm.taxValidity?.trim()) specsObj['Tax Up To'] = productForm.taxValidity.trim();
+
       (productForm.customFields || []).forEach(({ label, value }) => {
         const cleanLabel = (label || '').trim();
         const cleanValue = (value || '').trim();
@@ -348,7 +387,17 @@ export const AdminDashboard = () => {
         }
       });
 
-      const { customFields, ...restForm } = productForm;
+      const {
+        customFields,
+        regnNumber,
+        regnDate,
+        regnValidity,
+        ownerName,
+        chassisNo,
+        engineNo,
+        taxValidity,
+        ...restForm
+      } = productForm;
       const payload = {
         ...restForm,
         title: productForm.title.trim(),
@@ -1166,7 +1215,7 @@ export const AdminDashboard = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Brand *</label>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Maker / Brand *</label>
                       <input
                         type="text"
                         required
@@ -1185,7 +1234,7 @@ export const AdminDashboard = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">Price (₹) *</label>
                       <input
@@ -1207,53 +1256,10 @@ export const AdminDashboard = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Model Year</label>
-                      <input
-                        type="number"
-                        min="1980"
-                        max={new Date().getFullYear() + 1}
-                        value={productForm.modelYear}
-                        onChange={(e) => {
-                          setProductForm(p => ({ ...p, modelYear: e.target.value }));
-                          if (productErrors.modelYear) setProductErrors(prev => ({ ...prev, modelYear: '' }));
-                        }}
-                        aria-invalid={Boolean(productErrors.modelYear)}
-                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none ${
-                          productErrors.modelYear ? 'border-red-500' : 'border-[#E3DBD0] focus:border-[#2E7D32]'
-                        }`}
-                      />
-                      {productErrors.modelYear && <p className="text-[11px] text-red-600 mt-1 font-medium">{productErrors.modelYear}</p>}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">HP / Power</label>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">RTO / Registering Authority</label>
                       <input
                         type="text"
-                        placeholder="e.g. 45 HP or 89 BHP"
-                        value={productForm.hpPower}
-                        onChange={(e) => setProductForm(p => ({ ...p, hpPower: e.target.value }))}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Hours / KMs Run</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. 1,480 Hours or 42,000 km"
-                        value={productForm.kmOrHours}
-                        onChange={(e) => setProductForm(p => ({ ...p, kmOrHours: e.target.value }))}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">RTO State Passing</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. TN-34 or All-India NOC"
+                        placeholder="e.g. RTO Salem (TN-30)"
                         value={productForm.rtoPassing}
                         onChange={(e) => setProductForm(p => ({ ...p, rtoPassing: e.target.value }))}
                         className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
@@ -1261,15 +1267,150 @@ export const AdminDashboard = () => {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Description</label>
-                    <textarea
-                      rows={3}
-                      placeholder="Describe engine condition, service history, tyres, and documents..."
-                      value={productForm.description}
-                      onChange={(e) => setProductForm(p => ({ ...p, description: e.target.value }))}
-                      className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
-                    ></textarea>
+                  {/* RC Book (Front Side) Details */}
+                  <div className="pt-3 border-t border-[#F0EBE3] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h5 className="font-heading font-bold text-xs uppercase tracking-wider text-[#2E7D32]">
+                        RC Book (Front Side) Details
+                      </h5>
+                      <span className="text-[10px] font-semibold text-[#6B665F]">
+                        Form 23 / Smart Card Fields
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Regn. Number</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. TN-30-AB-1234"
+                          value={productForm.regnNumber}
+                          onChange={(e) => setProductForm(p => ({ ...p, regnNumber: e.target.value.toUpperCase() }))}
+                          className="w-full text-xs uppercase bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Date of Regn.</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 15/06/2021"
+                          value={productForm.regnDate}
+                          onChange={(e) => setProductForm(p => ({ ...p, regnDate: e.target.value }))}
+                          className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Regn. Validity / FC Up To</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 14/06/2036"
+                          value={productForm.regnValidity}
+                          onChange={(e) => setProductForm(p => ({ ...p, regnValidity: e.target.value }))}
+                          className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Owner Serial</label>
+                        <select
+                          value={productForm.ownership}
+                          onChange={(e) => setProductForm(p => ({ ...p, ownership: e.target.value }))}
+                          className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        >
+                          <option value="1st Owner">1st Owner</option>
+                          <option value="2nd Owner">2nd Owner</option>
+                          <option value="3rd Owner">3rd Owner</option>
+                          <option value="4th Owner">4th Owner</option>
+                          <option value="Unregistered / New">Unregistered / New</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Owner Name</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. S. Kumar"
+                          value={productForm.ownerName}
+                          onChange={(e) => setProductForm(p => ({ ...p, ownerName: e.target.value }))}
+                          className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Mfg. Year</label>
+                        <input
+                          type="number"
+                          min="1980"
+                          max={new Date().getFullYear() + 1}
+                          value={productForm.modelYear}
+                          onChange={(e) => {
+                            setProductForm(p => ({ ...p, modelYear: e.target.value }));
+                            if (productErrors.modelYear) setProductErrors(prev => ({ ...prev, modelYear: '' }));
+                          }}
+                          aria-invalid={Boolean(productErrors.modelYear)}
+                          className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none ${
+                            productErrors.modelYear ? 'border-red-500' : 'border-[#E3DBD0] focus:border-[#2E7D32]'
+                          }`}
+                        />
+                        {productErrors.modelYear && <p className="text-[11px] text-red-600 mt-1 font-medium">{productErrors.modelYear}</p>}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Chassis No.</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. MBNAA123456789"
+                          value={productForm.chassisNo}
+                          onChange={(e) => setProductForm(p => ({ ...p, chassisNo: e.target.value.toUpperCase() }))}
+                          className="w-full text-xs uppercase bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Engine No.</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. N45C890123"
+                          value={productForm.engineNo}
+                          onChange={(e) => setProductForm(p => ({ ...p, engineNo: e.target.value.toUpperCase() }))}
+                          className="w-full text-xs uppercase bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Fuel Used</label>
+                        <select
+                          value={productForm.fuelType}
+                          onChange={(e) => setProductForm(p => ({ ...p, fuelType: e.target.value }))}
+                          className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        >
+                          <option value="Diesel">Diesel</option>
+                          <option value="Petrol">Petrol</option>
+                          <option value="CNG">CNG</option>
+                          <option value="Electric">Electric</option>
+                          <option value="NA (Implement)">NA (Implement)</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Tax Up To</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. LTT (Life Time Tax) or 31/03/2027"
+                          value={productForm.taxValidity}
+                          onChange={(e) => setProductForm(p => ({ ...p, taxValidity: e.target.value }))}
+                          className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
 
