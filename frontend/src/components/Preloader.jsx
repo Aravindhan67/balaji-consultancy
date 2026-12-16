@@ -3,21 +3,6 @@ import { motion } from 'motion/react';
 import * as THREE from 'three';
 import { resolveImageUrl } from '../utils/imageUrl';
 
-function createSoftGlowTexture(rgbaInner, rgbaOuter) {
-  const size = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  const grad = ctx.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, rgbaInner);
-  grad.addColorStop(0.5, rgbaOuter);
-  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, size, size);
-  return new THREE.CanvasTexture(canvas);
-}
-
 export const Preloader = ({ onFinish }) => {
   const canvasRef = useRef(null);
 
@@ -45,103 +30,81 @@ export const Preloader = ({ onFinish }) => {
         0.1,
         100
       );
-      camera.position.set(0, 1.45, 7.2);
+      camera.position.set(0, 0.9, 6.8);
       camera.lookAt(0, 0.1, 0);
 
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
 
-      // 1. Luxury 3D Undulating Particle Horizon Wave (Emerald & Warm Gold)
-      const cols = 40;
-      const rows = 22;
-      const waveCount = cols * rows;
-      const wavePositions = new Float32Array(waveCount * 3);
-      const waveColors = new Float32Array(waveCount * 3);
-      const greenColor = new THREE.Color(0x2e7d32);
-      const goldColor = new THREE.Color(0xd97706);
-
-      let ptr = 0;
-      for (let ix = 0; ix < cols; ix += 1) {
-        for (let iz = 0; iz < rows; iz += 1) {
-          const x = (ix - cols / 2) * 0.36;
-          const z = (iz - rows / 2) * 0.36 - 0.6;
-          wavePositions[ptr * 3] = x;
-          wavePositions[ptr * 3 + 1] = -1.25;
-          wavePositions[ptr * 3 + 2] = z;
-
-          const mix = ix / cols;
-          const c = greenColor.clone().lerp(goldColor, mix * 0.65);
-          waveColors[ptr * 3] = c.r;
-          waveColors[ptr * 3 + 1] = c.g;
-          waveColors[ptr * 3 + 2] = c.b;
-          ptr += 1;
-        }
-      }
-
-      const waveGeo = new THREE.BufferGeometry();
-      waveGeo.setAttribute('position', new THREE.BufferAttribute(wavePositions, 3));
-      waveGeo.setAttribute('color', new THREE.BufferAttribute(waveColors, 3));
-      const dotTex = createSoftGlowTexture('rgba(255,255,255,0.95)', 'rgba(255,255,255,0.25)');
-      const waveMat = new THREE.PointsMaterial({
-        size: 0.11,
-        map: dotTex,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.55,
-        depthWrite: false
-      });
-      const wavePoints = new THREE.Points(waveGeo, waveMat);
-      scene.add(wavePoints);
-      disposables.push(waveGeo, dotTex, waveMat);
-
-      // 2. Intersecting Luxury Orbital Halo Arcs
-      const orbitGroup = new THREE.Group();
-      orbitGroup.position.set(0, 0.25, -1.8);
-
-      const arc1Geo = new THREE.TorusGeometry(2.35, 0.018, 12, 96);
-      const arc1Mat = new THREE.MeshBasicMaterial({
+      // 1. 3D Geodesic Architectural Showroom Vault (Wireframe Edges)
+      const icoGeo = new THREE.IcosahedronGeometry(3.6, 1);
+      const edgesGeo = new THREE.EdgesGeometry(icoGeo);
+      const edgesMat = new THREE.LineBasicMaterial({
         color: 0x2e7d32,
         transparent: true,
-        opacity: 0.26
+        opacity: 0.22
       });
-      const arc1 = new THREE.Mesh(arc1Geo, arc1Mat);
-      arc1.rotation.set(1.12, 0.35, 0);
-      orbitGroup.add(arc1);
+      const vaultWireframe = new THREE.LineSegments(edgesGeo, edgesMat);
+      vaultWireframe.position.set(0, 0.2, -1.6);
+      scene.add(vaultWireframe);
+      disposables.push(icoGeo, edgesGeo, edgesMat);
 
-      const arc2Geo = new THREE.TorusGeometry(2.05, 0.015, 12, 96);
-      const arc2Mat = new THREE.MeshBasicMaterial({
+      // Inner Gold Octahedron Accent
+      const octGeo = new THREE.OctahedronGeometry(2.1, 0);
+      const octEdgesGeo = new THREE.EdgesGeometry(octGeo);
+      const octEdgesMat = new THREE.LineBasicMaterial({
         color: 0xd97706,
         transparent: true,
-        opacity: 0.28
+        opacity: 0.24
       });
-      const arc2 = new THREE.Mesh(arc2Geo, arc2Mat);
-      arc2.rotation.set(-0.95, -0.45, 0.4);
-      orbitGroup.add(arc2);
+      const innerCrystal = new THREE.LineSegments(octEdgesGeo, octEdgesMat);
+      innerCrystal.position.set(0, 0.2, -1.6);
+      scene.add(innerCrystal);
+      disposables.push(octGeo, octEdgesGeo, octEdgesMat);
 
-      scene.add(orbitGroup);
-      disposables.push(arc1Geo, arc1Mat, arc2Geo, arc2Mat);
+      // 2. 3D Semicircular Auto-Expo Light Pillars
+      const pillars = [];
+      const pillarGeo = new THREE.BoxGeometry(0.14, 2.8, 0.14);
+      disposables.push(pillarGeo);
 
-      // 3. Subtle Floating Showroom Bokeh Motes
-      const moteCount = 36;
-      const motePos = new Float32Array(moteCount * 3);
-      for (let i = 0; i < moteCount; i += 1) {
-        motePos[i * 3] = (Math.random() - 0.5) * 9;
-        motePos[i * 3 + 1] = -0.8 + Math.random() * 3.2;
-        motePos[i * 3 + 2] = (Math.random() - 0.5) * 4 - 0.5;
+      for (let i = 0; i < 8; i += 1) {
+        const angle = -Math.PI * 0.8 + (i / 7) * (Math.PI * 0.6);
+        const radius = 3.4;
+        const pMat = new THREE.MeshBasicMaterial({
+          color: i % 2 === 0 ? 0x2e7d32 : 0xd97706,
+          transparent: true,
+          opacity: 0.18
+        });
+        const pillar = new THREE.Mesh(pillarGeo, pMat);
+        pillar.position.set(Math.cos(angle) * radius, -0.35, Math.sin(angle) * radius - 0.5);
+        scene.add(pillar);
+        pillars.push({ mesh: pillar, phase: i * 0.65 });
+        disposables.push(pMat);
       }
-      const moteGeo = new THREE.BufferGeometry();
-      moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-      const moteTex = createSoftGlowTexture('rgba(217,119,6,0.65)', 'rgba(46,125,50,0.18)');
-      const moteMat = new THREE.PointsMaterial({
-        size: 0.24,
-        map: moteTex,
+
+      // 3. Diagonal Showroom Light Sweep Beams
+      const beamGeo = new THREE.PlaneGeometry(0.45, 9.5);
+      const beamMat1 = new THREE.MeshBasicMaterial({
+        color: 0x2e7d32,
         transparent: true,
-        opacity: 0.5,
-        depthWrite: false
+        opacity: 0.08,
+        side: THREE.DoubleSide
       });
-      scene.add(new THREE.Points(moteGeo, moteMat));
-      disposables.push(moteGeo, moteTex, moteMat);
+      const beamMat2 = new THREE.MeshBasicMaterial({
+        color: 0xd97706,
+        transparent: true,
+        opacity: 0.08,
+        side: THREE.DoubleSide
+      });
+      const beam1 = new THREE.Mesh(beamGeo, beamMat1);
+      beam1.position.set(-2.2, 0.4, -2.4);
+      beam1.rotation.z = -0.45;
+      const beam2 = new THREE.Mesh(beamGeo, beamMat2);
+      beam2.position.set(2.2, 0.4, -2.4);
+      beam2.rotation.z = 0.45;
+      scene.add(beam1, beam2);
+      disposables.push(beamGeo, beamMat1, beamMat2);
 
       const handleResize = () => {
         if (!renderer) return;
@@ -155,25 +118,20 @@ export const Preloader = ({ onFinish }) => {
       const animate = (now) => {
         const t = (now - startTime) / 1000;
 
-        // Animate 3D wave ribbon
-        const pos = waveGeo.getAttribute('position');
-        let idx = 0;
-        for (let ix = 0; ix < cols; ix += 1) {
-          for (let iz = 0; iz < rows; iz += 1) {
-            const y =
-              -1.25 +
-              Math.sin((ix + t * 4.5) * 0.28) * 0.18 +
-              Math.cos((iz + t * 3.2) * 0.35) * 0.14;
-            pos.setY(idx, y);
-            idx += 1;
-          }
-        }
-        pos.needsUpdate = true;
+        // Rotate geodesic vault & inner gold crystal in opposite directions
+        vaultWireframe.rotation.y = t * 0.35;
+        vaultWireframe.rotation.x = Math.sin(t * 0.5) * 0.12;
+        innerCrystal.rotation.y = -t * 0.55;
+        innerCrystal.rotation.z = t * 0.25;
 
-        // Smooth orbital rotation
-        arc1.rotation.z = t * 0.45;
-        arc2.rotation.z = -t * 0.38;
-        orbitGroup.rotation.y = Math.sin(t * 0.7) * 0.15;
+        // Float expo pillars gently
+        pillars.forEach(({ mesh, phase }) => {
+          mesh.position.y = -0.35 + Math.sin(t * 2.2 + phase) * 0.22;
+        });
+
+        // Subtle light-beam sweep
+        beam1.position.x = -2.2 + Math.sin(t * 1.3) * 0.6;
+        beam2.position.x = 2.2 - Math.sin(t * 1.3) * 0.6;
 
         renderer.render(scene, camera);
         rafId = requestAnimationFrame(animate);
@@ -199,7 +157,7 @@ export const Preloader = ({ onFinish }) => {
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-b from-[#FAF8F5] via-[#F2EDE4] to-[#E9E2D6] px-4 overflow-hidden"
     >
-      {/* Three.js 3D Wave & Orbital Showroom Canvas */}
+      {/* Three.js 3D Geodesic Vault & Auto-Expo Pillars Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -234,7 +192,7 @@ export const Preloader = ({ onFinish }) => {
           </span>
         </motion.div>
 
-        {/* Shared-Element Hero Car Gliding In From the Side (Left -> Center) */}
+        {/* Shared-Element Hero Car Gliding In From the Side */}
         <div className="relative w-full flex items-center justify-center py-2">
           <motion.div
             layoutId="hero-bmw-car"
@@ -252,15 +210,6 @@ export const Preloader = ({ onFinish }) => {
             }}
             className="relative w-full max-w-[260px] sm:max-w-[340px]"
           >
-            {/* Subtle Light Trailing Mist Behind Tires */}
-            <motion.div
-              aria-hidden="true"
-              initial={{ opacity: 0, scale: 0.6, x: -10 }}
-              animate={{ opacity: [0, 0.45, 0], scale: [0.6, 1.5, 1.9], x: [-10, -55, -85] }}
-              transition={{ duration: 1.2, ease: 'easeOut' }}
-              className="absolute bottom-2 left-3 w-16 h-10 rounded-full bg-[#111111]/20 blur-lg pointer-events-none"
-            />
-
             {/* Floor Contact Shadow */}
             <div
               aria-hidden="true"
