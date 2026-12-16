@@ -35,7 +35,7 @@ const ROUTE_META = {
   '/contact': {
     title: 'Contact & Yard Location (Erode) | Sri Balaji Auto & Agro Consultancy',
     description:
-      'Visit Sri Balaji Auto & Agro Consultancy at Near Erode Outer Ring Rd, Rangampalayam, Erode, Tamil Nadu 638009 or call +91 81243 36369 for vehicle enquiries and RTO transfer across all districts of Tamil Nadu.',
+      'Visit Sri Balaji Auto & Agro Consultancy at Near Erode Outer Ring Rd, Rangampalayam, Erode, Tamil Nadu 638009 or call +91 98658 99228 / +91 88706 88998 for vehicle enquiries and RTO transfer across all districts of Tamil Nadu.',
     keywords:
       'Sri Balaji Auto Consultancy phone, tractor dealer contact all districts Tamil Nadu, Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Vellore Thanjavur Tirunelveli'
   }

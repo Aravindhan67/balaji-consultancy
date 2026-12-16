@@ -139,14 +139,14 @@ export const MobileSideDrawer = ({ isOpen, onClose }) => {
         <div className="p-4 border-t border-[#E3DBD0] bg-[#FAF8F5] space-y-3">
           <div className="flex items-center gap-2">
             <a
-              href="tel:+918124336369"
+              href="tel:+919865899228"
               className="flex-1 bg-[#2E7D32] hover:bg-[#236628] text-white font-bold text-xs uppercase tracking-wider py-3 rounded-full flex items-center justify-center gap-1.5 transition-colors"
             >
               <PhoneCall className="w-3.5 h-3.5 text-white" />
               Call Yard
             </a>
             <a
-              href="https://wa.me/918124336369?text=Hello%20Balaji%20Consultancy"
+              href="https://wa.me/919865899228?text=Hello%20Balaji%20Consultancy"
               target="_blank"
               rel="noopener noreferrer"
               className="p-3 bg-[#25D366] text-white rounded-full shadow-sm hover:bg-[#20ba59] transition-colors"

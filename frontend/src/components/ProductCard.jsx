@@ -166,7 +166,7 @@ export const ProductCard = ({ product }) => {
 
           <div className="flex items-center gap-2">
             <a
-              href={`https://wa.me/918124336369?text=${waMessage}`}
+              href={`https://wa.me/919865899228?text=${waMessage}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2 rounded-xl bg-[#FAF8F5] text-[#111111] hover:bg-[#2E7D32] hover:text-white border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors"

@@ -312,7 +312,7 @@ export function InspectionStation() {
                   Want to inspect or test-drive any tractor or car at our yard?
                 </div>
                 <a
-                  href="tel:+918124336369"
+                  href="tel:+919865899228"
                   className="inline-flex items-center justify-center gap-2 w-full bg-[#2E7D32] hover:bg-[#236628] text-white font-bold text-xs uppercase tracking-wider py-3 rounded-full transition-colors"
                 >
                   Schedule Free Yard Inspection

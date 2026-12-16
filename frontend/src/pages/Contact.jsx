@@ -211,7 +211,7 @@ export const Contact = () => {
                     name="phone"
                     required
                     maxLength={14}
-                    placeholder="e.g. 8124336369"
+                    placeholder="e.g. 9865899228"
                     value={formData.phone}
                     onChange={handleChange}
                     aria-invalid={Boolean(fieldErrors.phone)}
@@ -337,9 +337,12 @@ export const Contact = () => {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-[#111111]">Direct Consultant Desk</div>
-                  <p className="text-xs text-[#6B665F] mt-1">
-                    <a href="tel:+918124336369" className="hover:text-[#111111] font-semibold">
-                      +91 81243 36369
+                  <p className="text-xs text-[#6B665F] mt-1 flex flex-col gap-0.5">
+                    <a href="tel:+919865899228" className="hover:text-[#111111] font-semibold">
+                      +91 98658 99228
+                    </a>
+                    <a href="tel:+918870688998" className="hover:text-[#111111] font-semibold">
+                      +91 88706 88998
                     </a>
                   </p>
                 </div>
@@ -378,7 +381,7 @@ export const Contact = () => {
                 <div className="text-[11px] text-[#6B665F]">Chat directly with senior vehicle evaluator</div>
               </div>
               <a
-                href="https://wa.me/918124336369?text=Hello%20Balaji%20Consultancy!%20I%20would%20like%20to%20enquire%20about%20your%20services."
+                href="https://wa.me/919865899228?text=Hello%20Balaji%20Consultancy!%20I%20would%20like%20to%20enquire%20about%20your%20services."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-[#111111] hover:bg-neutral-800 text-white p-2.5 rounded-full transition-colors"

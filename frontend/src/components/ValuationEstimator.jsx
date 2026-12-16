@@ -223,7 +223,7 @@ export function ValuationEstimator() {
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <a
-              href="https://wa.me/918124336369?text=Hello%20Balaji%20Consultancy!%20I%20checked%20the%20online%20valuation%20for%20my%20vehicle%20and%20want%20to%20sell%20or%20get%20inspected."
+              href="https://wa.me/919865899228?text=Hello%20Balaji%20Consultancy!%20I%20checked%20the%20online%20valuation%20for%20my%20vehicle%20and%20want%20to%20sell%20or%20get%20inspected."
               target="_blank"
               rel="noopener noreferrer"
               className="w-full bg-white hover:bg-[#2E7D32] text-[#111111] hover:text-white font-bold text-xs uppercase tracking-wider py-3 rounded-full border border-[#E3DBD0] hover:border-[#2E7D32] flex items-center justify-center gap-2 transition-colors"

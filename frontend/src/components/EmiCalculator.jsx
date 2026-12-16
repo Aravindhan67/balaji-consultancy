@@ -196,7 +196,7 @@ export function EmiCalculator() {
 
           <div className="space-y-2.5">
             <a
-              href={`https://wa.me/918124336369?text=${waMessage}`}
+              href={`https://wa.me/919865899228?text=${waMessage}`}
               target="_blank"
               rel="noopener noreferrer"
               className="taste-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-3 rounded-xl transition-all shadow-md shadow-emerald-600/25 flex items-center justify-center gap-1.5"

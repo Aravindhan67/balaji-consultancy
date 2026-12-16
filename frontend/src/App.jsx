@@ -78,7 +78,7 @@ function AppContent() {
       {!isAdminRoute && <Footer />}
 
       {/* Floating WhatsApp Action Pill - Hidden on Admin Portal */}
-      {!isAdminRoute && <WhatsAppPill phoneNumber="918124336369" />}
+      {!isAdminRoute && <WhatsAppPill phoneNumber="919865899228" />}
 
       {/* Mobile App-like Bottom Navigation Bar - Hidden on Admin Portal */}
       {!isAdminRoute && (

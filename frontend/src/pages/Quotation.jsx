@@ -241,7 +241,7 @@ export const Quotation = () => {
                     Submit Another Vehicle
                   </button>
                   <a
-                    href={`https://wa.me/918124336369?text=Hi%20Balaji%20Consultancy,%20I%20just%20submitted%20a%20valuation%20for%20my%20${formData.brand}%20${formData.modelName}`}
+                    href={`https://wa.me/919865899228?text=Hi%20Balaji%20Consultancy,%20I%20just%20submitted%20a%20valuation%20for%20my%20${formData.brand}%20${formData.modelName}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="bg-[#25D366] text-white font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-full hover:bg-[#20ba59] shadow-sm"
@@ -658,7 +658,7 @@ export const Quotation = () => {
                         name="phone"
                         required
                         maxLength={14}
-                        placeholder="e.g. 8124336369"
+                        placeholder="e.g. 9865899228"
                         value={formData.phone}
                         onChange={handleChange}
                         aria-invalid={Boolean(fieldErrors.phone)}
@@ -755,11 +755,11 @@ export const Quotation = () => {
               <div className="pt-4 border-t border-[#E3DBD0]">
                 <div className="text-[11px] text-[#6B665F] mb-2 font-medium">Need urgent assistance?</div>
                 <a
-                  href="tel:+918124336369"
+                  href="tel:+919865899228"
                   className="w-full bg-[#FAF8F5] hover:bg-[#2E7D32] text-[#111111] hover:text-white font-bold text-xs uppercase tracking-wider py-3 rounded-full border border-[#E3DBD0] hover:border-[#2E7D32] flex items-center justify-center gap-2 transition-colors"
                 >
                   <PhoneCall className="w-3.5 h-3.5 text-[#111111]" />
-                  Call Valuation Desk: +91 81243 36369
+                  Call Valuation Desk: +91 98658 99228 / +91 88706 88998
                 </a>
               </div>
             </div>

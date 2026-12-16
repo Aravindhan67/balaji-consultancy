@@ -704,7 +704,7 @@ export const ProductDetail = () => {
               {/* Direct Instant Action CTAs */}
               <div className="space-y-3 pt-2">
                 <a
-                  href={`https://wa.me/918124336369?text=${waMessage}`}
+                  href={`https://wa.me/919865899228?text=${waMessage}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-full shadow-sm flex items-center justify-center gap-2 transition-all"
@@ -714,11 +714,11 @@ export const ProductDetail = () => {
                 </a>
 
                 <a
-                  href="tel:+918124336369"
+                  href="tel:+919865899228"
                   className="w-full bg-[#FAF8F5] hover:bg-[#2E7D32] text-[#111111] hover:text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-full border border-[#E3DBD0] hover:border-[#2E7D32] flex items-center justify-center gap-2 transition-colors"
                 >
                   <PhoneCall className="w-4 h-4 text-[#111111]" />
-                  Call Balaji Desk (+91 81243 36369)
+                  Call Balaji Desk (+91 98658 99228 / +91 88706 88998)
                 </a>
               </div>
 

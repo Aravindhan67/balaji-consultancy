@@ -159,9 +159,12 @@ export const Footer = () => {
                 <MapPin className="w-4 h-4 text-[#111111] flex-shrink-0 mt-0.5" />
                 <span>Near Erode Outer Ring Rd, Rangampalayam, Erode, Tamil Nadu 638009</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#111111] flex-shrink-0" />
-                <a href="tel:+918124336369" className="hover:text-[#111111] font-semibold transition-colors">+91 81243 36369</a>
+              <div className="flex items-start gap-2">
+                <Phone className="w-4 h-4 text-[#111111] flex-shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-0.5">
+                  <a href="tel:+919865899228" className="hover:text-[#111111] font-semibold transition-colors">+91 98658 99228</a>
+                  <a href="tel:+918870688998" className="hover:text-[#111111] font-semibold transition-colors">+91 88706 88998</a>
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#111111] flex-shrink-0" />

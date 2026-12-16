@@ -64,12 +64,12 @@ export const Navbar = ({ onOpenSideDrawer }) => {
             <GoogleTranslate variant="navbar" />
 
             <a
-              href="tel:+918124336369"
+              href="tel:+919865899228"
               title="Direct Yard Call"
               className="hidden sm:inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#236628] text-white py-2 px-4 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors"
             >
               <PhoneCall className="w-3.5 h-3.5 text-white shrink-0" />
-              <span>+91 81243 36369</span>
+              <span>+91 98658 99228</span>
             </a>
 
             {/* Mobile Menu Trigger (Opens Side Drawer) */}

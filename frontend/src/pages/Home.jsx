@@ -448,11 +448,11 @@ export const Home = () => {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
-                  href="tel:+918124336369"
+                  href="tel:+919865899228"
                   className="inline-flex items-center gap-2 bg-[#FAF8F5] hover:bg-[#EAE3D7] text-[#111111] font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl border border-[#E3DBD0] transition-colors"
                 >
                   <PhoneCall className="w-4 h-4 text-[#2E7D32]" />
-                  <span>Call Yard (+91 81243 36369)</span>
+                  <span>Call Yard (+91 98658 99228 / +91 88706 88998)</span>
                 </a>
               </div>
             </div>
