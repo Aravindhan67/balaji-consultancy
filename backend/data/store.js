@@ -7,6 +7,7 @@ import { Enquiry } from '../models/Enquiry.js';
 import { Quotation } from '../models/Quotation.js';
 import { Review } from '../models/Review.js';
 import { SoldAudit } from '../models/SoldAudit.js';
+import { AdminUser } from '../models/AdminUser.js';
 import { initialProducts } from '../seed/initialData.js';
 import { deleteFromCloudinaryByUrl } from '../config/cloudinary.js';
 import { encryptFields, decryptFields } from '../config/encryption.js';
@@ -132,7 +133,8 @@ let fileDb = {
   enquiries: [],
   quotations: [],
   reviews: [],
-  soldAudits: []
+  soldAudits: [],
+  adminUsers: []
 };
 
 // Check if Mongoose is connected
@@ -146,6 +148,9 @@ export const initFallbackDb = () => {
       fileDb = JSON.parse(raw);
       if (!Array.isArray(fileDb.soldAudits)) {
         fileDb.soldAudits = [];
+      }
+      if (!Array.isArray(fileDb.adminUsers)) {
+        fileDb.adminUsers = [];
       }
       // Encrypt any legacy plaintext sensitive PII at rest
       fileDb.enquiries = (fileDb.enquiries || []).map((e) => encryptFields(e, ENQUIRY_SENSITIVE_FIELDS));
@@ -576,5 +581,63 @@ export const DataStore = {
       pendingQuotations: quotes.filter(q => q.status === 'pending').length,
       dbMode: isMongoConnected() ? 'MongoDB Atlas / Local' : 'Local Persistent JSON'
     };
+  },
+
+  // ADMIN USERS
+  async getAdminUsers() {
+    if (isMongoConnected()) {
+      const users = await AdminUser.find().select('-passwordHash').sort({ createdAt: -1 }).lean();
+      return users;
+    }
+    return [...(fileDb.adminUsers || [])]
+      .reverse()
+      .map(({ passwordHash, ...safe }) => safe);
+  },
+
+  async findAdminUserByEmail(email) {
+    const cleanEmail = String(email || '').toLowerCase().trim();
+    if (!cleanEmail) return null;
+    if (isMongoConnected()) {
+      return await AdminUser.findOne({ email: cleanEmail }).lean();
+    }
+    return (fileDb.adminUsers || []).find((u) => u.email === cleanEmail) || null;
+  },
+
+  async createAdminUser({ name, email, passwordHash, role = 'Admin', createdBy = 'Super Admin' }) {
+    const cleanEmail = String(email || '').toLowerCase().trim();
+    if (isMongoConnected()) {
+      const user = new AdminUser({ name: name.trim(), email: cleanEmail, passwordHash, role, createdBy });
+      const saved = await user.save();
+      const obj = saved.toObject();
+      delete obj.passwordHash;
+      return obj;
+    }
+    if (!Array.isArray(fileDb.adminUsers)) fileDb.adminUsers = [];
+    const newUser = {
+      _id: `adm_${Date.now()}`,
+      name: name.trim(),
+      email: cleanEmail,
+      passwordHash,
+      role,
+      createdBy,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    fileDb.adminUsers.push(newUser);
+    saveFallbackDb();
+    const { passwordHash: _ignored, ...safe } = newUser;
+    return safe;
+  },
+
+  async deleteAdminUser(id) {
+    if (isMongoConnected()) {
+      const deleted = await AdminUser.findByIdAndDelete(id).lean();
+      return Boolean(deleted);
+    }
+    const idx = (fileDb.adminUsers || []).findIndex((u) => u._id === id);
+    if (idx === -1) return false;
+    fileDb.adminUsers.splice(idx, 1);
+    saveFallbackDb();
+    return true;
   }
 };

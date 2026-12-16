@@ -466,6 +466,42 @@ export const api = {
     }
   },
 
+  async getAdminUsers() {
+    try {
+      const res = await authFetch(`${API_BASE}/admin/users`);
+      return await safeJson(res, { success: false, data: [] });
+    } catch (err) {
+      console.error('getAdminUsers failed:', err);
+      return { success: false, data: [] };
+    }
+  },
+
+  async createAdminUser(payload) {
+    try {
+      const res = await authFetch(`${API_BASE}/admin/users`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      return await safeJson(res);
+    } catch (err) {
+      console.error('createAdminUser failed:', err);
+      return { success: false, message: err.message };
+    }
+  },
+
+  async deleteAdminUser(id) {
+    try {
+      const res = await authFetch(`${API_BASE}/admin/users/${id}`, {
+        method: 'DELETE'
+      });
+      return await safeJson(res);
+    } catch (err) {
+      console.error('deleteAdminUser failed:', err);
+      return { success: false, message: err.message };
+    }
+  },
+
   // Customer Reviews
   async getReviews(productId = null) {
     try {

@@ -5,6 +5,9 @@ import { api } from '../services/api';
 import { formatINR, formatDate } from '../utils/formatters';
 import { resolveImageUrl } from '../utils/imageUrl';
 import {
+  validateName,
+  validateEmail,
+  validatePassword,
   validateText,
   validatePositiveNumber,
   validateYear,
@@ -31,7 +34,10 @@ import {
   Image as ImageIcon,
   BarChart3,
   Archive,
-  Download
+  Download,
+  Users,
+  UserPlus,
+  ShieldCheck
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import SpotlightCard from '../components/SpotlightCard';
@@ -50,6 +56,11 @@ export const AdminDashboard = () => {
   const [quotations, setQuotations] = useState([]);
   const [soldAudits, setSoldAudits] = useState([]);
   const [soldAuditTotal, setSoldAuditTotal] = useState(0);
+  const [adminUsers, setAdminUsers] = useState([]);
+  const [newUserForm, setNewUserForm] = useState({ name: '', email: '', password: '', role: 'Admin' });
+  const [userErrors, setUserErrors] = useState({});
+  const [userFormMsg, setUserFormMsg] = useState({ type: '', text: '' });
+  const [savingUser, setSavingUser] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Modal State for Add / Edit Product
@@ -106,12 +117,13 @@ export const AdminDashboard = () => {
   const loadAllData = async () => {
     setLoading(true);
     try {
-      const [statsRes, prodRes, enqRes, quotRes, auditRes] = await Promise.all([
+      const [statsRes, prodRes, enqRes, quotRes, auditRes, usersRes] = await Promise.all([
         api.getAdminStats(),
         api.getProducts(),
         api.getEnquiries(),
         api.getQuotations(),
-        api.getSoldAudits()
+        api.getSoldAudits(),
+        api.getAdminUsers()
       ]);
 
       if (statsRes.success) setStats(statsRes.data);
@@ -122,6 +134,7 @@ export const AdminDashboard = () => {
         setSoldAudits(auditRes.data || []);
         setSoldAuditTotal(auditRes.totalSoldValue || 0);
       }
+      if (usersRes.success) setAdminUsers(usersRes.data || []);
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     } finally {
@@ -546,6 +559,53 @@ export const AdminDashboard = () => {
     }
   };
 
+  const handleCreateAdminUser = async (e) => {
+    e.preventDefault();
+    const errors = {
+      name: validateName(newUserForm.name, 'Full Name'),
+      email: validateEmail(newUserForm.email, true),
+      password: validatePassword(newUserForm.password, 6)
+    };
+    if (hasFormErrors(errors)) {
+      setUserErrors(errors);
+      setUserFormMsg({ type: 'error', text: 'Please fix the highlighted fields.' });
+      return;
+    }
+
+    setSavingUser(true);
+    setUserErrors({});
+    setUserFormMsg({ type: '', text: '' });
+    try {
+      const res = await api.createAdminUser({
+        name: newUserForm.name.trim(),
+        email: newUserForm.email.trim().toLowerCase(),
+        password: newUserForm.password,
+        role: newUserForm.role
+      });
+      if (res.success) {
+        setNewUserForm({ name: '', email: '', password: '', role: 'Admin' });
+        setUserFormMsg({ type: 'success', text: 'Admin user added successfully! They can now sign in at /admin/login.' });
+        loadAllData();
+      } else {
+        setUserFormMsg({ type: 'error', text: res.message || 'Failed to add admin user.' });
+      }
+    } catch (err) {
+      setUserFormMsg({ type: 'error', text: 'Network error while creating admin user.' });
+    } finally {
+      setSavingUser(false);
+    }
+  };
+
+  const handleDeleteAdminUser = async (user) => {
+    if (!window.confirm(`Remove admin access for ${user.name} (${user.email})?`)) return;
+    const res = await api.deleteAdminUser(user._id);
+    if (res.success) {
+      setAdminUsers((prev) => prev.filter((u) => u._id !== user._id));
+    } else {
+      alert(res.message || 'Could not remove admin user');
+    }
+  };
+
   if (authLoading || !isAuthenticated) {
     return <div className="p-8 text-center text-xs font-semibold">Verifying staff credentials...</div>;
   }
@@ -694,7 +754,7 @@ export const AdminDashboard = () => {
 
           <button
             onClick={() => setActiveTab('sold_audit')}
-            className={`col-span-2 sm:col-span-1 w-full sm:w-auto justify-center px-2.5 sm:px-4 py-2.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+            className={`w-full sm:w-auto justify-center px-2.5 sm:px-4 py-2.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === 'sold_audit'
                 ? 'bg-[#2E7D32] text-white shadow-xs'
                 : 'text-[#6B665F] hover:text-[#111111] hover:bg-[#FAF8F5]'
@@ -702,6 +762,18 @@ export const AdminDashboard = () => {
           >
             <Archive className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             <span className="truncate">Sold Audit ({soldAudits.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('admin_users')}
+            className={`col-span-2 sm:col-span-1 w-full sm:w-auto justify-center px-2.5 sm:px-4 py-2.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+              activeTab === 'admin_users'
+                ? 'bg-[#2E7D32] text-white shadow-xs'
+                : 'text-[#6B665F] hover:text-[#111111] hover:bg-[#FAF8F5]'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="truncate">Admin Users ({adminUsers.length})</span>
           </button>
         </div>
 
@@ -1164,6 +1236,174 @@ export const AdminDashboard = () => {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: ADMIN USERS */}
+      {activeTab === 'admin_users' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Add New Admin User Form */}
+          <div className="lg:col-span-5 bg-white rounded-2xl sm:rounded-3xl border border-[#E3DBD0] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-[#F0EBE3]">
+              <div className="w-9 h-9 rounded-xl bg-[#EAF3EB] text-[#2E7D32] flex items-center justify-center border border-[#C8E0CD]">
+                <UserPlus className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="font-heading font-bold text-[#111111] text-base">Add Admin User</h2>
+                <p className="text-[11px] text-[#6B665F]">Create a login account for staff or co-admins</p>
+              </div>
+            </div>
+
+            {userFormMsg.text && (
+              <div
+                className={`p-3 rounded-xl text-xs font-medium border ${
+                  userFormMsg.type === 'success'
+                    ? 'bg-[#EAF3EB] text-[#2E7D32] border-[#C8E0CD]'
+                    : 'bg-red-50 text-red-700 border-red-200'
+                }`}
+              >
+                {userFormMsg.text}
+              </div>
+            )}
+
+            <form onSubmit={handleCreateAdminUser} noValidate className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Karthik Raja"
+                  value={newUserForm.name}
+                  onChange={(e) => {
+                    setNewUserForm((p) => ({ ...p, name: e.target.value }));
+                    if (userErrors.name) setUserErrors((p) => ({ ...p, name: '' }));
+                  }}
+                  aria-invalid={Boolean(userErrors.name)}
+                  className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none ${
+                    userErrors.name ? 'border-red-500' : 'border-[#E3DBD0] focus:border-[#2E7D32]'
+                  }`}
+                />
+                {userErrors.name && <p className="text-[11px] text-red-600 mt-1 font-medium">{userErrors.name}</p>}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Email Address *</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="e.g. karthik@sribalajiautoconsulting.com"
+                  value={newUserForm.email}
+                  onChange={(e) => {
+                    setNewUserForm((p) => ({ ...p, email: e.target.value }));
+                    if (userErrors.email) setUserErrors((p) => ({ ...p, email: '' }));
+                  }}
+                  aria-invalid={Boolean(userErrors.email)}
+                  className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none ${
+                    userErrors.email ? 'border-red-500' : 'border-[#E3DBD0] focus:border-[#2E7D32]'
+                  }`}
+                />
+                {userErrors.email && <p className="text-[11px] text-red-600 mt-1 font-medium">{userErrors.email}</p>}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+                  <input
+                    type="password"
+                    required
+                    placeholder="Min 6 characters"
+                    value={newUserForm.password}
+                    onChange={(e) => {
+                      setNewUserForm((p) => ({ ...p, password: e.target.value }));
+                      if (userErrors.password) setUserErrors((p) => ({ ...p, password: '' }));
+                    }}
+                    aria-invalid={Boolean(userErrors.password)}
+                    className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none ${
+                      userErrors.password ? 'border-red-500' : 'border-[#E3DBD0] focus:border-[#2E7D32]'
+                    }`}
+                  />
+                  {userErrors.password && <p className="text-[11px] text-red-600 mt-1 font-medium">{userErrors.password}</p>}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Role</label>
+                  <select
+                    value={newUserForm.role}
+                    onChange={(e) => setNewUserForm((p) => ({ ...p, role: e.target.value }))}
+                    className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                  >
+                    <option value="Admin">Admin</option>
+                    <option value="Staff">Staff</option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingUser}
+                className="w-full bg-[#2E7D32] hover:bg-[#236628] disabled:opacity-60 text-white font-bold text-xs uppercase tracking-wider py-3 rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>{savingUser ? 'Creating User...' : 'Create Admin User'}</span>
+              </button>
+            </form>
+          </div>
+
+          {/* Authorized Admin Users List */}
+          <div className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl border border-[#E3DBD0] shadow-xs overflow-hidden">
+            <div className="p-5 sm:p-6 border-b border-[#F0EBE3] flex items-center justify-between">
+              <div>
+                <h2 className="font-heading font-bold text-[#111111] text-base">Authorized Admin Accounts</h2>
+                <p className="text-[11px] text-[#6B665F]">Users who can sign in at /admin/login</p>
+              </div>
+              <span className="text-xs font-bold text-[#2E7D32] bg-[#EAF3EB] px-3 py-1 rounded-full border border-[#C8E0CD]">
+                {adminUsers.length} Active
+              </span>
+            </div>
+
+            <div className="divide-y divide-[#F0EBE3]">
+              {adminUsers.map((u) => (
+                <div key={u._id} className="p-4 sm:p-5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-[#FAF8F5] border border-[#E3DBD0] flex items-center justify-center shrink-0">
+                      <ShieldCheck className={`w-4 h-4 ${u.isPrimary ? 'text-[#2E7D32]' : 'text-[#6B665F]'}`} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-sm text-[#111111] truncate">{u.name}</span>
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                            u.isPrimary
+                              ? 'bg-[#EAF3EB] text-[#2E7D32] border border-[#C8E0CD]'
+                              : 'bg-slate-100 text-slate-700'
+                          }`}
+                        >
+                          {u.role}
+                        </span>
+                      </div>
+                      <div className="text-xs text-[#6B665F] truncate">{u.email}</div>
+                      {u.createdAt && (
+                        <div className="text-[10px] text-[#8C857B] mt-0.5">
+                          Added {formatDate(u.createdAt)} {u.createdBy ? `by ${u.createdBy}` : ''}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {!u.isPrimary && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteAdminUser(u)}
+                      className="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg border border-red-200 flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

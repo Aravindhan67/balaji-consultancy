@@ -59,17 +59,42 @@ router.post('/login', loginLimiter, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please provide email and password' });
     }
 
-    const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH;
-    let passwordMatches = false;
-    if (adminPasswordHash) {
-      passwordMatches = await bcrypt.compare(password, adminPasswordHash);
+    const normalizedEmail = String(email).toLowerCase().trim();
+    const isPrimaryEmail = normalizedEmail === adminEmail.toLowerCase().trim();
+
+    let authenticatedAdmin = null;
+
+    if (isPrimaryEmail) {
+      let passwordMatches = false;
+      if (adminPasswordHash) {
+        passwordMatches = await bcrypt.compare(password, adminPasswordHash);
+      } else {
+        const a = crypto.createHash('sha256').update(String(password)).digest();
+        const b = crypto.createHash('sha256').update(String(adminPassword)).digest();
+        passwordMatches = crypto.timingSafeEqual(a, b);
+      }
+      if (passwordMatches) {
+        authenticatedAdmin = {
+          email: adminEmail,
+          name: 'Balaji Management',
+          role: 'Super Admin'
+        };
+      }
     } else {
-      const a = crypto.createHash('sha256').update(String(password)).digest();
-      const b = crypto.createHash('sha256').update(String(adminPassword)).digest();
-      passwordMatches = crypto.timingSafeEqual(a, b);
+      const dbAdmin = await DataStore.findAdminUserByEmail(normalizedEmail);
+      if (dbAdmin && dbAdmin.passwordHash) {
+        const matches = await bcrypt.compare(password, dbAdmin.passwordHash);
+        if (matches) {
+          authenticatedAdmin = {
+            email: dbAdmin.email,
+            name: dbAdmin.name,
+            role: dbAdmin.role || 'Admin'
+          };
+        }
+      }
     }
 
-    if (email.toLowerCase().trim() !== adminEmail.toLowerCase().trim() || !passwordMatches) {
+    if (!authenticatedAdmin) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
 
@@ -79,13 +104,14 @@ router.post('/login', loginLimiter, async (req, res) => {
         : parseDeviceNameFromUA(req.headers['user-agent'] || '', req.headers['sec-ch-ua-model'] || '');
 
     const adminInfo = {
-      email: adminEmail,
-      name: 'Balaji Management',
-      role: 'Super Admin',
+      ...authenticatedAdmin,
       deviceName: resolvedDeviceName
     };
 
-    const tokens = issueTokenPair({ email: adminEmail, role: 'admin' }, { deviceName: resolvedDeviceName });
+    const tokens = issueTokenPair(
+      { email: authenticatedAdmin.email, name: authenticatedAdmin.name, role: authenticatedAdmin.role },
+      { deviceName: resolvedDeviceName }
+    );
 
     res.json({
       success: true,
@@ -135,8 +161,8 @@ router.post('/refresh', async (req, res) => {
       token: rotated.accessToken,
       admin: {
         email: rotated.admin.email,
-        name: 'Balaji Management',
-        role: 'Super Admin'
+        name: rotated.admin.name || 'Balaji Management',
+        role: rotated.admin.role || 'Super Admin'
       }
     });
   } catch (err) {
@@ -159,10 +185,87 @@ router.get('/me', verifyAdmin, (req, res) => {
     success: true,
     admin: {
       email: req.admin.email,
-      name: 'Balaji Management',
-      role: 'Super Admin'
+      name: req.admin.name || 'Balaji Management',
+      role: req.admin.role || 'Super Admin'
     }
   });
+});
+
+// List Admin Users (Admin)
+router.get('/users', verifyAdmin, async (req, res) => {
+  try {
+    const primaryEmail = process.env.ADMIN_EMAIL || 'admin@balajiconsultancy.com';
+    const dbUsers = await DataStore.getAdminUsers();
+    const users = [
+      {
+        _id: 'primary_super_admin',
+        name: 'Balaji Management',
+        email: primaryEmail,
+        role: 'Super Admin',
+        isPrimary: true
+      },
+      ...dbUsers
+    ];
+    res.json({ success: true, data: users });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// Create Admin User (Admin)
+router.post('/users', verifyAdmin, async (req, res) => {
+  try {
+    const { name, email, password, role = 'Admin' } = req.body || {};
+    const cleanName = String(name || '').trim();
+    const cleanEmail = String(email || '').toLowerCase().trim();
+    const primaryEmail = (process.env.ADMIN_EMAIL || 'admin@balajiconsultancy.com').toLowerCase().trim();
+
+    if (!cleanName || cleanName.length < 2) {
+      return res.status(400).json({ success: false, message: 'Name must be at least 2 characters.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid email address.' });
+    }
+    if (!password || String(password).length < 6) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
+    }
+    if (!['Admin', 'Staff'].includes(role)) {
+      return res.status(400).json({ success: false, message: 'Role must be Admin or Staff.' });
+    }
+
+    if (cleanEmail === primaryEmail || (await DataStore.findAdminUserByEmail(cleanEmail))) {
+      return res.status(409).json({ success: false, message: 'An admin user with this email already exists.' });
+    }
+
+    const passwordHash = await bcrypt.hash(String(password), 10);
+    const created = await DataStore.createAdminUser({
+      name: cleanName,
+      email: cleanEmail,
+      passwordHash,
+      role,
+      createdBy: req.admin.email
+    });
+
+    res.status(201).json({ success: true, message: 'Admin user created successfully', data: created });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// Delete Admin User (Admin)
+router.delete('/users/:id', verifyAdmin, async (req, res) => {
+  try {
+    if (req.params.id === 'primary_super_admin') {
+      return res.status(400).json({ success: false, message: 'Primary Super Admin cannot be removed.' });
+    }
+    const deleted = await DataStore.deleteAdminUser(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Admin user not found.' });
+    }
+    res.json({ success: true, message: 'Admin user removed.' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
 });
 
 // Dashboard stats
