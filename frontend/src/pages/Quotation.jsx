@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { api } from '../services/api';
 import { formatINR } from '../utils/formatters';
 import { resolveImageUrl } from '../utils/imageUrl';
@@ -21,7 +21,8 @@ import {
   Clock, 
   AlertCircle,
   Camera,
-  X
+  X,
+  Search
 } from 'lucide-react';
 
 export const Quotation = () => {
@@ -49,6 +50,29 @@ export const Quotation = () => {
   const [availableVehicles, setAvailableVehicles] = useState([]);
   const [loadingVehicles, setLoadingVehicles] = useState(false);
   const [selectedVehicleId, setSelectedVehicleId] = useState('');
+  const [vehicleCategoryFilter, setVehicleCategoryFilter] = useState('all');
+  const [vehicleBrandFilter, setVehicleBrandFilter] = useState('all');
+  const [vehicleSearchFilter, setVehicleSearchFilter] = useState('');
+
+  const availableBrands = useMemo(() => {
+    const brands = Array.from(
+      new Set(availableVehicles.map((v) => (v.brand || '').trim()).filter(Boolean))
+    );
+    return brands.sort((a, b) => a.localeCompare(b));
+  }, [availableVehicles]);
+
+  const filteredAvailableVehicles = useMemo(() => {
+    const query = vehicleSearchFilter.trim().toLowerCase();
+    return availableVehicles.filter((v) => {
+      if (vehicleCategoryFilter !== 'all' && v.category !== vehicleCategoryFilter) return false;
+      if (vehicleBrandFilter !== 'all' && (v.brand || '').trim() !== vehicleBrandFilter) return false;
+      if (query) {
+        const haystack = `${v.title || ''} ${v.brand || ''} ${v.modelYear || ''}`.toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    });
+  }, [availableVehicles, vehicleCategoryFilter, vehicleBrandFilter, vehicleSearchFilter]);
 
   useEffect(() => {
     const fetchAvailableVehicles = async () => {
@@ -264,9 +288,81 @@ export const Quotation = () => {
                         Step 2: Select Available Vehicle from Our Yard *
                       </h3>
                       <p className="text-xs text-[#6B665F]">
-                        Only currently available certified stock is shown below. Click a vehicle to request its best yard quote.
+                        Only currently available certified stock is shown below. Filter by category, brand, or search and click a vehicle.
                       </p>
                     </div>
+
+                    {/* Filter Bar */}
+                    {!loadingVehicles && availableVehicles.length > 0 && (
+                      <div className="bg-[#FAF8F5] border border-[#E3DBD0] rounded-2xl p-3.5 space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                          <div className="sm:col-span-7 relative">
+                            <Search className="w-3.5 h-3.5 text-[#8C857B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              type="text"
+                              placeholder="Search model, brand, or year..."
+                              value={vehicleSearchFilter}
+                              onChange={(e) => setVehicleSearchFilter(e.target.value)}
+                              className="w-full text-xs bg-white border border-[#E3DBD0] rounded-xl pl-8 pr-3 py-2 text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#2E7D32]"
+                            />
+                          </div>
+                          <div className="sm:col-span-5">
+                            <select
+                              value={vehicleBrandFilter}
+                              onChange={(e) => setVehicleBrandFilter(e.target.value)}
+                              className="w-full text-xs font-medium bg-white border border-[#E3DBD0] rounded-xl px-3 py-2 text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#2E7D32]"
+                            >
+                              <option value="all">All Brands</option>
+                              {availableBrands.map((brand) => (
+                                <option key={brand} value={brand}>
+                                  {brand}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {[
+                              { id: 'all', label: 'All' },
+                              { id: 'tractor', label: 'Tractors' },
+                              { id: 'car', label: 'Cars' },
+                              { id: 'truck', label: 'Trucks' },
+                              { id: 'agro_equipment', label: 'Agro Equipments' },
+                              { id: 'spare_part', label: 'Spare Parts' }
+                            ].map((cat) => (
+                              <button
+                                type="button"
+                                key={cat.id}
+                                onClick={() => setVehicleCategoryFilter(cat.id)}
+                                className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                                  vehicleCategoryFilter === cat.id
+                                    ? 'bg-[#2E7D32] text-white border-[#2E7D32]'
+                                    : 'bg-white text-[#111111] border-[#E3DBD0] hover:border-[#2E7D32]'
+                                }`}
+                              >
+                                {cat.label}
+                              </button>
+                            ))}
+                          </div>
+
+                          {(vehicleCategoryFilter !== 'all' || vehicleBrandFilter !== 'all' || vehicleSearchFilter.trim() !== '') && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setVehicleCategoryFilter('all');
+                                setVehicleBrandFilter('all');
+                                setVehicleSearchFilter('');
+                              }}
+                              className="text-[11px] font-bold text-[#2E7D32] hover:underline cursor-pointer"
+                            >
+                              Reset Filters
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
                     {loadingVehicles ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -278,9 +374,13 @@ export const Quotation = () => {
                       <div className="p-6 rounded-2xl bg-[#FAF8F5] border border-[#E3DBD0] text-center text-xs text-[#6B665F]">
                         No vehicles are marked available right now. Please contact our yard desk directly.
                       </div>
+                    ) : filteredAvailableVehicles.length === 0 ? (
+                      <div className="p-6 rounded-2xl bg-[#FAF8F5] border border-[#E3DBD0] text-center text-xs text-[#6B665F]">
+                        No available vehicles match your filter. Try resetting filters.
+                      </div>
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto pr-1">
-                        {availableVehicles.map((vehicle) => {
+                        {filteredAvailableVehicles.map((vehicle) => {
                           const isSelected = selectedVehicleId === vehicle._id;
                           return (
                             <button
