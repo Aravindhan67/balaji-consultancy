@@ -157,7 +157,7 @@ export const Footer = () => {
             <div className="text-xs space-y-2.5 text-[#6B665F]">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#111111] flex-shrink-0 mt-0.5" />
-                <span>NH Bypass Road, Opp. Agri Mandi, Salem - 636005, TN</span>
+                <span>Near Erode Outer Ring Rd, Rangampalayam, Erode, Tamil Nadu 638009</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#111111] flex-shrink-0" />

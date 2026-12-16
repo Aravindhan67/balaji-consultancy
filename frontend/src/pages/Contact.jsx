@@ -324,9 +324,9 @@ export const Contact = () => {
                 <div>
                   <div className="text-xs font-bold text-[#111111]">Physical Yard &amp; Office Address</div>
                   <p className="text-xs text-[#6B665F] leading-relaxed mt-1">
-                    Balaji Auto &amp; Agro Consultancy Complex,<br />
-                    National Highway Bypass (Opp. Agricultural Mandi),<br />
-                    Salem - 636005, Tamil Nadu, India.
+                    Sri Balaji Auto &amp; Agro Consultancy,<br />
+                    Near Erode Outer Ring Rd, Rangampalayam,<br />
+                    Erode, Tamil Nadu 638009, India.
                   </p>
                 </div>
               </div>

@@ -96,7 +96,7 @@ export const About = () => {
                 </div>
                 <h3 className="font-heading font-bold text-[#111111] text-base mb-1.5">Field-Tested Trials</h3>
                 <p className="text-xs text-[#6B665F] leading-relaxed">
-                  Bring your own mechanic to test-drive any tractor or commercial vehicle at our Salem-Coimbatore NH yard under real load.
+                  Bring your own mechanic to test-drive any tractor or commercial vehicle at our Rangampalayam, Erode yard under real load.
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-[#F0EBE3] text-xs font-medium text-[#111111] flex items-center gap-1.5">
@@ -172,7 +172,7 @@ export const About = () => {
                 {/* Top Badge */}
                 <div className="absolute top-3.5 left-3.5 z-10 bg-white/95 backdrop-blur-md text-[#111111] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-[#E3DBD0] flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-[#111111]" />
-                  <span>Salem-Coimbatore NH Yard</span>
+                  <span>Near Erode Outer Ring Rd, Erode</span>
                 </div>
 
                 {/* Bottom Overlay Info Banner */}
