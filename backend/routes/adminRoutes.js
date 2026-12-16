@@ -65,6 +65,7 @@ router.post('/login', loginLimiter, async (req, res) => {
     let authenticatedAdmin = null;
 
     if (isPrimaryEmail) {
+      const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH;
       let passwordMatches = false;
       if (adminPasswordHash) {
         passwordMatches = await bcrypt.compare(password, adminPasswordHash);
