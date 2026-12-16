@@ -8,6 +8,7 @@ import { formatINR } from '../utils/formatters';
 export const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
+  const [catalogProducts, setCatalogProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Read URL params safely
@@ -31,6 +32,29 @@ export const Products = () => {
     setBrand(b);
     setSearchQuery(s);
   }, [searchParams]);
+
+  // Fetch full available stock once so brand dropdown & category counts never collapse when filtering
+  useEffect(() => {
+    let isMounted = true;
+    const fetchCatalog = async () => {
+      try {
+        const res = await api.getProducts({ status: 'available' });
+        if (!isMounted) return;
+        const list = res && res.success && Array.isArray(res.data)
+          ? res.data
+          : Array.isArray(res)
+            ? res
+            : [];
+        setCatalogProducts(list.filter((p) => p && (p.status || 'available') === 'available' && p.category !== 'spare_part'));
+      } catch (err) {
+        console.error('Failed to load catalog brands:', err);
+      }
+    };
+    fetchCatalog();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Fetch products from backend whenever filters change
   useEffect(() => {
@@ -134,9 +158,11 @@ export const Products = () => {
 
   const nonSpareProducts = availableProducts.filter((p) => p && p.category !== 'spare_part');
 
+  const brandSourceProducts = catalogProducts.length > 0 ? catalogProducts : nonSpareProducts;
+
   const availableBrands = Array.from(
     new Set(
-      nonSpareProducts
+      brandSourceProducts
         .filter((p) => category === 'all' || p.category === category)
         .map((p) => (p?.brand || '').trim())
         .filter(Boolean)
@@ -144,11 +170,11 @@ export const Products = () => {
   ).sort((a, b) => a.localeCompare(b));
 
   const categories = [
-    { id: 'all', label: 'All Inventory', count: nonSpareProducts.length },
-    { id: 'tractor', label: '🚜 Tractors', count: nonSpareProducts.filter((p) => p.category === 'tractor').length },
-    { id: 'car', label: '🚗 Cars', count: nonSpareProducts.filter((p) => p.category === 'car').length },
-    { id: 'truck', label: '🚚 Trucks', count: nonSpareProducts.filter((p) => p.category === 'truck').length },
-    { id: 'agro_equipment', label: '🌾 Tractor Agro Equipments', count: nonSpareProducts.filter((p) => p.category === 'agro_equipment').length }
+    { id: 'all', label: 'All Inventory', count: brandSourceProducts.length },
+    { id: 'tractor', label: '🚜 Tractors', count: brandSourceProducts.filter((p) => p.category === 'tractor').length },
+    { id: 'car', label: '🚗 Cars', count: brandSourceProducts.filter((p) => p.category === 'car').length },
+    { id: 'truck', label: '🚚 Trucks', count: brandSourceProducts.filter((p) => p.category === 'truck').length },
+    { id: 'agro_equipment', label: '🌾 Tractor Agro Equipments', count: brandSourceProducts.filter((p) => p.category === 'agro_equipment').length }
   ];
 
   return (
