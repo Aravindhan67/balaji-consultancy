@@ -10,7 +10,6 @@ import { Footer } from './components/Footer';
 import { WhatsAppPill } from './components/WhatsAppPill';
 import { ScrollToTop } from './components/ScrollToTop';
 import { SeoHead } from './components/SeoHead';
-import { ScrollProgress } from './components/ScrollProgress';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileSideDrawer } from './components/MobileSideDrawer';
 
@@ -32,9 +31,6 @@ function AppContent() {
 
   return (
     <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#F5F1EB] text-[#111111] font-sans selection:bg-[#2E7D32] selection:text-white">
-      {/* Top Scroll Progress Indicator */}
-      {!isAdminRoute && <ScrollProgress />}
-
       {/* Public Top Navbar - Hidden on Admin Portal */}
       {!isAdminRoute && (
         <Navbar onOpenSideDrawer={() => setSideDrawerOpen(true)} />
