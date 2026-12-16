@@ -9,7 +9,7 @@ export const Preloader = ({ onFinish }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (onFinish) onFinish();
-    }, 2100);
+    }, 3200);
 
     return () => clearTimeout(timer);
   }, [onFinish]);
@@ -202,16 +202,16 @@ export const Preloader = ({ onFinish }) => {
         <div className="relative w-full flex items-center justify-center py-2">
           <motion.div
             layoutId="hero-bmw-car"
-            initial={{ opacity: 0, x: '-44vw', scale: 0.9, rotate: -2 }}
+            initial={{ opacity: 0, x: '-72vw', scale: 0.85, rotate: -2.5 }}
             animate={{
               opacity: [0, 1, 1, 1],
-              x: ['-44vw', '8vw', '0vw'],
-              scale: [0.9, 1.02, 1],
-              rotate: [-2, 1.2, 0]
+              x: ['-72vw', '26vw', '0vw'],
+              scale: [0.85, 1.04, 1],
+              rotate: [-2.5, 1.8, 0]
             }}
             transition={{
-              duration: 1.7,
-              times: [0, 0.7, 1],
+              duration: 2.75,
+              times: [0, 0.65, 1],
               ease: [0.22, 1, 0.36, 1]
             }}
             className="relative w-full max-w-[260px] sm:max-w-[340px]"
@@ -243,7 +243,7 @@ export const Preloader = ({ onFinish }) => {
           <motion.div
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 1.95, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 3.05, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: 'left' }}
             className="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-emerald-400 rounded-full"
           />
