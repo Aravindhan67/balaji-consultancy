@@ -257,24 +257,50 @@ export const ProductDetail = () => {
       scriptEl.type = 'application/ld+json';
       document.head.appendChild(scriptEl);
     }
-    scriptEl.textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: product.title,
-      brand: { '@type': 'Brand', name: product.brand || 'Sri Balaji Certified' },
-      image: firstImg,
-      description: seoDesc,
-      offers: {
-        '@type': 'Offer',
-        priceCurrency: 'INR',
-        price: Number(product.price) || 0,
-        availability:
-          product.status === 'sold'
-            ? 'https://schema.org/OutOfStock'
-            : 'https://schema.org/InStock',
-        url: `https://sribalajiautoconsulting.com/products/${product._id}`
+    scriptEl.textContent = JSON.stringify([
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.title,
+        brand: { '@type': 'Brand', name: product.brand || 'Sri Balaji Certified' },
+        image: firstImg,
+        description: seoDesc,
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'INR',
+          price: Number(product.price) || 0,
+          availability:
+            product.status === 'sold'
+              ? 'https://schema.org/OutOfStock'
+              : 'https://schema.org/InStock',
+          url: `https://sribalajiautoconsulting.com/products/${product._id}`
+        }
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://sribalajiautoconsulting.com/'
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Vehicle Stock',
+            item: 'https://sribalajiautoconsulting.com/products'
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: product.title,
+            item: `https://sribalajiautoconsulting.com/products/${product._id}`
+          }
+        ]
       }
-    });
+    ]);
 
     return () => {
       const existing = document.getElementById(scriptId);

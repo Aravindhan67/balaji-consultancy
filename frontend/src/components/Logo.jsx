@@ -15,6 +15,8 @@ export const Logo = ({ size = 'normal', showTagline = true, lightMode = false, a
         <img
           src="/sri-balaji-logo.jpg"
           alt="Sri Balaji Auto Consulting"
+          width="44"
+          height="44"
           className="w-full h-full object-contain rounded-lg"
         />
       </div>
