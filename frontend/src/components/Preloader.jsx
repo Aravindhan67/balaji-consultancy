@@ -1,25 +1,193 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
+import * as THREE from 'three';
 import { resolveImageUrl } from '../utils/imageUrl';
 
-const SMOKE_PUFFS = [
-  { id: 1, delay: 0.05, size: 'w-10 h-10', driftX: -70, driftY: -18, maxScale: 2.1 },
-  { id: 2, delay: 0.16, size: 'w-14 h-14', driftX: -115, driftY: -32, maxScale: 2.5 },
-  { id: 3, delay: 0.28, size: 'w-12 h-12', driftX: -95, driftY: -10, maxScale: 2.2 },
-  { id: 4, delay: 0.4, size: 'w-16 h-16', driftX: -140, driftY: -38, maxScale: 2.7 },
-  { id: 5, delay: 0.54, size: 'w-11 h-11', driftX: -85, driftY: -24, maxScale: 2.0 },
-  { id: 6, delay: 0.68, size: 'w-14 h-14', driftX: -125, driftY: -14, maxScale: 2.4 },
-  { id: 7, delay: 0.84, size: 'w-10 h-10', driftX: -75, driftY: -28, maxScale: 1.9 }
-];
+function createSmokeTexture() {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+  grad.addColorStop(0.45, 'rgba(232, 224, 212, 0.45)');
+  grad.addColorStop(1, 'rgba(232, 224, 212, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(canvas);
+}
 
 export const Preloader = ({ onFinish }) => {
+  const canvasRef = useRef(null);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       if (onFinish) onFinish();
-    }, 1900);
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, [onFinish]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+
+    let renderer;
+    let rafId;
+    const disposables = [];
+
+    try {
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(
+        50,
+        window.innerWidth / Math.max(1, window.innerHeight),
+        0.1,
+        100
+      );
+      camera.position.set(0, 1.35, 6.2);
+      camera.lookAt(0, 0.2, 0);
+
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      // 1. 3D Rotating Mechanical Gear Halo (Farmer Green)
+      const gearGroup = new THREE.Group();
+      gearGroup.position.set(0, 0.35, -2.6);
+
+      const ringGeo = new THREE.TorusGeometry(2.1, 0.045, 16, 64);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0x2e7d32,
+        transparent: true,
+        opacity: 0.28
+      });
+      const outerRing = new THREE.Mesh(ringGeo, ringMat);
+      gearGroup.add(outerRing);
+
+      const innerRingGeo = new THREE.TorusGeometry(1.62, 0.02, 12, 64);
+      const innerRingMat = new THREE.MeshBasicMaterial({
+        color: 0xd97706,
+        transparent: true,
+        opacity: 0.25
+      });
+      gearGroup.add(new THREE.Mesh(innerRingGeo, innerRingMat));
+
+      const toothGeo = new THREE.BoxGeometry(0.18, 0.26, 0.08);
+      const toothMat = new THREE.MeshBasicMaterial({
+        color: 0x2e7d32,
+        transparent: true,
+        opacity: 0.32
+      });
+      for (let i = 0; i < 16; i += 1) {
+        const angle = (i / 16) * Math.PI * 2;
+        const tooth = new THREE.Mesh(toothGeo, toothMat);
+        tooth.position.set(Math.cos(angle) * 2.22, Math.sin(angle) * 2.22, 0);
+        tooth.rotation.z = angle + Math.PI / 2;
+        gearGroup.add(tooth);
+      }
+      scene.add(gearGroup);
+      disposables.push(ringGeo, ringMat, innerRingGeo, innerRingMat, toothGeo, toothMat);
+
+      // 2. 3D Moving Studio Floor Grid
+      const gridHelper = new THREE.GridHelper(24, 24, 0x2e7d32, 0xd8cfc2);
+      gridHelper.position.y = -1.25;
+      if (Array.isArray(gridHelper.material)) {
+        gridHelper.material.forEach((m) => {
+          m.transparent = true;
+          m.opacity = 0.35;
+        });
+      } else {
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.35;
+      }
+      scene.add(gridHelper);
+      disposables.push(gridHelper.geometry, gridHelper.material);
+
+      // 3. 3D Volumetric Smoke Particle System (trailing behind car left-to-right)
+      const particleCount = 90;
+      const positions = new Float32Array(particleCount * 3);
+      const velocities = [];
+      for (let i = 0; i < particleCount; i += 1) {
+        positions[i * 3] = -2.4 + Math.random() * 2.2;
+        positions[i * 3 + 1] = -0.85 + Math.random() * 0.5;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 1.4;
+        velocities.push({
+          vx: -0.025 - Math.random() * 0.03,
+          vy: 0.008 + Math.random() * 0.015,
+          vz: (Math.random() - 0.5) * 0.01
+        });
+      }
+      const smokeGeo = new THREE.BufferGeometry();
+      smokeGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const smokeTex = createSmokeTexture();
+      const smokeMat = new THREE.PointsMaterial({
+        size: 0.72,
+        map: smokeTex,
+        transparent: true,
+        opacity: 0.65,
+        depthWrite: false
+      });
+      const smokePoints = new THREE.Points(smokeGeo, smokeMat);
+      scene.add(smokePoints);
+      disposables.push(smokeGeo, smokeTex, smokeMat);
+
+      const handleResize = () => {
+        if (!renderer) return;
+        camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      };
+      window.addEventListener('resize', handleResize);
+
+      const startTime = performance.now();
+      const animate = (now) => {
+        const elapsed = (now - startTime) / 1000;
+
+        // Rotate 3D gear halo
+        gearGroup.rotation.z = elapsed * 0.45;
+        gearGroup.rotation.x = Math.sin(elapsed * 0.9) * 0.14;
+
+        // Scroll 3D floor grid forward
+        gridHelper.position.z = (elapsed * 2.2) % 1;
+
+        // Update 3D smoke particles
+        const posAttr = smokeGeo.getAttribute('position');
+        for (let i = 0; i < particleCount; i += 1) {
+          const v = velocities[i];
+          let x = posAttr.getX(i) + v.vx;
+          let y = posAttr.getY(i) + v.vy;
+          let z = posAttr.getZ(i) + v.vz;
+          if (x < -4.2 || y > 1.2) {
+            x = -0.6 + Math.min(elapsed * 0.8, 1.4) + (Math.random() - 0.5) * 0.6;
+            y = -0.95 + Math.random() * 0.25;
+            z = (Math.random() - 0.5) * 0.8;
+          }
+          posAttr.setXYZ(i, x, y, z);
+        }
+        posAttr.needsUpdate = true;
+
+        renderer.render(scene, camera);
+        rafId = requestAnimationFrame(animate);
+      };
+      rafId = requestAnimationFrame(animate);
+
+      return () => {
+        window.removeEventListener('resize', handleResize);
+        if (rafId) cancelAnimationFrame(rafId);
+        disposables.forEach((item) => {
+          if (Array.isArray(item)) {
+            item.forEach((sub) => sub?.dispose?.());
+          } else {
+            item?.dispose?.();
+          }
+        });
+        renderer?.dispose?.();
+      };
+    } catch (_) {
+      return undefined;
+    }
+  }, []);
 
   return (
     <motion.div
@@ -29,13 +197,20 @@ export const Preloader = ({ onFinish }) => {
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-b from-[#FAF8F5] via-[#F2EDE4] to-[#E9E2D6] px-4 overflow-hidden"
     >
+      {/* Three.js 3D WebGL Canvas */}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full pointer-events-none z-0"
+      />
+
       {/* Subtle Farmer Green Studio Spotlight */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none z-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 52%, rgba(46, 125, 50, 0.14) 0%, rgba(46, 125, 50, 0.04) 42%, transparent 72%)'
+            'radial-gradient(circle at 50% 52%, rgba(46, 125, 50, 0.12) 0%, rgba(46, 125, 50, 0.03) 45%, transparent 72%)'
         }}
       />
 
@@ -45,7 +220,7 @@ export const Preloader = ({ onFinish }) => {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#E3DBD0] shadow-xs mb-6"
+          className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-[#E3DBD0] shadow-xs mb-6"
         >
           <img
             src="/sri-balaji-logo.jpg"
@@ -57,18 +232,8 @@ export const Preloader = ({ onFinish }) => {
           </span>
         </motion.div>
 
-        {/* Drive Track + Car Moving Left-to-Right with Smoke Trail */}
+        {/* Shared-Element Hero Car Driving Left-to-Right */}
         <div className="relative w-full flex items-center justify-center py-2">
-          {/* Subtle Road Horizon Line */}
-          <motion.div
-            aria-hidden="true"
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: 1, opacity: 1 }}
-            transition={{ duration: 1.4, ease: 'easeOut' }}
-            className="absolute bottom-2 left-1/2 -translate-x-1/2 w-[85%] max-w-md h-[2px] bg-gradient-to-r from-transparent via-[#2E7D32]/35 to-transparent"
-          />
-
-          {/* Shared-Element Hero Car: Drives Left -> Right -> Settles Center for Hero Handoff */}
           <motion.div
             layoutId="hero-bmw-car"
             initial={{ opacity: 0, x: '-42vw', scale: 0.88, rotate: -1.5 }}
@@ -79,43 +244,16 @@ export const Preloader = ({ onFinish }) => {
               rotate: [-1.5, 1.2, 0]
             }}
             transition={{
-              duration: 1.55,
+              duration: 1.65,
               times: [0, 0.68, 1],
               ease: [0.22, 1, 0.36, 1]
             }}
             className="relative w-full max-w-[260px] sm:max-w-[340px]"
           >
-            {/* Billowing Tire & Exhaust Smoke Trail (Trailing on the Left) */}
-            <div
-              aria-hidden="true"
-              className="absolute bottom-2 left-2 sm:left-4 z-0 pointer-events-none"
-            >
-              {SMOKE_PUFFS.map((puff) => (
-                <motion.div
-                  key={puff.id}
-                  initial={{ opacity: 0, scale: 0.35, x: 0, y: 0 }}
-                  animate={{
-                    opacity: [0, 0.78, 0.45, 0],
-                    scale: [0.35, 1.15, puff.maxScale],
-                    x: [0, puff.driftX * 0.5, puff.driftX],
-                    y: [0, puff.driftY * 0.5, puff.driftY]
-                  }}
-                  transition={{
-                    duration: 1.1,
-                    delay: puff.delay,
-                    ease: 'easeOut'
-                  }}
-                  className={`absolute bottom-0 left-0 ${puff.size} rounded-full bg-gradient-to-tr from-[#CFC7BA]/85 via-white/90 to-white/60 blur-md`}
-                />
-              ))}
-            </div>
-
-            {/* Floor Contact Shadow */}
             <div
               aria-hidden="true"
               className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-[82%] h-7 bg-[#111111]/30 blur-xl rounded-full pointer-events-none"
             />
-
             <img
               src={resolveImageUrl('/static-uploads/hero-studio-bmw-front.png')}
               alt="Balaji Certified Vehicle"
@@ -137,7 +275,7 @@ export const Preloader = ({ onFinish }) => {
           <motion.div
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 1.75, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.85, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: 'left' }}
             className="h-full bg-gradient-to-r from-[#2E7D32] via-emerald-500 to-[#2E7D32] rounded-full"
           />
