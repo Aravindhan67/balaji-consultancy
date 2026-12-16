@@ -10,9 +10,9 @@ function createSmokeTexture() {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
-  grad.addColorStop(0.45, 'rgba(232, 224, 212, 0.45)');
-  grad.addColorStop(1, 'rgba(232, 224, 212, 0)');
+  grad.addColorStop(0, 'rgba(18, 18, 18, 0.88)');
+  grad.addColorStop(0.45, 'rgba(38, 38, 38, 0.5)');
+  grad.addColorStop(1, 'rgba(20, 20, 20, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   return new THREE.CanvasTexture(canvas);
@@ -104,28 +104,29 @@ export const Preloader = ({ onFinish }) => {
       scene.add(gridHelper);
       disposables.push(gridHelper.geometry, gridHelper.material);
 
-      // 3. 3D Volumetric Smoke Particle System (trailing behind car left-to-right)
-      const particleCount = 90;
+      // 3. 3D Volumetric Black Smoke Particle System (billowing outward as car drives back-to-front)
+      const particleCount = 120;
       const positions = new Float32Array(particleCount * 3);
       const velocities = [];
       for (let i = 0; i < particleCount; i += 1) {
-        positions[i * 3] = -2.4 + Math.random() * 2.2;
-        positions[i * 3 + 1] = -0.85 + Math.random() * 0.5;
-        positions[i * 3 + 2] = (Math.random() - 0.5) * 1.4;
+        const side = i % 2 === 0 ? -1 : 1;
+        positions[i * 3] = side * (0.25 + Math.random() * 0.9);
+        positions[i * 3 + 1] = -0.95 + Math.random() * 0.4;
+        positions[i * 3 + 2] = -2.2 + Math.random() * 2.4;
         velocities.push({
-          vx: -0.025 - Math.random() * 0.03,
-          vy: 0.008 + Math.random() * 0.015,
-          vz: (Math.random() - 0.5) * 0.01
+          vx: side * (0.015 + Math.random() * 0.025),
+          vy: 0.01 + Math.random() * 0.018,
+          vz: 0.018 + Math.random() * 0.025
         });
       }
       const smokeGeo = new THREE.BufferGeometry();
       smokeGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
       const smokeTex = createSmokeTexture();
       const smokeMat = new THREE.PointsMaterial({
-        size: 0.72,
+        size: 0.95,
         map: smokeTex,
         transparent: true,
-        opacity: 0.65,
+        opacity: 0.78,
         depthWrite: false
       });
       const smokePoints = new THREE.Points(smokeGeo, smokeMat);
@@ -145,23 +146,24 @@ export const Preloader = ({ onFinish }) => {
         const elapsed = (now - startTime) / 1000;
 
         // Rotate 3D gear halo
-        gearGroup.rotation.z = elapsed * 0.45;
+        gearGroup.rotation.z = elapsed * 0.55;
         gearGroup.rotation.x = Math.sin(elapsed * 0.9) * 0.14;
 
-        // Scroll 3D floor grid forward
-        gridHelper.position.z = (elapsed * 2.2) % 1;
+        // Scroll 3D floor grid forward toward viewer
+        gridHelper.position.z = (elapsed * 3.8) % 1;
 
-        // Update 3D smoke particles
+        // Update 3D black smoke particles billowing around the approaching car
         const posAttr = smokeGeo.getAttribute('position');
         for (let i = 0; i < particleCount; i += 1) {
           const v = velocities[i];
+          const side = i % 2 === 0 ? -1 : 1;
           let x = posAttr.getX(i) + v.vx;
           let y = posAttr.getY(i) + v.vy;
           let z = posAttr.getZ(i) + v.vz;
-          if (x < -4.2 || y > 1.2) {
-            x = -0.6 + Math.min(elapsed * 0.8, 1.4) + (Math.random() - 0.5) * 0.6;
-            y = -0.95 + Math.random() * 0.25;
-            z = (Math.random() - 0.5) * 0.8;
+          if (Math.abs(x) > 3.6 || y > 1.3 || z > 3.2) {
+            x = side * (0.2 + Math.random() * 0.75);
+            y = -1.0 + Math.random() * 0.25;
+            z = -1.8 + Math.min(elapsed * 1.1, 2.2) + (Math.random() - 0.5) * 0.6;
           }
           posAttr.setXYZ(i, x, y, z);
         }
@@ -232,20 +234,19 @@ export const Preloader = ({ onFinish }) => {
           </span>
         </motion.div>
 
-        {/* Shared-Element Hero Car Driving Left-to-Right */}
+        {/* Shared-Element Hero Car Driving Back-to-Front */}
         <div className="relative w-full flex items-center justify-center py-2">
           <motion.div
             layoutId="hero-bmw-car"
-            initial={{ opacity: 0, x: '-42vw', scale: 0.88, rotate: -1.5 }}
+            initial={{ opacity: 0, scale: 0.18, y: -28 }}
             animate={{
-              opacity: [0, 1, 1, 1],
-              x: ['-42vw', '14vw', '0vw'],
-              scale: [0.88, 0.98, 1],
-              rotate: [-1.5, 1.2, 0]
+              opacity: [0, 1, 1],
+              scale: [0.18, 1.05, 1],
+              y: [-28, 6, 0]
             }}
             transition={{
               duration: 1.65,
-              times: [0, 0.68, 1],
+              times: [0, 0.75, 1],
               ease: [0.22, 1, 0.36, 1]
             }}
             className="relative w-full max-w-[260px] sm:max-w-[340px]"
