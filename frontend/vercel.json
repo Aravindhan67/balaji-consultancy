@@ -13,7 +13,7 @@
       "destination": "https://balaji-consultancy.onrender.com/uploads/:match*"
     },
     {
-      "source": "/((?!api/|uploads/|robots\\.txt$|sitemap\\.xml$|sri-balaji-logo\\.jpg$|favicon\\.svg$|static-uploads/).*)",
+      "source": "/((?!api/|uploads/|robots\\.txt$|sitemap\\.xml$|sri-balaji-logo\\.jpg$|favicon\\.ico$|favicon-48x48\\.png$|favicon-192x192\\.png$|apple-touch-icon\\.png$|favicon\\.svg$|static-uploads/).*)",
       "destination": "/index.html"
     }
   ],
