@@ -262,15 +262,11 @@ export const Home = () => {
             </ScrollReveal>
 
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[1, 2].map((n) => (
-                  <div key={n} className="h-80 bg-[#FAF8F5] rounded-2xl animate-pulse"></div>
-                ))}
-              </div>
+              <div className="h-80 bg-[#FAF8F5] rounded-2xl animate-pulse"></div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {tractors.map((item, idx) => (
-                  <ScrollReveal key={item._id} delay={idx * 80}>
+              <div className="grid grid-cols-1 gap-4">
+                {tractors.slice(0, 1).map((item) => (
+                  <ScrollReveal key={item._id}>
                     <ProductCard product={item} />
                   </ScrollReveal>
                 ))}
@@ -304,15 +300,11 @@ export const Home = () => {
             </ScrollReveal>
 
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[1, 2].map((n) => (
-                  <div key={n} className="h-80 bg-[#FAF8F5] rounded-2xl animate-pulse"></div>
-                ))}
-              </div>
+              <div className="h-80 bg-[#FAF8F5] rounded-2xl animate-pulse"></div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {cars.map((item, idx) => (
-                  <ScrollReveal key={item._id} delay={idx * 80}>
+              <div className="grid grid-cols-1 gap-4">
+                {cars.slice(0, 1).map((item) => (
+                  <ScrollReveal key={item._id}>
                     <ProductCard product={item} />
                   </ScrollReveal>
                 ))}
