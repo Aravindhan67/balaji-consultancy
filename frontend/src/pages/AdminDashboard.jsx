@@ -4,6 +4,12 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { formatINR, formatDate } from '../utils/formatters';
 import { resolveImageUrl } from '../utils/imageUrl';
+import {
+  validateText,
+  validatePositiveNumber,
+  validateYear,
+  hasFormErrors
+} from '../utils/formValidation';
 import { 
   Package, 
   MessageSquare, 
@@ -71,6 +77,8 @@ export const AdminDashboard = () => {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [isDraggingImages, setIsDraggingImages] = useState(false);
+  const [productErrors, setProductErrors] = useState({});
+  const [productFormError, setProductFormError] = useState('');
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -311,10 +319,24 @@ export const AdminDashboard = () => {
 
   const handleSaveProduct = async (e) => {
     e.preventDefault();
-    if (!productForm.images || productForm.images.length === 0) {
-      alert('Please upload at least 1 photo for this product.');
+    const errors = {
+      title: validateText(productForm.title, 'Title', { required: true, min: 3, max: 140 }),
+      brand: validateText(productForm.brand, 'Brand', { required: true, min: 2, max: 60 }),
+      price: validatePositiveNumber(productForm.price, 'Price', { required: true, min: 1000 }),
+      modelYear: validateYear(productForm.modelYear, { required: false, min: 1980 }),
+      images: !productForm.images || productForm.images.length === 0
+        ? 'Please upload or add at least 1 photo for this vehicle.'
+        : ''
+    };
+
+    if (hasFormErrors(errors)) {
+      setProductErrors(errors);
+      setProductFormError('Please fix the highlighted fields before saving.');
       return;
     }
+
+    setProductErrors({});
+    setProductFormError('');
 
     try {
       const specsObj = {};
@@ -329,10 +351,12 @@ export const AdminDashboard = () => {
       const { customFields, ...restForm } = productForm;
       const payload = {
         ...restForm,
+        title: productForm.title.trim(),
+        brand: productForm.brand.trim(),
         specs: specsObj,
         status: productForm.status || 'available',
         price: Number(productForm.price),
-        modelYear: Number(productForm.modelYear)
+        modelYear: productForm.modelYear ? Number(productForm.modelYear) : undefined
       };
 
       if (editingProduct) {
@@ -340,16 +364,20 @@ export const AdminDashboard = () => {
         if (res.success) {
           setShowProductModal(false);
           loadAllData();
+        } else {
+          setProductFormError(res.message || 'Failed to update product.');
         }
       } else {
         const res = await api.createProduct(payload);
         if (res.success) {
           setShowProductModal(false);
           loadAllData();
+        } else {
+          setProductFormError(res.message || 'Failed to create product.');
         }
       }
     } catch (err) {
-      alert('Failed to save product');
+      setProductFormError('Failed to save product. Please try again.');
     }
   };
 
@@ -1032,7 +1060,7 @@ export const AdminDashboard = () => {
       {/* FULL-SCREEN PAGE: ADD / EDIT PRODUCT */}
       {showProductModal && (
         <div className="fixed inset-0 z-50 bg-[#F5F1EB] overflow-y-auto">
-          <form onSubmit={handleSaveProduct} className="min-h-screen flex flex-col">
+          <form onSubmit={handleSaveProduct} noValidate className="min-h-screen flex flex-col">
             {/* Sticky Full-Screen Header */}
             <div className="sticky top-0 z-20 bg-white border-b border-[#E3DBD0] px-4 sm:px-6 lg:px-8 py-3.5">
               <div className="w-full flex items-center justify-between gap-3">
@@ -1074,6 +1102,13 @@ export const AdminDashboard = () => {
             </div>
 
             {/* Full-Screen 2-Column Aligned Form Body */}
+            {productFormError && (
+              <div className="w-full px-4 sm:px-6 lg:px-8 pt-4">
+                <div className="p-3 bg-red-50 text-red-700 rounded-xl text-xs font-medium border border-red-200">
+                  {productFormError}
+                </div>
+              </div>
+            )}
             <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left Column: Vehicle Details, Custom Fields, Description */}
               <div className="lg:col-span-7 space-y-6">
@@ -1089,9 +1124,16 @@ export const AdminDashboard = () => {
                       required
                       placeholder="e.g. 2021 Mahindra 575 DI Sarpanch (45 HP)"
                       value={productForm.title}
-                      onChange={(e) => setProductForm(p => ({ ...p, title: e.target.value }))}
-                      className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                      onChange={(e) => {
+                        setProductForm(p => ({ ...p, title: e.target.value }));
+                        if (productErrors.title) setProductErrors(prev => ({ ...prev, title: '' }));
+                      }}
+                      aria-invalid={Boolean(productErrors.title)}
+                      className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none ${
+                        productErrors.title ? 'border-red-500' : 'border-[#E3DBD0] focus:border-[#2E7D32]'
+                      }`}
                     />
+                    {productErrors.title && <p className="text-[11px] text-red-600 mt-1 font-medium">{productErrors.title}</p>}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1130,9 +1172,16 @@ export const AdminDashboard = () => {
                         required
                         placeholder="e.g. Mahindra, Swaraj, Maruti"
                         value={productForm.brand}
-                        onChange={(e) => setProductForm(p => ({ ...p, brand: e.target.value }))}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        onChange={(e) => {
+                          setProductForm(p => ({ ...p, brand: e.target.value }));
+                          if (productErrors.brand) setProductErrors(prev => ({ ...prev, brand: '' }));
+                        }}
+                        aria-invalid={Boolean(productErrors.brand)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none ${
+                          productErrors.brand ? 'border-red-500' : 'border-[#E3DBD0] focus:border-[#2E7D32]'
+                        }`}
                       />
+                      {productErrors.brand && <p className="text-[11px] text-red-600 mt-1 font-medium">{productErrors.brand}</p>}
                     </div>
                   </div>
 
@@ -1142,21 +1191,38 @@ export const AdminDashboard = () => {
                       <input
                         type="number"
                         required
+                        min="1000"
                         placeholder="e.g. 465000"
                         value={productForm.price}
-                        onChange={(e) => setProductForm(p => ({ ...p, price: e.target.value }))}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        onChange={(e) => {
+                          setProductForm(p => ({ ...p, price: e.target.value }));
+                          if (productErrors.price) setProductErrors(prev => ({ ...prev, price: '' }));
+                        }}
+                        aria-invalid={Boolean(productErrors.price)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none ${
+                          productErrors.price ? 'border-red-500' : 'border-[#E3DBD0] focus:border-[#2E7D32]'
+                        }`}
                       />
+                      {productErrors.price && <p className="text-[11px] text-red-600 mt-1 font-medium">{productErrors.price}</p>}
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">Model Year</label>
                       <input
                         type="number"
+                        min="1980"
+                        max={new Date().getFullYear() + 1}
                         value={productForm.modelYear}
-                        onChange={(e) => setProductForm(p => ({ ...p, modelYear: e.target.value }))}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-[#2E7D32]"
+                        onChange={(e) => {
+                          setProductForm(p => ({ ...p, modelYear: e.target.value }));
+                          if (productErrors.modelYear) setProductErrors(prev => ({ ...prev, modelYear: '' }));
+                        }}
+                        aria-invalid={Boolean(productErrors.modelYear)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none ${
+                          productErrors.modelYear ? 'border-red-500' : 'border-[#E3DBD0] focus:border-[#2E7D32]'
+                        }`}
                       />
+                      {productErrors.modelYear && <p className="text-[11px] text-red-600 mt-1 font-medium">{productErrors.modelYear}</p>}
                     </div>
 
                     <div>

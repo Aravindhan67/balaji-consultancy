@@ -1,6 +1,14 @@
 ﻿import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { api } from '../services/api';
+import {
+  validateName,
+  validateIndianPhone,
+  validateEmail,
+  validateText,
+  normalizeIndianPhone,
+  hasFormErrors
+} from '../utils/formValidation';
 import { 
   MapPin, 
   Phone, 
@@ -27,24 +35,45 @@ export const Contact = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [openFaq, setOpenFaq] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors(prev => ({ ...prev, [name]: '' }));
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.phone || !formData.message) {
-      setErrorMsg('Please fill in your name, mobile number, and message');
+    const errors = {
+      name: validateName(formData.name, 'Full Name'),
+      phone: validateIndianPhone(formData.phone, true),
+      email: validateEmail(formData.email, false),
+      city: validateText(formData.city, 'City / District', { required: false, min: 2, max: 80 }),
+      message: validateText(formData.message, 'Message', { required: true, min: 10, max: 1000 })
+    };
+
+    if (hasFormErrors(errors)) {
+      setFieldErrors(errors);
+      setErrorMsg('Please fix the highlighted fields before submitting.');
       return;
     }
 
     setSubmitting(true);
     setErrorMsg('');
+    setFieldErrors({});
     try {
-      const res = await api.submitEnquiry(formData);
+      const res = await api.submitEnquiry({
+        ...formData,
+        name: formData.name.trim(),
+        phone: normalizeIndianPhone(formData.phone),
+        email: formData.email.trim(),
+        city: formData.city.trim(),
+        message: formData.message.trim()
+      });
       if (res.success) {
         setSubmitted(true);
         setFormData({
@@ -129,7 +158,7 @@ export const Contact = () => {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">Your Full Name *</label>
@@ -140,8 +169,12 @@ export const Contact = () => {
                     placeholder="e.g. Anand Sharma"
                     value={formData.name}
                     onChange={handleChange}
-                    className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                      fieldErrors.name ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                    }`}
                   />
+                  {fieldErrors.name && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.name}</p>}
                 </div>
 
                 <div>
@@ -150,11 +183,16 @@ export const Contact = () => {
                     type="tel"
                     name="phone"
                     required
+                    maxLength={14}
                     placeholder="e.g. 8124336369"
                     value={formData.phone}
                     onChange={handleChange}
-                    className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                      fieldErrors.phone ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                    }`}
                   />
+                  {fieldErrors.phone && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.phone}</p>}
                 </div>
               </div>
 
@@ -167,8 +205,12 @@ export const Contact = () => {
                     placeholder="e.g. anand@gmail.com"
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                      fieldErrors.email ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                    }`}
                   />
+                  {fieldErrors.email && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.email}</p>}
                 </div>
 
                 <div>
@@ -179,8 +221,12 @@ export const Contact = () => {
                     placeholder="e.g. Salem, Tamil Nadu"
                     value={formData.city}
                     onChange={handleChange}
-                    className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                    aria-invalid={Boolean(fieldErrors.city)}
+                    className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                      fieldErrors.city ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                    }`}
                   />
+                  {fieldErrors.city && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.city}</p>}
                 </div>
               </div>
 
@@ -209,8 +255,12 @@ export const Contact = () => {
                   placeholder="Tell us what model you are looking for, your budget range, or specific tractor/car specifications..."
                   value={formData.message}
                   onChange={handleChange}
-                  className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl p-3 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111] resize-none"
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  className={`w-full text-xs bg-[#FAF8F5] border rounded-xl p-3 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 resize-none ${
+                    fieldErrors.message ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                  }`}
                 ></textarea>
+                {fieldErrors.message && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.message}</p>}
               </div>
 
               {errorMsg && (

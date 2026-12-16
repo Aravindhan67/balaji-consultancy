@@ -1,5 +1,14 @@
 ﻿import React, { useState } from 'react';
 import { api } from '../services/api';
+import {
+  validateName,
+  validateIndianPhone,
+  validateText,
+  validateYear,
+  validatePositiveNumber,
+  normalizeIndianPhone,
+  hasFormErrors
+} from '../utils/formValidation';
 import { 
   FileCheck, 
   UploadCloud, 
@@ -34,15 +43,27 @@ export const Quotation = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors(prev => ({ ...prev, [name]: '' }));
+    }
   };
 
   const handlePhotoUpload = async (e) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const invalidFile = files.find(
+      (f) => !f.type.startsWith('image/') || f.size > 10 * 1024 * 1024
+    );
+    if (invalidFile) {
+      setErrorMsg('Please upload valid image files (PNG/JPG/WEBP) under 10MB each.');
+      return;
+    }
 
     setUploadingPhotos(true);
     setErrorMsg('');
@@ -66,16 +87,32 @@ export const Quotation = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.phone) {
-      setErrorMsg('Please enter your name and contact phone number');
+    const errors = {
+      modelName: validateText(formData.modelName, 'Model Name / HP', { required: true, min: 2, max: 100 }),
+      year: validateYear(formData.year, { required: true, min: 1980 }),
+      expectedPrice: validatePositiveNumber(formData.expectedPrice, 'Expected Price', { required: false, min: 1000 }),
+      name: validateName(formData.name, 'Full Name'),
+      phone: validateIndianPhone(formData.phone, true),
+      city: validateText(formData.city, 'City / District / State', { required: true, min: 2, max: 80 })
+    };
+
+    if (hasFormErrors(errors)) {
+      setFieldErrors(errors);
+      setErrorMsg('Please fix the highlighted fields before submitting.');
       return;
     }
 
     setSubmitting(true);
     setErrorMsg('');
+    setFieldErrors({});
     try {
       const res = await api.submitQuotation({
         ...formData,
+        name: formData.name.trim(),
+        phone: normalizeIndianPhone(formData.phone),
+        city: formData.city.trim(),
+        modelName: formData.modelName.trim(),
+        notes: formData.notes.trim(),
         photos: uploadedPhotos
       });
       if (res.success) {
@@ -143,7 +180,7 @@ export const Quotation = () => {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
                 <div>
                   <h3 className="font-heading font-bold text-[#111111] text-base mb-1">
                     Step 1: What is Your Requirement?
@@ -229,8 +266,12 @@ export const Quotation = () => {
                         placeholder="e.g. 575 DI, 855 FE, Bolero ZLX..."
                         value={formData.modelName}
                         onChange={handleChange}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        aria-invalid={Boolean(fieldErrors.modelName)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                          fieldErrors.modelName ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                        }`}
                       />
+                      {fieldErrors.modelName && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.modelName}</p>}
                     </div>
                   </div>
 
@@ -241,12 +282,16 @@ export const Quotation = () => {
                       <input
                         type="number"
                         name="year"
-                        min="1995"
-                        max="2026"
+                        min="1980"
+                        max={new Date().getFullYear() + 1}
                         value={formData.year}
                         onChange={handleChange}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        aria-invalid={Boolean(fieldErrors.year)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                          fieldErrors.year ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                        }`}
                       />
+                      {fieldErrors.year && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.year}</p>}
                     </div>
 
                     {/* Expected Price */}
@@ -255,11 +300,16 @@ export const Quotation = () => {
                       <input
                         type="number"
                         name="expectedPrice"
+                        min="1000"
                         placeholder="e.g. 420000"
                         value={formData.expectedPrice}
                         onChange={handleChange}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        aria-invalid={Boolean(fieldErrors.expectedPrice)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                          fieldErrors.expectedPrice ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                        }`}
                       />
+                      {fieldErrors.expectedPrice && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.expectedPrice}</p>}
                     </div>
 
                     {/* Condition */}
@@ -358,8 +408,12 @@ export const Quotation = () => {
                         placeholder="e.g. Ramesh Kumar"
                         value={formData.name}
                         onChange={handleChange}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        aria-invalid={Boolean(fieldErrors.name)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                          fieldErrors.name ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                        }`}
                       />
+                      {fieldErrors.name && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.name}</p>}
                     </div>
 
                     <div>
@@ -368,11 +422,16 @@ export const Quotation = () => {
                         type="tel"
                         name="phone"
                         required
+                        maxLength={14}
                         placeholder="e.g. 8124336369"
                         value={formData.phone}
                         onChange={handleChange}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        aria-invalid={Boolean(fieldErrors.phone)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                          fieldErrors.phone ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                        }`}
                       />
+                      {fieldErrors.phone && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.phone}</p>}
                     </div>
 
                     <div>
@@ -380,11 +439,16 @@ export const Quotation = () => {
                       <input
                         type="text"
                         name="city"
+                        required
                         placeholder="e.g. Coimbatore, Tamil Nadu"
                         value={formData.city}
                         onChange={handleChange}
-                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        aria-invalid={Boolean(fieldErrors.city)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                          fieldErrors.city ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                        }`}
                       />
+                      {fieldErrors.city && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.city}</p>}
                     </div>
                   </div>
                 </div>

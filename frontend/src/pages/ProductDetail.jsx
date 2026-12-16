@@ -3,6 +3,14 @@ import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { formatINR } from '../utils/formatters';
 import { resolveImageUrl } from '../utils/imageUrl';
+import {
+  validateName,
+  validateIndianPhone,
+  validateText,
+  validateRating,
+  normalizeIndianPhone,
+  hasFormErrors
+} from '../utils/formValidation';
 import { 
   ShieldCheck, 
   MapPin, 
@@ -75,12 +83,15 @@ export const ProductDetail = () => {
   const [enquiryMessage, setEnquiryMessage] = useState('I want to inspect this vehicle / check availability at Balaji Yard.');
   const [submittingEnquiry, setSubmittingEnquiry] = useState(false);
   const [enquirySuccess, setEnquirySuccess] = useState(false);
+  const [enquiryErrors, setEnquiryErrors] = useState({});
+  const [enquiryErrorMsg, setEnquiryErrorMsg] = useState('');
 
   // Customer Reviews state
   const [reviews, setReviews] = useState([]);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewSuccessMsg, setReviewSuccessMsg] = useState('');
+  const [reviewErrors, setReviewErrors] = useState({});
   const [newReviewId, setNewReviewId] = useState(null);
   const [reviewForm, setReviewForm] = useState({
     name: '',
@@ -123,11 +134,19 @@ export const ProductDetail = () => {
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    if (!reviewForm.name.trim() || !reviewForm.comment.trim()) {
-      alert('Please enter your name and review experience.');
+    const errors = {
+      rating: validateRating(reviewForm.rating),
+      name: validateName(reviewForm.name, 'Full Name'),
+      role: validateText(reviewForm.role, 'Occupation / Role', { required: false, min: 2, max: 60 }),
+      location: validateText(reviewForm.location, 'City / District', { required: false, min: 2, max: 80 }),
+      comment: validateText(reviewForm.comment, 'Review', { required: true, min: 10, max: 1000 })
+    };
+    if (hasFormErrors(errors)) {
+      setReviewErrors(errors);
       return;
     }
 
+    setReviewErrors({});
     setReviewSubmitting(true);
     try {
       const reviewPayload = {
@@ -195,14 +214,25 @@ export const ProductDetail = () => {
 
   const handleEnquirySubmit = async (e) => {
     e.preventDefault();
-    if (!enquiryName || !enquiryPhone) return;
+    const errors = {
+      name: validateName(enquiryName, 'Name'),
+      phone: validateIndianPhone(enquiryPhone, true),
+      city: validateText(enquiryCity, 'City / District', { required: false, min: 2, max: 80 })
+    };
+    if (hasFormErrors(errors)) {
+      setEnquiryErrors(errors);
+      setEnquiryErrorMsg('');
+      return;
+    }
 
+    setEnquiryErrors({});
+    setEnquiryErrorMsg('');
     setSubmittingEnquiry(true);
     try {
       const res = await api.submitEnquiry({
-        name: enquiryName,
-        phone: enquiryPhone,
-        city: enquiryCity,
+        name: enquiryName.trim(),
+        phone: normalizeIndianPhone(enquiryPhone),
+        city: enquiryCity.trim(),
         productId: product?._id,
         productTitle: product?.title,
         interest: product?.category === 'tractor' ? 'buy_tractor' : product?.category === 'car' ? 'buy_car' : product?.category === 'truck' ? 'buy_truck' : product?.category === 'agro_equipment' ? 'buy_agro_equipment' : 'general',
@@ -213,9 +243,11 @@ export const ProductDetail = () => {
         setEnquiryName('');
         setEnquiryPhone('');
         setEnquiryCity('');
+      } else {
+        setEnquiryErrorMsg(res.message || 'Unable to submit enquiry. Please try again.');
       }
     } catch (err) {
-      alert('Error submitting enquiry. Please contact us directly via WhatsApp.');
+      setEnquiryErrorMsg('Error submitting enquiry. Please contact us directly via WhatsApp.');
     } finally {
       setSubmittingEnquiry(false);
     }
@@ -607,30 +639,61 @@ export const ProductDetail = () => {
                     ✓ Your inspection request has been logged! Our team will call you shortly.
                   </div>
                 ) : (
-                  <form onSubmit={handleEnquirySubmit} className="space-y-2.5">
-                    <input
-                      type="text"
-                      required
-                      placeholder="Your Name *"
-                      value={enquiryName}
-                      onChange={(e) => setEnquiryName(e.target.value)}
-                      className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
-                    />
-                    <input
-                      type="tel"
-                      required
-                      placeholder="Mobile / WhatsApp Number *"
-                      value={enquiryPhone}
-                      onChange={(e) => setEnquiryPhone(e.target.value)}
-                      className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Your City / District"
-                      value={enquiryCity}
-                      onChange={(e) => setEnquiryCity(e.target.value)}
-                      className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
-                    />
+                  <form onSubmit={handleEnquirySubmit} noValidate className="space-y-2.5">
+                    <div>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Your Name *"
+                        value={enquiryName}
+                        onChange={(e) => {
+                          setEnquiryName(e.target.value);
+                          if (enquiryErrors.name) setEnquiryErrors(prev => ({ ...prev, name: '' }));
+                        }}
+                        aria-invalid={Boolean(enquiryErrors.name)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                          enquiryErrors.name ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                        }`}
+                      />
+                      {enquiryErrors.name && <p className="text-[11px] text-red-600 mt-1 font-medium">{enquiryErrors.name}</p>}
+                    </div>
+                    <div>
+                      <input
+                        type="tel"
+                        required
+                        maxLength={14}
+                        placeholder="Mobile / WhatsApp Number *"
+                        value={enquiryPhone}
+                        onChange={(e) => {
+                          setEnquiryPhone(e.target.value);
+                          if (enquiryErrors.phone) setEnquiryErrors(prev => ({ ...prev, phone: '' }));
+                        }}
+                        aria-invalid={Boolean(enquiryErrors.phone)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                          enquiryErrors.phone ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                        }`}
+                      />
+                      {enquiryErrors.phone && <p className="text-[11px] text-red-600 mt-1 font-medium">{enquiryErrors.phone}</p>}
+                    </div>
+                    <div>
+                      <input
+                        type="text"
+                        placeholder="Your City / District"
+                        value={enquiryCity}
+                        onChange={(e) => {
+                          setEnquiryCity(e.target.value);
+                          if (enquiryErrors.city) setEnquiryErrors(prev => ({ ...prev, city: '' }));
+                        }}
+                        aria-invalid={Boolean(enquiryErrors.city)}
+                        className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                          enquiryErrors.city ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                        }`}
+                      />
+                      {enquiryErrors.city && <p className="text-[11px] text-red-600 mt-1 font-medium">{enquiryErrors.city}</p>}
+                    </div>
+                    {enquiryErrorMsg && (
+                      <p className="text-[11px] text-red-600 font-medium">{enquiryErrorMsg}</p>
+                    )}
                     <button
                       type="submit"
                       disabled={submittingEnquiry}
@@ -702,7 +765,7 @@ export const ProductDetail = () => {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleReviewSubmit} className="space-y-5 bg-[#FAF8F5] p-5 sm:p-7 rounded-2xl border border-[#E3DBD0]">
+            <form onSubmit={handleReviewSubmit} noValidate className="space-y-5 bg-[#FAF8F5] p-5 sm:p-7 rounded-2xl border border-[#E3DBD0]">
               {/* Star Rating Picker (Google Reviews style) */}
               <div>
                 <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-2">
@@ -744,9 +807,16 @@ export const ProductDetail = () => {
                     required
                     placeholder="e.g. Senthil Kumar"
                     value={reviewForm.name}
-                    onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
-                    className="w-full text-xs sm:text-sm bg-white border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                    onChange={(e) => {
+                      setReviewForm({ ...reviewForm, name: e.target.value });
+                      if (reviewErrors.name) setReviewErrors(prev => ({ ...prev, name: '' }));
+                    }}
+                    aria-invalid={Boolean(reviewErrors.name)}
+                    className={`w-full text-xs sm:text-sm bg-white border rounded-xl px-3.5 py-2.5 text-[#111111] focus:outline-none focus:ring-1 ${
+                      reviewErrors.name ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                    }`}
                   />
+                  {reviewErrors.name && <p className="text-[11px] text-red-600 mt-1 font-medium">{reviewErrors.name}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
@@ -784,9 +854,16 @@ export const ProductDetail = () => {
                   rows="3"
                   placeholder="Share details of vehicle condition, engine sound, yard inspection, documentation, or consultant assistance..."
                   value={reviewForm.comment}
-                  onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
-                  className="w-full text-xs sm:text-sm bg-white border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#111111] resize-none"
+                  onChange={(e) => {
+                    setReviewForm({ ...reviewForm, comment: e.target.value });
+                    if (reviewErrors.comment) setReviewErrors(prev => ({ ...prev, comment: '' }));
+                  }}
+                  aria-invalid={Boolean(reviewErrors.comment)}
+                  className={`w-full text-xs sm:text-sm bg-white border rounded-xl px-3.5 py-2.5 text-[#111111] focus:outline-none focus:ring-1 resize-none ${
+                    reviewErrors.comment ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                  }`}
                 ></textarea>
+                {reviewErrors.comment && <p className="text-[11px] text-red-600 mt-1 font-medium">{reviewErrors.comment}</p>}
               </div>
 
               {/* Submission Footer */}

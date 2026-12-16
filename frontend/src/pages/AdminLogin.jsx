@@ -3,26 +3,34 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Logo } from '../components/Logo';
 import { Lock, Mail, AlertCircle, Shield } from 'lucide-react';
+import { validateEmail, validatePassword, hasFormErrors } from '../utils/formValidation';
 
 export const AdminLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const { login, sessionExpired, sessionExpiredDevice, clearSessionExpired } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email || !password) {
-      setErrorMsg('Please enter both email and password');
+    const errors = {
+      email: validateEmail(email, true),
+      password: validatePassword(password, 6)
+    };
+    if (hasFormErrors(errors)) {
+      setFieldErrors(errors);
+      setErrorMsg('Please enter a valid staff email and password.');
       return;
     }
 
     setLoading(true);
     setErrorMsg('');
+    setFieldErrors({});
 
-    const res = await login(email, password);
+    const res = await login(email.trim(), password);
     if (res.success) {
       navigate('/admin');
     } else {
@@ -76,7 +84,7 @@ export const AdminLogin = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Staff Email</label>
             <div className="relative">
@@ -85,11 +93,18 @@ export const AdminLogin = () => {
                 required
                 placeholder="Enter staff email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3.5 py-3 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors(prev => ({ ...prev, email: '' }));
+                }}
+                aria-invalid={Boolean(fieldErrors.email)}
+                className={`w-full text-xs bg-slate-50 border rounded-xl pl-9 pr-3.5 py-3 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 ${
+                  fieldErrors.email ? 'border-red-500 focus:ring-red-500' : 'border-slate-200 focus:ring-orange-500'
+                }`}
               />
               <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
             </div>
+            {fieldErrors.email && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.email}</p>}
           </div>
 
           <div>
@@ -100,11 +115,18 @@ export const AdminLogin = () => {
                 required
                 placeholder="Enter password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3.5 py-3 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: '' }));
+                }}
+                aria-invalid={Boolean(fieldErrors.password)}
+                className={`w-full text-xs bg-slate-50 border rounded-xl pl-9 pr-3.5 py-3 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 ${
+                  fieldErrors.password ? 'border-red-500 focus:ring-red-500' : 'border-slate-200 focus:ring-orange-500'
+                }`}
               />
               <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
             </div>
+            {fieldErrors.password && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.password}</p>}
           </div>
 
           <button

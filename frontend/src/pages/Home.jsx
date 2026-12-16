@@ -16,6 +16,12 @@ import { api } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
 import { ScrollReveal } from '../components/ScrollReveal';
 import HeroEditorial3D from '../components/HeroEditorial3D';
+import {
+  validateName,
+  validateText,
+  validateRating,
+  hasFormErrors
+} from '../utils/formValidation';
 
 const defaultReviews = [
   {
@@ -80,6 +86,7 @@ export const Home = () => {
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewSuccessMsg, setReviewSuccessMsg] = useState('');
+  const [reviewErrors, setReviewErrors] = useState({});
   const [newReviewId, setNewReviewId] = useState(null);
 
   const [reviewForm, setReviewForm] = useState({
@@ -136,11 +143,19 @@ export const Home = () => {
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    if (!reviewForm.name.trim() || !reviewForm.comment.trim()) {
-      alert('Please enter your name and review experience.');
+    const errors = {
+      rating: validateRating(reviewForm.rating),
+      name: validateName(reviewForm.name, 'Full Name'),
+      role: validateText(reviewForm.role, 'Occupation / Role', { required: false, min: 2, max: 60 }),
+      location: validateText(reviewForm.location, 'Location', { required: false, min: 2, max: 80 }),
+      comment: validateText(reviewForm.comment, 'Review', { required: true, min: 10, max: 1000 })
+    };
+    if (hasFormErrors(errors)) {
+      setReviewErrors(errors);
       return;
     }
 
+    setReviewErrors({});
     setReviewSubmitting(true);
     try {
       const reviewPayload = {
@@ -574,7 +589,7 @@ export const Home = () => {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleReviewSubmit} className="space-y-4 pt-4">
+            <form onSubmit={handleReviewSubmit} noValidate className="space-y-4 pt-4">
               {/* Star Rating Selector */}
               <div>
                 <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1.5">
@@ -585,7 +600,10 @@ export const Home = () => {
                     <button
                       key={star}
                       type="button"
-                      onClick={() => setReviewForm({ ...reviewForm, rating: star })}
+                      onClick={() => {
+                        setReviewForm({ ...reviewForm, rating: star });
+                        if (reviewErrors.rating) setReviewErrors(prev => ({ ...prev, rating: '' }));
+                      }}
                       className="p-1 hover:scale-125 transition-transform cursor-pointer focus:outline-none"
                     >
                       <Star 
@@ -597,6 +615,7 @@ export const Home = () => {
                     {reviewForm.rating} / 5 Stars
                   </span>
                 </div>
+                {reviewErrors.rating && <p className="text-[11px] text-red-600 mt-1 font-medium">{reviewErrors.rating}</p>}
               </div>
 
               {/* Name */}
@@ -609,9 +628,16 @@ export const Home = () => {
                   required
                   placeholder="e.g. Ramesh Kumar"
                   value={reviewForm.name}
-                  onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
-                  className="w-full text-xs sm:text-sm bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                  onChange={(e) => {
+                    setReviewForm({ ...reviewForm, name: e.target.value });
+                    if (reviewErrors.name) setReviewErrors(prev => ({ ...prev, name: '' }));
+                  }}
+                  aria-invalid={Boolean(reviewErrors.name)}
+                  className={`w-full text-xs sm:text-sm bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                    reviewErrors.name ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                  }`}
                 />
+                {reviewErrors.name && <p className="text-[11px] text-red-600 mt-1 font-medium">{reviewErrors.name}</p>}
               </div>
 
               {/* Role & Location Grid */}
@@ -667,9 +693,16 @@ export const Home = () => {
                   rows="4"
                   placeholder="Share details about vehicle condition, RTO transfer, valuation, or customer service..."
                   value={reviewForm.comment}
-                  onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
-                  className="w-full text-xs sm:text-sm bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111] resize-none"
+                  onChange={(e) => {
+                    setReviewForm({ ...reviewForm, comment: e.target.value });
+                    if (reviewErrors.comment) setReviewErrors(prev => ({ ...prev, comment: '' }));
+                  }}
+                  aria-invalid={Boolean(reviewErrors.comment)}
+                  className={`w-full text-xs sm:text-sm bg-[#FAF8F5] border rounded-xl px-3.5 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 resize-none ${
+                    reviewErrors.comment ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                  }`}
                 ></textarea>
+                {reviewErrors.comment && <p className="text-[11px] text-red-600 mt-1 font-medium">{reviewErrors.comment}</p>}
               </div>
 
               {/* Submit Buttons */}
