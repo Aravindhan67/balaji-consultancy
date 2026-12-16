@@ -5,29 +5,39 @@ const SITE_URL = 'https://www.sribalajiautoconsulting.com';
 
 const ROUTE_META = {
   '/': {
-    title: 'Sri Balaji Auto & Agro Consultancy | Certified Tractors, Cars, Trucks & Agro Equipments',
+    title: 'Sri Balaji Auto & Agro Consultancy | Top Used Tractors, Cars & Trucks in Salem, Tamil Nadu',
     description:
-      'Certified pre-owned tractors, utility cars, commercial trucks, and agro equipments across India. 120-point mechanical inspection, verified RTO RC/NOC transfer, and direct yard pricing.'
+      'Certified pre-owned tractors, utility cars, commercial trucks, and agro equipments across Salem, Coimbatore, Erode, Namakkal, Tamil Nadu & India. 120-point inspection and verified RTO RC/NOC transfer.',
+    keywords:
+      'top 10 tractor dealer Tamil Nadu, best second hand tractor yard Salem, used tractor Coimbatore Erode Namakkal, pre-owned cars Tamil Nadu, commercial trucks India, Sri Balaji Auto Consulting'
   },
   '/products': {
-    title: 'Available Vehicle Stock | Sri Balaji Auto & Agro Consultancy',
+    title: 'Available Vehicle Stock | Top Used Tractors, Cars & Trucks in Tamil Nadu',
     description:
-      'Browse available pre-owned tractors, cars, trucks, and agro equipments at Sri Balaji Yard. Compare prices, RC Book details, and book a yard inspection.'
+      'Browse certified pre-owned tractors, cars, trucks, and agro equipments at Sri Balaji Yard (Salem–Coimbatore NH, Tamil Nadu). Compare prices, RC Book details, and book an inspection.',
+    keywords:
+      'used tractor stock Tamil Nadu, second hand Mahindra Swaraj John Deere Salem, top 10 used tractors Coimbatore Erode, used commercial trucks Tamil Nadu, Balaji Yard stock'
   },
   '/about': {
-    title: 'About Us | Sri Balaji Auto & Agro Consultancy',
+    title: 'About Sri Balaji Auto & Agro Consultancy | Salem, Tamil Nadu',
     description:
-      'Learn about Sri Balaji Auto & Agro Consultancy — 120-point mechanical verification, honest yard pricing, and pan-India RTO RC & NOC transfer support.'
+      'Trusted tractor and utility vehicle consultancy serving Salem, Coimbatore, Erode, Namakkal, Dharmapuri, and all of Tamil Nadu & India with 120-point inspection and RTO transfer.',
+    keywords:
+      'best auto consultancy Tamil Nadu, trusted tractor dealer Salem, top 10 agro consultancy India, RTO NOC RC transfer Salem Coimbatore'
   },
   '/quotation': {
-    title: 'Sell Vehicle or Request Price Quote | Sri Balaji Auto & Agro Consultancy',
+    title: 'Sell Tractor or Car / Get Price Quote | Salem, Tamil Nadu & India',
     description:
-      'Get an instant market valuation to sell your tractor or car, request a buy price quote on available stock, or book RTO valuation assistance.'
+      'Sell your tractor, car, or truck at fair market value or request a buy price quote on available stock in Salem, Coimbatore, Erode, Tamil Nadu & pan-India.',
+    keywords:
+      'sell used tractor Tamil Nadu, tractor valuation Salem Coimbatore, buy price quote second hand tractor, instant cash tractor sale India'
   },
   '/contact': {
-    title: 'Contact & Yard Location | Sri Balaji Auto & Agro Consultancy',
+    title: 'Contact & Yard Location (Salem–Coimbatore NH) | Sri Balaji Auto & Agro Consultancy',
     description:
-      'Visit Sri Balaji Auto & Agro Consultancy on Salem-Coimbatore NH or call +91 81243 36369 for vehicle enquiries, yard visits, and RTO transfer help.'
+      'Visit Sri Balaji Auto & Agro Consultancy on Salem-Coimbatore NH, Tamil Nadu or call +91 81243 36369 for vehicle enquiries, yard visits, and pan-India RTO transfer.',
+    keywords:
+      'Sri Balaji yard Salem address, tractor dealer contact Coimbatore Erode Namakkal, Tamil Nadu used tractor showroom phone'
   }
 };
 
@@ -65,6 +75,7 @@ export const SeoHead = () => {
         ? 'Staff Portal | Sri Balaji Auto & Agro Consultancy'
         : meta.title;
       upsertMeta('name', 'description', meta.description);
+      upsertMeta('name', 'keywords', meta.keywords);
       upsertMeta('property', 'og:title', meta.title);
       upsertMeta('property', 'og:description', meta.description);
       upsertMeta('name', 'twitter:title', meta.title);

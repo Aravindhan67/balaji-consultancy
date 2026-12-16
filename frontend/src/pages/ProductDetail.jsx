@@ -223,6 +223,24 @@ export const ProductDetail = () => {
     const descTag = document.querySelector('meta[name="description"]');
     if (descTag) descTag.setAttribute('content', seoDesc);
 
+    const kwTag = document.querySelector('meta[name="keywords"]');
+    if (kwTag) {
+      kwTag.setAttribute(
+        'content',
+        [
+          product.title,
+          product.brand,
+          `used ${product.brand} ${product.category || 'vehicle'} in Salem`,
+          `second hand ${product.brand} Tamil Nadu`,
+          `top 10 ${product.category || 'tractor'} dealer Tamil Nadu India`,
+          product.location || 'Salem Coimbatore Tamil Nadu',
+          'Sri Balaji Auto Consulting'
+        ]
+          .filter(Boolean)
+          .join(', ')
+      );
+    }
+
     const firstImg = product.images?.[0] ? resolveImageUrl(product.images[0]) : 'https://www.sribalajiautoconsulting.com/sri-balaji-logo.jpg';
     const ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle) ogTitle.setAttribute('content', seoTitle);
