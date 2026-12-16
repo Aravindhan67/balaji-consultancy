@@ -6,6 +6,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { connectDB } from './config/db.js';
 import { isCloudinaryConfigured } from './config/cloudinary.js';
+import { DataStore } from './data/store.js';
 
 import productRoutes from './routes/productRoutes.js';
 import enquiryRoutes from './routes/enquiryRoutes.js';
@@ -92,6 +93,45 @@ app.use('/uploads', express.static(uploadsPath, {
     res.set('Cache-Control', 'public, max-age=86400');
   }
 }));
+
+// Dynamic XML Sitemap for Google Search indexing (static routes + all live available vehicles)
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const baseUrl = 'https://www.sribalajiautoconsulting.com';
+    const staticPages = [
+      { loc: `${baseUrl}/`, changefreq: 'daily', priority: '1.0' },
+      { loc: `${baseUrl}/products`, changefreq: 'daily', priority: '0.9' },
+      { loc: `${baseUrl}/quotation`, changefreq: 'weekly', priority: '0.8' },
+      { loc: `${baseUrl}/about`, changefreq: 'monthly', priority: '0.7' },
+      { loc: `${baseUrl}/contact`, changefreq: 'monthly', priority: '0.7' }
+    ];
+
+    const products = await DataStore.getProducts({ status: 'available' });
+    const productUrls = (Array.isArray(products) ? products : [])
+      .filter((p) => p && p._id && p.category !== 'spare_part')
+      .map((p) => ({
+        loc: `${baseUrl}/products/${encodeURIComponent(String(p._id))}`,
+        lastmod: p.updatedAt ? new Date(p.updatedAt).toISOString().split('T')[0] : undefined,
+        changefreq: 'weekly',
+        priority: '0.8'
+      }));
+
+    const urlTags = [...staticPages, ...productUrls]
+      .map(
+        (u) =>
+          `  <url>\n    <loc>${u.loc}</loc>${
+            u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''
+          }\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+      )
+      .join('\n');
+
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlTags}\n</urlset>\n`);
+  } catch (err) {
+    res.status(500).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
+  }
+});
 
 // Root Health Endpoint (Render ping & monitoring)
 app.get('/', (req, res) => {

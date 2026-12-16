@@ -5,6 +5,10 @@
       "destination": "https://balaji-consultancy.onrender.com/api/:match*"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "https://balaji-consultancy.onrender.com/sitemap.xml"
+    },
+    {
       "source": "/uploads/:match*",
       "destination": "https://balaji-consultancy.onrender.com/uploads/:match*"
     },
