@@ -9,6 +9,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { WhatsAppPill } from './components/WhatsAppPill';
 import { ScrollToTop } from './components/ScrollToTop';
+import { SeoHead } from './components/SeoHead';
 import { ScrollProgress } from './components/ScrollProgress';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileSideDrawer } from './components/MobileSideDrawer';
@@ -100,6 +101,7 @@ export function App() {
             </AnimatePresence>
             <Router>
               <ScrollToTop />
+              <SeoHead />
               <AppContent />
             </Router>
           </LayoutGroup>

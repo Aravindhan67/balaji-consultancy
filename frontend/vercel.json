@@ -9,7 +9,7 @@
       "destination": "https://balaji-consultancy.onrender.com/uploads/:match*"
     },
     {
-      "source": "/((?!api/|uploads/|robots\\.txt$|favicon\\.svg$|static-uploads/).*)",
+      "source": "/((?!api/|uploads/|robots\\.txt$|sitemap\\.xml$|sri-balaji-logo\\.jpg$|favicon\\.svg$|static-uploads/).*)",
       "destination": "/index.html"
     }
   ],
