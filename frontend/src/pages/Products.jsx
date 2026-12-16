@@ -132,25 +132,16 @@ export const Products = () => {
       return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
     });
 
-  const availableBrands = Array.from(
-    new Set([
-      'Mahindra',
-      'Swaraj',
-      'John Deere',
-      'Sonalika',
-      'Massey Ferguson',
-      'Eicher',
-      'Maruti Suzuki',
-      'Hyundai',
-      'Tata',
-      'Ashok Leyland',
-      'Shaktiman',
-      'Toyota',
-      ...availableProducts.filter((p) => p && p.category !== 'spare_part').map((p) => p?.brand).filter(Boolean)
-    ])
-  );
-
   const nonSpareProducts = availableProducts.filter((p) => p && p.category !== 'spare_part');
+
+  const availableBrands = Array.from(
+    new Set(
+      nonSpareProducts
+        .filter((p) => selectedCategory === 'all' || p.category === selectedCategory)
+        .map((p) => (p?.brand || '').trim())
+        .filter(Boolean)
+    )
+  ).sort((a, b) => a.localeCompare(b));
 
   const categories = [
     { id: 'all', label: 'All Inventory', count: nonSpareProducts.length },
