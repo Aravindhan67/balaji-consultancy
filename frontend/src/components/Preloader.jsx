@@ -3,16 +3,16 @@ import { motion } from 'motion/react';
 import * as THREE from 'three';
 import { resolveImageUrl } from '../utils/imageUrl';
 
-function createSoftMistTexture() {
+function createSoftGlowTexture(rgbaInner, rgbaOuter) {
   const size = 64;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
-  const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, 'rgba(30, 30, 30, 0.42)');
-  grad.addColorStop(0.5, 'rgba(45, 45, 45, 0.18)');
-  grad.addColorStop(1, 'rgba(30, 30, 30, 0)');
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, rgbaInner);
+  grad.addColorStop(0.5, rgbaOuter);
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   return new THREE.CanvasTexture(canvas);
@@ -24,7 +24,7 @@ export const Preloader = ({ onFinish }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (onFinish) onFinish();
-    }, 2000);
+    }, 2050);
 
     return () => clearTimeout(timer);
   }, [onFinish]);
@@ -40,119 +40,108 @@ export const Preloader = ({ onFinish }) => {
     try {
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(
-        52,
+        48,
         window.innerWidth / Math.max(1, window.innerHeight),
         0.1,
         100
       );
-      camera.position.set(0, 0.85, 6.4);
-      camera.lookAt(0, 0.05, 0);
+      camera.position.set(0, 1.45, 7.2);
+      camera.lookAt(0, 0.1, 0);
 
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
 
-      // 1. 3D Showroom Speed-Tunnel Rings (Farmer Green & Warm Gold)
-      const tunnelRings = [];
-      const ringGeo = new THREE.TorusGeometry(2.7, 0.025, 12, 72);
-      disposables.push(ringGeo);
+      // 1. Luxury 3D Undulating Particle Horizon Wave (Emerald & Warm Gold)
+      const cols = 40;
+      const rows = 22;
+      const waveCount = cols * rows;
+      const wavePositions = new Float32Array(waveCount * 3);
+      const waveColors = new Float32Array(waveCount * 3);
+      const greenColor = new THREE.Color(0x2e7d32);
+      const goldColor = new THREE.Color(0xd97706);
 
-      for (let i = 0; i < 6; i += 1) {
-        const isGold = i % 2 === 1;
-        const ringMat = new THREE.MeshBasicMaterial({
-          color: isGold ? 0xd97706 : 0x2e7d32,
-          transparent: true,
-          opacity: 0.24
-        });
-        const ring = new THREE.Mesh(ringGeo, ringMat);
-        ring.position.z = -10 + i * 2.4;
-        scene.add(ring);
-        tunnelRings.push(ring);
-        disposables.push(ringMat);
+      let ptr = 0;
+      for (let ix = 0; ix < cols; ix += 1) {
+        for (let iz = 0; iz < rows; iz += 1) {
+          const x = (ix - cols / 2) * 0.36;
+          const z = (iz - rows / 2) * 0.36 - 0.6;
+          wavePositions[ptr * 3] = x;
+          wavePositions[ptr * 3 + 1] = -1.25;
+          wavePositions[ptr * 3 + 2] = z;
+
+          const mix = ix / cols;
+          const c = greenColor.clone().lerp(goldColor, mix * 0.65);
+          waveColors[ptr * 3] = c.r;
+          waveColors[ptr * 3 + 1] = c.g;
+          waveColors[ptr * 3 + 2] = c.b;
+          ptr += 1;
+        }
       }
 
-      // 2. 3D Rotating Showroom Turntable Floor Rings
-      const turntableGroup = new THREE.Group();
-      turntableGroup.position.set(0, -1.18, 0.6);
-
-      const floorOuterGeo = new THREE.RingGeometry(1.75, 1.84, 64);
-      const floorOuterMat = new THREE.MeshBasicMaterial({
-        color: 0x2e7d32,
-        side: THREE.DoubleSide,
+      const waveGeo = new THREE.BufferGeometry();
+      waveGeo.setAttribute('position', new THREE.BufferAttribute(wavePositions, 3));
+      waveGeo.setAttribute('color', new THREE.BufferAttribute(waveColors, 3));
+      const dotTex = createSoftGlowTexture('rgba(255,255,255,0.95)', 'rgba(255,255,255,0.25)');
+      const waveMat = new THREE.PointsMaterial({
+        size: 0.11,
+        map: dotTex,
+        vertexColors: true,
         transparent: true,
-        opacity: 0.35
-      });
-      const floorOuter = new THREE.Mesh(floorOuterGeo, floorOuterMat);
-      floorOuter.rotation.x = Math.PI / 2;
-      turntableGroup.add(floorOuter);
-
-      const floorInnerGeo = new THREE.RingGeometry(1.25, 1.3, 48, 1, 0, Math.PI * 1.45);
-      const floorInnerMat = new THREE.MeshBasicMaterial({
-        color: 0xd97706,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.4
-      });
-      const floorInner = new THREE.Mesh(floorInnerGeo, floorInnerMat);
-      floorInner.rotation.x = Math.PI / 2;
-      turntableGroup.add(floorInner);
-
-      scene.add(turntableGroup);
-      disposables.push(floorOuterGeo, floorOuterMat, floorInnerGeo, floorInnerMat);
-
-      // 3. 3D Forward Speed-Lines along tunnel sides
-      const streakCount = 32;
-      const streakPositions = new Float32Array(streakCount * 6);
-      const streakSpeeds = [];
-      for (let i = 0; i < streakCount; i += 1) {
-        const angle = (i / streakCount) * Math.PI * 2;
-        const radius = 2.2 + Math.random() * 1.6;
-        const x = Math.cos(angle) * radius;
-        const y = Math.sin(angle) * radius * 0.65;
-        const zStart = -12 + Math.random() * 14;
-        const len = 0.8 + Math.random() * 1.2;
-        streakPositions.set([x, y, zStart, x, y, zStart + len], i * 6);
-        streakSpeeds.push(0.14 + Math.random() * 0.14);
-      }
-      const streakGeo = new THREE.BufferGeometry();
-      streakGeo.setAttribute('position', new THREE.BufferAttribute(streakPositions, 3));
-      const streakMat = new THREE.LineBasicMaterial({
-        color: 0x2e7d32,
-        transparent: true,
-        opacity: 0.25
-      });
-      const streaks = new THREE.LineSegments(streakGeo, streakMat);
-      scene.add(streaks);
-      disposables.push(streakGeo, streakMat);
-
-      // 4. Subtle, Reduced Dark Tire Mist (light accent behind tires)
-      const mistCount = 36;
-      const mistPositions = new Float32Array(mistCount * 3);
-      const mistVelocities = [];
-      for (let i = 0; i < mistCount; i += 1) {
-        const side = i % 2 === 0 ? -1 : 1;
-        mistPositions[i * 3] = side * (0.35 + Math.random() * 0.55);
-        mistPositions[i * 3 + 1] = -1.02 + Math.random() * 0.22;
-        mistPositions[i * 3 + 2] = -1.4 + Math.random() * 1.6;
-        mistVelocities.push({
-          vx: side * (0.008 + Math.random() * 0.012),
-          vy: 0.005 + Math.random() * 0.009,
-          vz: 0.012 + Math.random() * 0.014
-        });
-      }
-      const mistGeo = new THREE.BufferGeometry();
-      mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPositions, 3));
-      const mistTex = createSoftMistTexture();
-      const mistMat = new THREE.PointsMaterial({
-        size: 0.48,
-        map: mistTex,
-        transparent: true,
-        opacity: 0.36,
+        opacity: 0.55,
         depthWrite: false
       });
-      const mistPoints = new THREE.Points(mistGeo, mistMat);
-      scene.add(mistPoints);
-      disposables.push(mistGeo, mistTex, mistMat);
+      const wavePoints = new THREE.Points(waveGeo, waveMat);
+      scene.add(wavePoints);
+      disposables.push(waveGeo, dotTex, waveMat);
+
+      // 2. Intersecting Luxury Orbital Halo Arcs
+      const orbitGroup = new THREE.Group();
+      orbitGroup.position.set(0, 0.25, -1.8);
+
+      const arc1Geo = new THREE.TorusGeometry(2.35, 0.018, 12, 96);
+      const arc1Mat = new THREE.MeshBasicMaterial({
+        color: 0x2e7d32,
+        transparent: true,
+        opacity: 0.26
+      });
+      const arc1 = new THREE.Mesh(arc1Geo, arc1Mat);
+      arc1.rotation.set(1.12, 0.35, 0);
+      orbitGroup.add(arc1);
+
+      const arc2Geo = new THREE.TorusGeometry(2.05, 0.015, 12, 96);
+      const arc2Mat = new THREE.MeshBasicMaterial({
+        color: 0xd97706,
+        transparent: true,
+        opacity: 0.28
+      });
+      const arc2 = new THREE.Mesh(arc2Geo, arc2Mat);
+      arc2.rotation.set(-0.95, -0.45, 0.4);
+      orbitGroup.add(arc2);
+
+      scene.add(orbitGroup);
+      disposables.push(arc1Geo, arc1Mat, arc2Geo, arc2Mat);
+
+      // 3. Subtle Floating Showroom Bokeh Motes
+      const moteCount = 36;
+      const motePos = new Float32Array(moteCount * 3);
+      for (let i = 0; i < moteCount; i += 1) {
+        motePos[i * 3] = (Math.random() - 0.5) * 9;
+        motePos[i * 3 + 1] = -0.8 + Math.random() * 3.2;
+        motePos[i * 3 + 2] = (Math.random() - 0.5) * 4 - 0.5;
+      }
+      const moteGeo = new THREE.BufferGeometry();
+      moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+      const moteTex = createSoftGlowTexture('rgba(217,119,6,0.65)', 'rgba(46,125,50,0.18)');
+      const moteMat = new THREE.PointsMaterial({
+        size: 0.24,
+        map: moteTex,
+        transparent: true,
+        opacity: 0.5,
+        depthWrite: false
+      });
+      scene.add(new THREE.Points(moteGeo, moteMat));
+      disposables.push(moteGeo, moteTex, moteMat);
 
       const handleResize = () => {
         if (!renderer) return;
@@ -164,54 +153,27 @@ export const Preloader = ({ onFinish }) => {
 
       const startTime = performance.now();
       const animate = (now) => {
-        const elapsed = (now - startTime) / 1000;
+        const t = (now - startTime) / 1000;
 
-        // Fly tunnel rings toward viewer
-        tunnelRings.forEach((ring, idx) => {
-          ring.position.z += 0.11;
-          ring.rotation.z = elapsed * (idx % 2 === 0 ? 0.3 : -0.3);
-          if (ring.position.z > 5.5) {
-            ring.position.z = -9.0;
+        // Animate 3D wave ribbon
+        const pos = waveGeo.getAttribute('position');
+        let idx = 0;
+        for (let ix = 0; ix < cols; ix += 1) {
+          for (let iz = 0; iz < rows; iz += 1) {
+            const y =
+              -1.25 +
+              Math.sin((ix + t * 4.5) * 0.28) * 0.18 +
+              Math.cos((iz + t * 3.2) * 0.35) * 0.14;
+            pos.setY(idx, y);
+            idx += 1;
           }
-        });
-
-        // Spin showroom turntable floor arc
-        turntableGroup.rotation.y = elapsed * 1.1;
-
-        // Advance 3D speed lines
-        const sAttr = streakGeo.getAttribute('position');
-        for (let i = 0; i < streakCount; i += 1) {
-          const spd = streakSpeeds[i];
-          const x = sAttr.getX(i * 2);
-          const y = sAttr.getY(i * 2);
-          let z1 = sAttr.getZ(i * 2) + spd;
-          let z2 = sAttr.getZ(i * 2 + 1) + spd;
-          if (z1 > 6) {
-            const len = z2 - z1;
-            z1 = -12;
-            z2 = z1 + len;
-          }
-          sAttr.setXYZ(i * 2, x, y, z1);
-          sAttr.setXYZ(i * 2 + 1, x, y, z2);
         }
-        sAttr.needsUpdate = true;
+        pos.needsUpdate = true;
 
-        // Update light tire mist
-        const mAttr = mistGeo.getAttribute('position');
-        for (let i = 0; i < mistCount; i += 1) {
-          const v = mistVelocities[i];
-          const side = i % 2 === 0 ? -1 : 1;
-          let x = mAttr.getX(i) + v.vx;
-          let y = mAttr.getY(i) + v.vy;
-          let z = mAttr.getZ(i) + v.vz;
-          if (Math.abs(x) > 2.2 || y > 0.4 || z > 2.2) {
-            x = side * (0.3 + Math.random() * 0.45);
-            y = -1.04 + Math.random() * 0.16;
-            z = -1.2 + Math.min(elapsed * 0.9, 1.6);
-          }
-          mAttr.setXYZ(i, x, y, z);
-        }
-        mAttr.needsUpdate = true;
+        // Smooth orbital rotation
+        arc1.rotation.z = t * 0.45;
+        arc2.rotation.z = -t * 0.38;
+        orbitGroup.rotation.y = Math.sin(t * 0.7) * 0.15;
 
         renderer.render(scene, camera);
         rafId = requestAnimationFrame(animate);
@@ -237,62 +199,74 @@ export const Preloader = ({ onFinish }) => {
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-b from-[#FAF8F5] via-[#F2EDE4] to-[#E9E2D6] px-4 overflow-hidden"
     >
-      {/* Three.js 3D Showroom Speed-Tunnel Canvas */}
+      {/* Three.js 3D Wave & Orbital Showroom Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="absolute inset-0 w-full h-full pointer-events-none z-0"
       />
 
-      {/* Subtle Farmer Green Studio Spotlight */}
+      {/* Soft Studio Vignette */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none z-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 52%, rgba(46, 125, 50, 0.12) 0%, rgba(46, 125, 50, 0.03) 45%, transparent 72%)'
+            'radial-gradient(circle at 50% 50%, rgba(46, 125, 50, 0.1) 0%, rgba(217, 119, 6, 0.04) 45%, transparent 74%)'
         }}
       />
 
       <div className="relative z-10 flex flex-col items-center text-center w-full max-w-2xl">
-        {/* Brand Emblem & Title */}
+        {/* Luxury Glassmorphic Brand Pill */}
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
+          initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-          className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-[#E3DBD0] shadow-xs mb-6"
+          transition={{ duration: 0.5 }}
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#E3DBD0] shadow-sm mb-6"
         >
           <img
             src="/sri-balaji-logo.jpg"
             alt="Sri Balaji Auto Consulting"
             className="w-6 h-6 rounded-md object-contain"
           />
-          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2E7D32]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2E7D32]">
             Sri Balaji Auto Consulting
           </span>
         </motion.div>
 
-        {/* Shared-Element Hero Car Emerging Back-to-Front */}
+        {/* Shared-Element Hero Car Gliding In From the Side (Left -> Center) */}
         <div className="relative w-full flex items-center justify-center py-2">
           <motion.div
             layoutId="hero-bmw-car"
-            initial={{ opacity: 0, scale: 0.2, y: -26 }}
+            initial={{ opacity: 0, x: '-44vw', scale: 0.9, rotate: -2 }}
             animate={{
-              opacity: [0, 1, 1],
-              scale: [0.2, 1.04, 1],
-              y: [-26, 5, 0]
+              opacity: [0, 1, 1, 1],
+              x: ['-44vw', '8vw', '0vw'],
+              scale: [0.9, 1.02, 1],
+              rotate: [-2, 1.2, 0]
             }}
             transition={{
-              duration: 1.65,
-              times: [0, 0.75, 1],
+              duration: 1.7,
+              times: [0, 0.7, 1],
               ease: [0.22, 1, 0.36, 1]
             }}
             className="relative w-full max-w-[260px] sm:max-w-[340px]"
           >
+            {/* Subtle Light Trailing Mist Behind Tires */}
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0, scale: 0.6, x: -10 }}
+              animate={{ opacity: [0, 0.45, 0], scale: [0.6, 1.5, 1.9], x: [-10, -55, -85] }}
+              transition={{ duration: 1.2, ease: 'easeOut' }}
+              className="absolute bottom-2 left-3 w-16 h-10 rounded-full bg-[#111111]/20 blur-lg pointer-events-none"
+            />
+
+            {/* Floor Contact Shadow */}
             <div
               aria-hidden="true"
               className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-[82%] h-7 bg-[#111111]/30 blur-xl rounded-full pointer-events-none"
             />
+
             <img
               src={resolveImageUrl('/static-uploads/hero-studio-bmw-front.png')}
               alt="Balaji Certified Vehicle"
@@ -309,22 +283,21 @@ export const Preloader = ({ onFinish }) => {
           </motion.div>
         </div>
 
-        {/* Smooth Progress Bar */}
-        <div className="w-52 h-1.5 bg-[#E3DBD0] rounded-full overflow-hidden mt-7">
+        {/* Minimalist Hairline Progress Indicator */}
+        <div className="w-56 h-[3px] bg-[#E3DBD0] rounded-full overflow-hidden mt-7">
           <motion.div
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 1.85, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.9, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: 'left' }}
-            className="h-full bg-gradient-to-r from-[#2E7D32] via-emerald-500 to-[#2E7D32] rounded-full"
+            className="h-full bg-gradient-to-r from-[#2E7D32] via-[#D97706] to-[#2E7D32] rounded-full"
           />
         </div>
 
-        <p className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B665F]">
-          Preparing Certified Yard...
+        <p className="mt-2.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#6B665F]">
+          120-Point Certified Studio • Tamil Nadu
         </p>
 
-        {/* Quick Skip Option */}
         <button
           type="button"
           onClick={() => onFinish && onFinish()}
