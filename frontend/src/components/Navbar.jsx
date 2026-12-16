@@ -24,27 +24,6 @@ export const Navbar = ({ onOpenSideDrawer }) => {
 
   return (
     <header className="sticky top-0 z-30 bg-[#F5F1EB]/95 backdrop-blur-md border-b border-[#E3DBD0] transition-all">
-      {/* Top Auto & Agro Consultancy Farmer Green Announcement Bar with Language Selector */}
-      <div className="bg-[#2E7D32] text-white py-1.5 px-4 text-[11px] font-medium tracking-wide">
-        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center justify-center gap-2 flex-wrap">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
-            <span className="font-semibold tracking-wide text-[11px]">
-              Auto &amp; Agro Consultancy
-            </span>
-            <span className="text-emerald-200 hidden sm:inline">•</span>
-            <span className="text-emerald-100 hidden sm:inline">Certified Pre-Owned Tractors &amp; Commercial Vehicles</span>
-            <span className="text-emerald-200 hidden md:inline">•</span>
-            <span className="text-emerald-100 font-semibold hidden md:inline">Salem-Coimbatore NH Yard</span>
-          </div>
-
-          {/* Google Translate Language Changer */}
-          <div className="flex items-center gap-2 shrink-0">
-            <GoogleTranslate variant="topbar" />
-          </div>
-        </div>
-      </div>
-
       {/* Main Navigation Bar */}
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20 gap-4">
@@ -80,27 +59,29 @@ export const Navbar = ({ onOpenSideDrawer }) => {
             })}
           </nav>
 
-          {/* Right Action CTAs */}
-          <div className="hidden sm:flex items-center gap-3 shrink-0">
+          {/* Right Action CTAs & Language Switcher */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <GoogleTranslate variant="navbar" />
+
             <a
               href="tel:+918124336369"
               title="Direct Yard Call"
-              className="inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#236628] text-white py-2 px-4 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors"
+              className="hidden sm:inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#236628] text-white py-2 px-4 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors"
             >
               <PhoneCall className="w-3.5 h-3.5 text-white shrink-0" />
               <span>+91 81243 36369</span>
             </a>
-          </div>
 
-          {/* Mobile Menu Trigger (Opens Side Drawer) */}
-          <div className="flex lg:hidden">
-            <button
-              onClick={onOpenSideDrawer}
-              className="p-2.5 rounded-full text-[#111111] hover:bg-[#EAE3D7] focus:outline-none transition-colors border border-[#E3DBD0]"
-              aria-label="Open side navigation menu"
-            >
-              <Menu className="w-5 h-5 text-[#111111]" />
-            </button>
+            {/* Mobile Menu Trigger (Opens Side Drawer) */}
+            <div className="flex lg:hidden">
+              <button
+                onClick={onOpenSideDrawer}
+                className="p-2.5 rounded-full text-[#111111] hover:bg-[#EAE3D7] focus:outline-none transition-colors border border-[#E3DBD0]"
+                aria-label="Open side navigation menu"
+              >
+                <Menu className="w-5 h-5 text-[#111111]" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

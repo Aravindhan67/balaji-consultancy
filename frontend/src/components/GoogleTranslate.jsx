@@ -91,8 +91,9 @@ export const GoogleTranslate = ({ variant = 'topbar', className = '' }) => {
       native: currentLang.toUpperCase()
     };
 
-  // Top Announcement Bar Variant
-  if (variant === 'topbar') {
+  // Top Announcement Bar / Navbar Variant
+  if (variant === 'topbar' || variant === 'navbar') {
+    const isNavbar = variant === 'navbar';
     return (
       <div className={`relative inline-flex items-center gap-2 ${className}`} ref={dropdownRef}>
         {/* Hidden Google Translate Element to prevent raw Google logo and white box */}
@@ -102,13 +103,21 @@ export const GoogleTranslate = ({ variant = 'topbar', className = '' }) => {
         <button
           type="button"
           onClick={() => setDropdownOpen(!dropdownOpen)}
-          className="taste-btn inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/25 transition-all cursor-pointer backdrop-blur-xs"
+          className={
+            isNavbar
+              ? 'taste-btn inline-flex items-center gap-1.5 bg-white hover:bg-[#EAF3EB] text-[#111111] text-xs font-semibold px-3 py-2 rounded-xl border border-[#E3DBD0] hover:border-[#2E7D32]/50 transition-all cursor-pointer shadow-2xs'
+              : 'taste-btn inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/25 transition-all cursor-pointer backdrop-blur-xs'
+          }
           title="Translate Website / மொழியை மாற்றுக"
           aria-expanded={dropdownOpen}
         >
-          <Globe className="w-3.5 h-3.5 text-emerald-200" />
+          <Globe className={`w-3.5 h-3.5 ${isNavbar ? 'text-[#2E7D32]' : 'text-emerald-200'}`} />
           <span className="font-semibold">{activeLang.native || activeLang.name}</span>
-          <ChevronDown className={`w-3 h-3 text-emerald-200 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+          <ChevronDown
+            className={`w-3 h-3 ${isNavbar ? 'text-[#6B665F]' : 'text-emerald-200'} transition-transform ${
+              dropdownOpen ? 'rotate-180' : ''
+            }`}
+          />
         </button>
 
         {dropdownOpen && (
