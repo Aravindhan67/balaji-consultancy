@@ -55,6 +55,7 @@ export const AdminDashboard = () => {
   // Modal State for Add / Edit Product
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [approvingQuotationId, setApprovingQuotationId] = useState(null);
   const RC_BOOK_SPEC_KEYS = [
     'Regn. Number',
     'Date of Regn.',
@@ -136,6 +137,7 @@ export const AdminDashboard = () => {
 
   const handleAddNew = () => {
     setEditingProduct(null);
+    setApprovingQuotationId(null);
     setProductErrors({});
     setProductFormError('');
     setProductForm({
@@ -166,6 +168,7 @@ export const AdminDashboard = () => {
 
   const handleEdit = (prod) => {
     setEditingProduct(prod);
+    setApprovingQuotationId(null);
     setProductErrors({});
     setProductFormError('');
     const specsObj = prod.specs && typeof prod.specs === 'object' ? prod.specs : {};
@@ -194,6 +197,50 @@ export const AdminDashboard = () => {
       status: prod.status || 'available',
       images: prod.images || [],
       customFields: existingSpecs
+    });
+    setShowProductModal(true);
+  };
+
+  const handleApproveSellQuoteToStock = (q) => {
+    const validCategories = ['tractor', 'car', 'truck', 'agro_equipment'];
+    const mappedCategory = validCategories.includes(q.vehicleType) ? q.vehicleType : 'tractor';
+    const conditionMap = {
+      'Like New': 'Like New',
+      Excellent: 'Excellent',
+      'Very Good': 'Excellent',
+      Good: 'Good',
+      Fair: 'Good',
+      'Certified Refurbished': 'Certified Refurbished'
+    };
+    const numericPrice = Number(String(q.expectedPrice || '').replace(/[^\d.]/g, '')) || '';
+    const titleParts = [q.year, q.brand, q.modelName].filter(Boolean).join(' ').trim();
+
+    setEditingProduct(null);
+    setApprovingQuotationId(q._id);
+    setProductErrors({});
+    setProductFormError('');
+    setProductForm({
+      title: titleParts || 'Certified Pre-Owned Vehicle',
+      category: mappedCategory,
+      subCategory: 'second_hand_vehicle',
+      brand: q.brand || '',
+      modelYear: q.year || new Date().getFullYear(),
+      price: numericPrice,
+      condition: conditionMap[q.condition] || 'Excellent',
+      fuelType: 'Diesel',
+      rtoPassing: 'Verified All-India NOC',
+      ownership: '1st Owner',
+      regnNumber: '',
+      regnDate: '',
+      regnValidity: '',
+      ownerName: q.name || '',
+      chassisNo: '',
+      engineNo: '',
+      taxValidity: 'LTT (Life Time Tax)',
+      location: q.city || 'Balaji Yard, Tamil Nadu',
+      status: 'available',
+      images: Array.isArray(q.photos) ? q.photos.filter(Boolean) : [],
+      customFields: q.notes ? [{ label: 'Seller Notes', value: q.notes }] : []
     });
     setShowProductModal(true);
   };
@@ -419,6 +466,10 @@ export const AdminDashboard = () => {
       } else {
         const res = await api.createProduct(payload);
         if (res.success) {
+          if (approvingQuotationId) {
+            await api.updateQuotationStatus(approvingQuotationId, 'deal_made');
+            setApprovingQuotationId(null);
+          }
           setShowProductModal(false);
           loadAllData();
         } else {
@@ -1064,12 +1115,12 @@ export const AdminDashboard = () => {
                           {q.photos.map((photoUrl, idx) => (
                             <a
                               key={idx}
-                              href={photoUrl}
+                              href={resolveImageUrl(photoUrl)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="w-14 h-14 rounded-lg overflow-hidden border border-[#E3DBD0] block"
                             >
-                              <img src={photoUrl} alt="machine" className="w-full h-full object-cover" />
+                              <img src={resolveImageUrl(photoUrl)} alt="machine" className="w-full h-full object-cover" />
                             </a>
                           ))}
                         </div>
@@ -1077,6 +1128,17 @@ export const AdminDashboard = () => {
                     </div>
 
                     <div className="flex flex-wrap md:flex-col items-center md:items-end justify-between gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-[#F0EBE3]">
+                      {q.type === 'sell_vehicle' && q.status !== 'deal_made' && (
+                        <button
+                          type="button"
+                          onClick={() => handleApproveSellQuoteToStock(q)}
+                          className="bg-[#2E7D32] hover:bg-[#236628] text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Approve &amp; Add to Stock
+                        </button>
+                      )}
+
                       <a
                         href={`https://wa.me/91${q.phone.replace(/[^0-9]/g, '')}?text=Hello%20${q.name},%20we%20reviewed%20your%20${q.brand}%20${q.modelName}%20quotation%20request.`}
                         target="_blank"
@@ -1124,7 +1186,11 @@ export const AdminDashboard = () => {
                   </button>
                   <div className="min-w-0">
                     <h3 className="font-heading font-bold text-[#111111] text-base sm:text-lg truncate">
-                      {editingProduct ? 'Edit Vehicle / Part' : 'Add New Inventory Item'}
+                      {editingProduct
+                        ? 'Edit Vehicle / Part'
+                        : approvingQuotationId
+                          ? 'Approve Seller Vehicle & Add to Stock'
+                          : 'Add New Inventory Item'}
                     </h3>
                     <p className="text-[11px] text-[#6B665F] hidden sm:block">
                       Fill in vehicle specifications, upload photos (max 10 MB each), and save directly to stock.
@@ -1144,7 +1210,11 @@ export const AdminDashboard = () => {
                     type="submit"
                     className="px-5 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#236628] text-white text-xs font-semibold transition-colors cursor-pointer"
                   >
-                    {editingProduct ? 'Update Vehicle' : 'Add to Stock'}
+                    {editingProduct
+                      ? 'Update Vehicle'
+                      : approvingQuotationId
+                        ? 'Approve & Add to Stock'
+                        : 'Add to Stock'}
                   </button>
                 </div>
               </div>
@@ -1614,7 +1684,11 @@ export const AdminDashboard = () => {
                     type="submit"
                     className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#236628] text-white text-xs font-semibold transition-colors cursor-pointer"
                   >
-                    {editingProduct ? 'Update Vehicle' : 'Add to Stock'}
+                    {editingProduct
+                      ? 'Update Vehicle'
+                      : approvingQuotationId
+                        ? 'Approve & Add to Stock'
+                        : 'Add to Stock'}
                   </button>
                 </div>
               </div>
