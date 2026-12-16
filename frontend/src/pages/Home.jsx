@@ -233,88 +233,93 @@ export const Home = () => {
         handleSearchSubmit={handleSearchSubmit}
       />
 
-      {/* 2. FEATURED TRACTORS */}
+      {/* 2. SPLIT VIEW: TRACTORS (LEFT) & CARS (RIGHT) */}
       <section id="featured-tractors" className="w-full px-4 sm:px-6 lg:px-8">
-        <ScrollReveal>
-          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-6 gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2E7D32] bg-[#EAF3EB] px-3 py-1 rounded-full mb-2 border border-[#C8E0CD]">
-                Agricultural Tractors
-              </span>
-              <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111]">
-                Featured Verified Pre-Owned Tractors
-              </h2>
-              <p className="text-xs sm:text-sm text-[#6B665F] mt-1">
-                Popular Indian models from Mahindra, Swaraj, John Deere, and Sonalika tested and ready for agricultural operations.
-              </p>
-            </div>
-            <Link
-              to="/products?category=tractor"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:bg-[#2E7D32] hover:text-white bg-white px-5 py-2.5 rounded-xl border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors shrink-0"
-            >
-              View All Tractors
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </ScrollReveal>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
+          {/* LEFT SIDE: FEATURED TRACTORS */}
+          <div className="bg-white/70 rounded-3xl p-5 sm:p-6 border border-[#E3DBD0] space-y-5">
+            <ScrollReveal>
+              <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2E7D32] bg-[#EAF3EB] px-3 py-1 rounded-full mb-2 border border-[#C8E0CD]">
+                    Agricultural Tractors
+                  </span>
+                  <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#111111]">
+                    Featured Pre-Owned Tractors
+                  </h2>
+                  <p className="text-xs text-[#6B665F] mt-1">
+                    Mahindra, Swaraj, John Deere, and Sonalika ready for field operations.
+                  </p>
+                </div>
+                <Link
+                  to="/products?category=tractor"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:bg-[#2E7D32] hover:text-white bg-white px-4 py-2 rounded-xl border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors shrink-0"
+                >
+                  View All
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </ScrollReveal>
 
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="h-80 bg-[#FAF8F5] rounded-2xl animate-pulse"></div>
-            ))}
+            {loading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[1, 2].map((n) => (
+                  <div key={n} className="h-80 bg-[#FAF8F5] rounded-2xl animate-pulse"></div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {tractors.map((item, idx) => (
+                  <ScrollReveal key={item._id} delay={idx * 80}>
+                    <ProductCard product={item} />
+                  </ScrollReveal>
+                ))}
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {tractors.map((item, idx) => (
-              <ScrollReveal key={item._id} delay={idx * 80}>
-                <ProductCard product={item} />
-              </ScrollReveal>
-            ))}
-          </div>
-        )}
-      </section>
 
-      {/* 4. FEATURED CARS & UTILITY VEHICLES */}
-      <section className="w-full px-4 sm:px-6 lg:px-8">
-        <ScrollReveal>
-          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-6 gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#111111] bg-[#EAE3D7] px-3 py-1 rounded-full mb-2 border border-[#DCD4C7]">
-                Commercial &amp; Family Utility Vehicles
-              </span>
-              <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111111]">
-                Verified Pre-Owned Cars &amp; Bolero Pickups
-              </h2>
-              <p className="text-xs sm:text-sm text-[#6B665F] mt-1">
-                Top models like Bolero Maxi Truck, Swift, i20, and Nexon with certified single-owner records and clean titles.
-              </p>
-            </div>
-            <Link
-              to="/products?category=car"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:bg-[#2E7D32] hover:text-white bg-white px-5 py-2.5 rounded-xl border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors shrink-0"
-            >
-              View All Utility Cars
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </ScrollReveal>
+          {/* RIGHT SIDE: FEATURED CARS & UTILITY VEHICLES */}
+          <div className="bg-white/70 rounded-3xl p-5 sm:p-6 border border-[#E3DBD0] space-y-5">
+            <ScrollReveal>
+              <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#111111] bg-[#EAE3D7] px-3 py-1 rounded-full mb-2 border border-[#DCD4C7]">
+                    Commercial &amp; Family Utility Vehicles
+                  </span>
+                  <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#111111]">
+                    Pre-Owned Cars &amp; Pickups
+                  </h2>
+                  <p className="text-xs text-[#6B665F] mt-1">
+                    Bolero Maxi Truck, Swift, i20, and Nexon with certified single-owner records.
+                  </p>
+                </div>
+                <Link
+                  to="/products?category=car"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:bg-[#2E7D32] hover:text-white bg-white px-4 py-2 rounded-xl border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors shrink-0"
+                >
+                  View All
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </ScrollReveal>
 
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="h-80 bg-[#FAF8F5] rounded-2xl animate-pulse"></div>
-            ))}
+            {loading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[1, 2].map((n) => (
+                  <div key={n} className="h-80 bg-[#FAF8F5] rounded-2xl animate-pulse"></div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {cars.map((item, idx) => (
+                  <ScrollReveal key={item._id} delay={idx * 80}>
+                    <ProductCard product={item} />
+                  </ScrollReveal>
+                ))}
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {cars.map((item, idx) => (
-              <ScrollReveal key={item._id} delay={idx * 80}>
-                <ProductCard product={item} />
-              </ScrollReveal>
-            ))}
-          </div>
-        )}
+        </div>
       </section>
 
       {/* 5. REAL CUSTOMER EXPERIENCES */}
