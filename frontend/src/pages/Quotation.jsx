@@ -1,5 +1,7 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
+import { formatINR } from '../utils/formatters';
+import { resolveImageUrl } from '../utils/imageUrl';
 import {
   validateName,
   validateIndianPhone,
@@ -44,6 +46,39 @@ export const Quotation = () => {
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
+  const [availableVehicles, setAvailableVehicles] = useState([]);
+  const [loadingVehicles, setLoadingVehicles] = useState(false);
+  const [selectedVehicleId, setSelectedVehicleId] = useState('');
+
+  useEffect(() => {
+    const fetchAvailableVehicles = async () => {
+      setLoadingVehicles(true);
+      try {
+        const res = await api.getProducts({ status: 'available' });
+        if (res && res.success && Array.isArray(res.data)) {
+          setAvailableVehicles(res.data.filter((item) => (item.status || 'available') === 'available'));
+        }
+      } catch (err) {
+        console.error('Failed to fetch available vehicles:', err);
+      } finally {
+        setLoadingVehicles(false);
+      }
+    };
+    fetchAvailableVehicles();
+  }, []);
+
+  const handleSelectAvailableVehicle = (vehicle) => {
+    setSelectedVehicleId(vehicle._id);
+    setFormData((prev) => ({
+      ...prev,
+      vehicleType: vehicle.category || 'tractor',
+      brand: vehicle.brand || 'Other',
+      modelName: vehicle.title || '',
+      year: vehicle.modelYear || new Date().getFullYear(),
+      expectedPrice: vehicle.price || ''
+    }));
+    setFieldErrors((prev) => ({ ...prev, selectedVehicle: '', modelName: '' }));
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -87,14 +122,22 @@ export const Quotation = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const errors = {
-      modelName: validateText(formData.modelName, 'Model Name / HP', { required: true, min: 2, max: 100 }),
-      year: validateYear(formData.year, { required: true, min: 1980 }),
-      expectedPrice: validatePositiveNumber(formData.expectedPrice, 'Expected Price', { required: false, min: 1000 }),
-      name: validateName(formData.name, 'Full Name'),
-      phone: validateIndianPhone(formData.phone, true),
-      city: validateText(formData.city, 'City / District / State', { required: true, min: 2, max: 80 })
-    };
+    const isBuyQuote = formData.type === 'buy_quotation';
+    const errors = isBuyQuote
+      ? {
+          selectedVehicle: !selectedVehicleId ? 'Please select one of our available vehicles.' : '',
+          name: validateName(formData.name, 'Full Name'),
+          phone: validateIndianPhone(formData.phone, true),
+          city: validateText(formData.city, 'City / District / State', { required: true, min: 2, max: 80 })
+        }
+      : {
+          modelName: validateText(formData.modelName, 'Model Name / HP', { required: true, min: 2, max: 100 }),
+          year: validateYear(formData.year, { required: true, min: 1980 }),
+          expectedPrice: validatePositiveNumber(formData.expectedPrice, 'Expected Price', { required: false, min: 1000 }),
+          name: validateName(formData.name, 'Full Name'),
+          phone: validateIndianPhone(formData.phone, true),
+          city: validateText(formData.city, 'City / District / State', { required: true, min: 2, max: 80 })
+        };
 
     if (hasFormErrors(errors)) {
       setFieldErrors(errors);
@@ -196,8 +239,12 @@ export const Quotation = () => {
                       <button
                         type="button"
                         key={item.id}
-                        onClick={() => setFormData(prev => ({ ...prev, type: item.id }))}
-                        className={`p-3 rounded-full text-xs font-bold border transition-all text-center ${
+                        onClick={() => {
+                          setFormData(prev => ({ ...prev, type: item.id }));
+                          setFieldErrors({});
+                          setErrorMsg('');
+                        }}
+                        className={`p-3 rounded-full text-xs font-bold border transition-all text-center cursor-pointer ${
                           formData.type === item.id
                             ? 'bg-[#2E7D32] text-white border-[#2E7D32]'
                             : 'bg-[#FAF8F5] text-[#111111] border-[#E3DBD0] hover:border-[#2E7D32] hover:text-[#2E7D32]'
@@ -209,6 +256,89 @@ export const Quotation = () => {
                   </div>
                 </div>
 
+                {/* Step 2: Available Vehicles (for Buy Price Quote) OR Vehicle Details (for Sell / Valuation) */}
+                {formData.type === 'buy_quotation' ? (
+                  <div className="pt-4 border-t border-[#E3DBD0] space-y-4">
+                    <div>
+                      <h3 className="font-heading font-bold text-[#111111] text-base mb-1">
+                        Step 2: Select Available Vehicle from Our Yard *
+                      </h3>
+                      <p className="text-xs text-[#6B665F]">
+                        Only currently available certified stock is shown below. Click a vehicle to request its best yard quote.
+                      </p>
+                    </div>
+
+                    {loadingVehicles ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {[1, 2, 3, 4].map((n) => (
+                          <div key={n} className="h-24 rounded-2xl bg-[#FAF8F5] border border-[#E3DBD0] animate-pulse" />
+                        ))}
+                      </div>
+                    ) : availableVehicles.length === 0 ? (
+                      <div className="p-6 rounded-2xl bg-[#FAF8F5] border border-[#E3DBD0] text-center text-xs text-[#6B665F]">
+                        No vehicles are marked available right now. Please contact our yard desk directly.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto pr-1">
+                        {availableVehicles.map((vehicle) => {
+                          const isSelected = selectedVehicleId === vehicle._id;
+                          return (
+                            <button
+                              type="button"
+                              key={vehicle._id}
+                              onClick={() => handleSelectAvailableVehicle(vehicle)}
+                              className={`flex items-center gap-3 p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#EAF3EB] border-[#2E7D32] ring-1 ring-[#2E7D32]'
+                                  : 'bg-[#FAF8F5] border-[#E3DBD0] hover:border-[#2E7D32]/60'
+                              }`}
+                            >
+                              <img
+                                src={resolveImageUrl(vehicle.images?.[0] || '')}
+                                alt={vehicle.title}
+                                className="w-16 h-16 rounded-xl object-cover bg-white border border-[#E3DBD0] shrink-0"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E7D32]">
+                                    {vehicle.brand} • {vehicle.modelYear}
+                                  </span>
+                                  {isSelected && (
+                                    <CheckCircle2 className="w-4 h-4 text-[#2E7D32] shrink-0" />
+                                  )}
+                                </div>
+                                <div className="text-xs font-bold text-[#111111] truncate mt-0.5">
+                                  {vehicle.title}
+                                </div>
+                                <div className="text-xs font-extrabold text-[#111111] mt-1">
+                                  {formatINR(vehicle.price)}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {fieldErrors.selectedVehicle && (
+                      <p className="text-[11px] text-red-600 font-medium">{fieldErrors.selectedVehicle}</p>
+                    )}
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#111111] mb-1">
+                        Additional Request / Delivery Location (Optional)
+                      </label>
+                      <textarea
+                        rows="2"
+                        name="notes"
+                        placeholder="Mention preferred delivery city, loan/RTO assistance, or inspection date..."
+                        value={formData.notes}
+                        onChange={handleChange}
+                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl p-3 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                      ></textarea>
+                    </div>
+                  </div>
+                ) : (
+                <>
                 {/* Step 2: Vehicle Details */}
                 <div className="pt-4 border-t border-[#E3DBD0]">
                   <h3 className="font-heading font-bold text-[#111111] text-base mb-1">
@@ -390,6 +520,8 @@ export const Quotation = () => {
                     </div>
                   )}
                 </div>
+                </>
+                )}
 
                 {/* Step 4: Contact Details */}
                 <div className="pt-4 border-t border-[#E3DBD0]">
