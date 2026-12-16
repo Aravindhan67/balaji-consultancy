@@ -3,16 +3,16 @@ import { motion } from 'motion/react';
 import * as THREE from 'three';
 import { resolveImageUrl } from '../utils/imageUrl';
 
-function createSmokeTexture() {
+function createSoftMistTexture() {
   const size = 64;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, 'rgba(18, 18, 18, 0.88)');
-  grad.addColorStop(0.45, 'rgba(38, 38, 38, 0.5)');
-  grad.addColorStop(1, 'rgba(20, 20, 20, 0)');
+  grad.addColorStop(0, 'rgba(30, 30, 30, 0.42)');
+  grad.addColorStop(0.5, 'rgba(45, 45, 45, 0.18)');
+  grad.addColorStop(1, 'rgba(30, 30, 30, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   return new THREE.CanvasTexture(canvas);
@@ -40,98 +40,119 @@ export const Preloader = ({ onFinish }) => {
     try {
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(
-        50,
+        52,
         window.innerWidth / Math.max(1, window.innerHeight),
         0.1,
         100
       );
-      camera.position.set(0, 1.35, 6.2);
-      camera.lookAt(0, 0.2, 0);
+      camera.position.set(0, 0.85, 6.4);
+      camera.lookAt(0, 0.05, 0);
 
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
 
-      // 1. 3D Rotating Mechanical Gear Halo (Farmer Green)
-      const gearGroup = new THREE.Group();
-      gearGroup.position.set(0, 0.35, -2.6);
+      // 1. 3D Showroom Speed-Tunnel Rings (Farmer Green & Warm Gold)
+      const tunnelRings = [];
+      const ringGeo = new THREE.TorusGeometry(2.7, 0.025, 12, 72);
+      disposables.push(ringGeo);
 
-      const ringGeo = new THREE.TorusGeometry(2.1, 0.045, 16, 64);
-      const ringMat = new THREE.MeshBasicMaterial({
+      for (let i = 0; i < 6; i += 1) {
+        const isGold = i % 2 === 1;
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: isGold ? 0xd97706 : 0x2e7d32,
+          transparent: true,
+          opacity: 0.24
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.position.z = -10 + i * 2.4;
+        scene.add(ring);
+        tunnelRings.push(ring);
+        disposables.push(ringMat);
+      }
+
+      // 2. 3D Rotating Showroom Turntable Floor Rings
+      const turntableGroup = new THREE.Group();
+      turntableGroup.position.set(0, -1.18, 0.6);
+
+      const floorOuterGeo = new THREE.RingGeometry(1.75, 1.84, 64);
+      const floorOuterMat = new THREE.MeshBasicMaterial({
         color: 0x2e7d32,
+        side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.28
+        opacity: 0.35
       });
-      const outerRing = new THREE.Mesh(ringGeo, ringMat);
-      gearGroup.add(outerRing);
+      const floorOuter = new THREE.Mesh(floorOuterGeo, floorOuterMat);
+      floorOuter.rotation.x = Math.PI / 2;
+      turntableGroup.add(floorOuter);
 
-      const innerRingGeo = new THREE.TorusGeometry(1.62, 0.02, 12, 64);
-      const innerRingMat = new THREE.MeshBasicMaterial({
+      const floorInnerGeo = new THREE.RingGeometry(1.25, 1.3, 48, 1, 0, Math.PI * 1.45);
+      const floorInnerMat = new THREE.MeshBasicMaterial({
         color: 0xd97706,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.4
+      });
+      const floorInner = new THREE.Mesh(floorInnerGeo, floorInnerMat);
+      floorInner.rotation.x = Math.PI / 2;
+      turntableGroup.add(floorInner);
+
+      scene.add(turntableGroup);
+      disposables.push(floorOuterGeo, floorOuterMat, floorInnerGeo, floorInnerMat);
+
+      // 3. 3D Forward Speed-Lines along tunnel sides
+      const streakCount = 32;
+      const streakPositions = new Float32Array(streakCount * 6);
+      const streakSpeeds = [];
+      for (let i = 0; i < streakCount; i += 1) {
+        const angle = (i / streakCount) * Math.PI * 2;
+        const radius = 2.2 + Math.random() * 1.6;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius * 0.65;
+        const zStart = -12 + Math.random() * 14;
+        const len = 0.8 + Math.random() * 1.2;
+        streakPositions.set([x, y, zStart, x, y, zStart + len], i * 6);
+        streakSpeeds.push(0.14 + Math.random() * 0.14);
+      }
+      const streakGeo = new THREE.BufferGeometry();
+      streakGeo.setAttribute('position', new THREE.BufferAttribute(streakPositions, 3));
+      const streakMat = new THREE.LineBasicMaterial({
+        color: 0x2e7d32,
         transparent: true,
         opacity: 0.25
       });
-      gearGroup.add(new THREE.Mesh(innerRingGeo, innerRingMat));
+      const streaks = new THREE.LineSegments(streakGeo, streakMat);
+      scene.add(streaks);
+      disposables.push(streakGeo, streakMat);
 
-      const toothGeo = new THREE.BoxGeometry(0.18, 0.26, 0.08);
-      const toothMat = new THREE.MeshBasicMaterial({
-        color: 0x2e7d32,
-        transparent: true,
-        opacity: 0.32
-      });
-      for (let i = 0; i < 16; i += 1) {
-        const angle = (i / 16) * Math.PI * 2;
-        const tooth = new THREE.Mesh(toothGeo, toothMat);
-        tooth.position.set(Math.cos(angle) * 2.22, Math.sin(angle) * 2.22, 0);
-        tooth.rotation.z = angle + Math.PI / 2;
-        gearGroup.add(tooth);
-      }
-      scene.add(gearGroup);
-      disposables.push(ringGeo, ringMat, innerRingGeo, innerRingMat, toothGeo, toothMat);
-
-      // 2. 3D Moving Studio Floor Grid
-      const gridHelper = new THREE.GridHelper(24, 24, 0x2e7d32, 0xd8cfc2);
-      gridHelper.position.y = -1.25;
-      if (Array.isArray(gridHelper.material)) {
-        gridHelper.material.forEach((m) => {
-          m.transparent = true;
-          m.opacity = 0.35;
-        });
-      } else {
-        gridHelper.material.transparent = true;
-        gridHelper.material.opacity = 0.35;
-      }
-      scene.add(gridHelper);
-      disposables.push(gridHelper.geometry, gridHelper.material);
-
-      // 3. 3D Volumetric Black Smoke Particle System (billowing outward as car drives back-to-front)
-      const particleCount = 120;
-      const positions = new Float32Array(particleCount * 3);
-      const velocities = [];
-      for (let i = 0; i < particleCount; i += 1) {
+      // 4. Subtle, Reduced Dark Tire Mist (light accent behind tires)
+      const mistCount = 36;
+      const mistPositions = new Float32Array(mistCount * 3);
+      const mistVelocities = [];
+      for (let i = 0; i < mistCount; i += 1) {
         const side = i % 2 === 0 ? -1 : 1;
-        positions[i * 3] = side * (0.25 + Math.random() * 0.9);
-        positions[i * 3 + 1] = -0.95 + Math.random() * 0.4;
-        positions[i * 3 + 2] = -2.2 + Math.random() * 2.4;
-        velocities.push({
-          vx: side * (0.015 + Math.random() * 0.025),
-          vy: 0.01 + Math.random() * 0.018,
-          vz: 0.018 + Math.random() * 0.025
+        mistPositions[i * 3] = side * (0.35 + Math.random() * 0.55);
+        mistPositions[i * 3 + 1] = -1.02 + Math.random() * 0.22;
+        mistPositions[i * 3 + 2] = -1.4 + Math.random() * 1.6;
+        mistVelocities.push({
+          vx: side * (0.008 + Math.random() * 0.012),
+          vy: 0.005 + Math.random() * 0.009,
+          vz: 0.012 + Math.random() * 0.014
         });
       }
-      const smokeGeo = new THREE.BufferGeometry();
-      smokeGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      const smokeTex = createSmokeTexture();
-      const smokeMat = new THREE.PointsMaterial({
-        size: 0.95,
-        map: smokeTex,
+      const mistGeo = new THREE.BufferGeometry();
+      mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPositions, 3));
+      const mistTex = createSoftMistTexture();
+      const mistMat = new THREE.PointsMaterial({
+        size: 0.48,
+        map: mistTex,
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.36,
         depthWrite: false
       });
-      const smokePoints = new THREE.Points(smokeGeo, smokeMat);
-      scene.add(smokePoints);
-      disposables.push(smokeGeo, smokeTex, smokeMat);
+      const mistPoints = new THREE.Points(mistGeo, mistMat);
+      scene.add(mistPoints);
+      disposables.push(mistGeo, mistTex, mistMat);
 
       const handleResize = () => {
         if (!renderer) return;
@@ -145,29 +166,52 @@ export const Preloader = ({ onFinish }) => {
       const animate = (now) => {
         const elapsed = (now - startTime) / 1000;
 
-        // Rotate 3D gear halo
-        gearGroup.rotation.z = elapsed * 0.55;
-        gearGroup.rotation.x = Math.sin(elapsed * 0.9) * 0.14;
-
-        // Scroll 3D floor grid forward toward viewer
-        gridHelper.position.z = (elapsed * 3.8) % 1;
-
-        // Update 3D black smoke particles billowing around the approaching car
-        const posAttr = smokeGeo.getAttribute('position');
-        for (let i = 0; i < particleCount; i += 1) {
-          const v = velocities[i];
-          const side = i % 2 === 0 ? -1 : 1;
-          let x = posAttr.getX(i) + v.vx;
-          let y = posAttr.getY(i) + v.vy;
-          let z = posAttr.getZ(i) + v.vz;
-          if (Math.abs(x) > 3.6 || y > 1.3 || z > 3.2) {
-            x = side * (0.2 + Math.random() * 0.75);
-            y = -1.0 + Math.random() * 0.25;
-            z = -1.8 + Math.min(elapsed * 1.1, 2.2) + (Math.random() - 0.5) * 0.6;
+        // Fly tunnel rings toward viewer
+        tunnelRings.forEach((ring, idx) => {
+          ring.position.z += 0.11;
+          ring.rotation.z = elapsed * (idx % 2 === 0 ? 0.3 : -0.3);
+          if (ring.position.z > 5.5) {
+            ring.position.z = -9.0;
           }
-          posAttr.setXYZ(i, x, y, z);
+        });
+
+        // Spin showroom turntable floor arc
+        turntableGroup.rotation.y = elapsed * 1.1;
+
+        // Advance 3D speed lines
+        const sAttr = streakGeo.getAttribute('position');
+        for (let i = 0; i < streakCount; i += 1) {
+          const spd = streakSpeeds[i];
+          const x = sAttr.getX(i * 2);
+          const y = sAttr.getY(i * 2);
+          let z1 = sAttr.getZ(i * 2) + spd;
+          let z2 = sAttr.getZ(i * 2 + 1) + spd;
+          if (z1 > 6) {
+            const len = z2 - z1;
+            z1 = -12;
+            z2 = z1 + len;
+          }
+          sAttr.setXYZ(i * 2, x, y, z1);
+          sAttr.setXYZ(i * 2 + 1, x, y, z2);
         }
-        posAttr.needsUpdate = true;
+        sAttr.needsUpdate = true;
+
+        // Update light tire mist
+        const mAttr = mistGeo.getAttribute('position');
+        for (let i = 0; i < mistCount; i += 1) {
+          const v = mistVelocities[i];
+          const side = i % 2 === 0 ? -1 : 1;
+          let x = mAttr.getX(i) + v.vx;
+          let y = mAttr.getY(i) + v.vy;
+          let z = mAttr.getZ(i) + v.vz;
+          if (Math.abs(x) > 2.2 || y > 0.4 || z > 2.2) {
+            x = side * (0.3 + Math.random() * 0.45);
+            y = -1.04 + Math.random() * 0.16;
+            z = -1.2 + Math.min(elapsed * 0.9, 1.6);
+          }
+          mAttr.setXYZ(i, x, y, z);
+        }
+        mAttr.needsUpdate = true;
 
         renderer.render(scene, camera);
         rafId = requestAnimationFrame(animate);
@@ -177,13 +221,7 @@ export const Preloader = ({ onFinish }) => {
       return () => {
         window.removeEventListener('resize', handleResize);
         if (rafId) cancelAnimationFrame(rafId);
-        disposables.forEach((item) => {
-          if (Array.isArray(item)) {
-            item.forEach((sub) => sub?.dispose?.());
-          } else {
-            item?.dispose?.();
-          }
-        });
+        disposables.forEach((item) => item?.dispose?.());
         renderer?.dispose?.();
       };
     } catch (_) {
@@ -199,7 +237,7 @@ export const Preloader = ({ onFinish }) => {
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-b from-[#FAF8F5] via-[#F2EDE4] to-[#E9E2D6] px-4 overflow-hidden"
     >
-      {/* Three.js 3D WebGL Canvas */}
+      {/* Three.js 3D Showroom Speed-Tunnel Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -234,15 +272,15 @@ export const Preloader = ({ onFinish }) => {
           </span>
         </motion.div>
 
-        {/* Shared-Element Hero Car Driving Back-to-Front */}
+        {/* Shared-Element Hero Car Emerging Back-to-Front */}
         <div className="relative w-full flex items-center justify-center py-2">
           <motion.div
             layoutId="hero-bmw-car"
-            initial={{ opacity: 0, scale: 0.18, y: -28 }}
+            initial={{ opacity: 0, scale: 0.2, y: -26 }}
             animate={{
               opacity: [0, 1, 1],
-              scale: [0.18, 1.05, 1],
-              y: [-28, 6, 0]
+              scale: [0.2, 1.04, 1],
+              y: [-26, 5, 0]
             }}
             transition={{
               duration: 1.65,
