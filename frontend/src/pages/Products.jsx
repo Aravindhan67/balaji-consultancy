@@ -137,7 +137,7 @@ export const Products = () => {
   const availableBrands = Array.from(
     new Set(
       nonSpareProducts
-        .filter((p) => selectedCategory === 'all' || p.category === selectedCategory)
+        .filter((p) => category === 'all' || p.category === category)
         .map((p) => (p?.brand || '').trim())
         .filter(Boolean)
     )
