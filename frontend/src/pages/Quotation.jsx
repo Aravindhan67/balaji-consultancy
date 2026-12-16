@@ -80,7 +80,11 @@ export const Quotation = () => {
       try {
         const res = await api.getProducts({ status: 'available' });
         if (res && res.success && Array.isArray(res.data)) {
-          setAvailableVehicles(res.data.filter((item) => (item.status || 'available') === 'available'));
+          setAvailableVehicles(
+            res.data.filter(
+              (item) => (item.status || 'available') === 'available' && item.category !== 'spare_part'
+            )
+          );
         }
       } catch (err) {
         console.error('Failed to fetch available vehicles:', err);
@@ -329,8 +333,7 @@ export const Quotation = () => {
                               { id: 'tractor', label: 'Tractors' },
                               { id: 'car', label: 'Cars' },
                               { id: 'truck', label: 'Trucks' },
-                              { id: 'agro_equipment', label: 'Agro Equipments' },
-                              { id: 'spare_part', label: 'Spare Parts' }
+                              { id: 'agro_equipment', label: 'Agro Equipments' }
                             ].map((cat) => (
                               <button
                                 type="button"

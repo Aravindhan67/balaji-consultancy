@@ -8,12 +8,12 @@ const quotationSchema = new mongoose.Schema({
   type: { 
     type: String, 
     required: true,
-    enum: ['sell_vehicle', 'buy_quotation', 'spare_parts_bulk', 'consultancy_valuation']
+    enum: ['sell_vehicle', 'buy_quotation', 'consultancy_valuation']
   },
   vehicleType: { 
     type: String, 
     required: true,
-    enum: ['tractor', 'car', 'truck', 'agro_equipment', 'spare_part', 'both']
+    enum: ['tractor', 'car', 'truck', 'agro_equipment', 'both']
   },
   brand: { type: String, default: '' },
   modelName: { type: String, default: '' },
