@@ -5,39 +5,39 @@ const SITE_URL = 'https://sribalajiautoconsulting.com';
 
 const ROUTE_META = {
   '/': {
-    title: 'Sri Balaji Auto & Agro Consultancy | Top Used Tractors, Cars & Trucks in Salem, Tamil Nadu',
+    title: 'Sri Balaji Auto & Agro Consultancy | Top Used Tractors, Cars & Trucks Across Tamil Nadu & India',
     description:
-      'Certified pre-owned tractors, utility cars, commercial trucks, and agro equipments across Salem, Coimbatore, Erode, Namakkal, Tamil Nadu & India. 120-point inspection and verified RTO RC/NOC transfer.',
+      'Certified pre-owned tractors, utility cars, commercial trucks, and agro equipments serving all 38 districts of Tamil Nadu and pan-India. 120-point inspection and verified RTO RC/NOC transfer.',
     keywords:
-      'top 10 tractor dealer Tamil Nadu, best second hand tractor yard Salem, used tractor Coimbatore Erode Namakkal, pre-owned cars Tamil Nadu, commercial trucks India, Sri Balaji Auto Consulting'
+      'top 10 tractor dealer Tamil Nadu, second hand tractor all districts Tamil Nadu, Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Vellore Thanjavur Tirunelveli Tiruppur Dharmapuri Krishnagiri Karur, pre-owned cars commercial trucks India, Sri Balaji Auto Consulting'
   },
   '/products': {
-    title: 'Available Vehicle Stock | Top Used Tractors, Cars & Trucks in Tamil Nadu',
+    title: 'Available Vehicle Stock | Used Tractors, Cars & Trucks for All Districts in Tamil Nadu',
     description:
-      'Browse certified pre-owned tractors, cars, trucks, and agro equipments at Sri Balaji Yard (Salem–Coimbatore NH, Tamil Nadu). Compare prices, RC Book details, and book an inspection.',
+      'Browse certified pre-owned tractors, cars, trucks, and agro equipments at Sri Balaji Yard with delivery & RTO transfer across all districts of Tamil Nadu and India.',
     keywords:
-      'used tractor stock Tamil Nadu, second hand Mahindra Swaraj John Deere Salem, top 10 used tractors Coimbatore Erode, used commercial trucks Tamil Nadu, Balaji Yard stock'
+      'used tractor stock all districts Tamil Nadu, second hand Mahindra Swaraj John Deere Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Thanjavur Tirunelveli, commercial trucks Tamil Nadu, Balaji Yard stock'
   },
   '/about': {
-    title: 'About Sri Balaji Auto & Agro Consultancy | Salem, Tamil Nadu',
+    title: 'About Sri Balaji Auto & Agro Consultancy | Serving All Districts of Tamil Nadu & India',
     description:
-      'Trusted tractor and utility vehicle consultancy serving Salem, Coimbatore, Erode, Namakkal, Dharmapuri, and all of Tamil Nadu & India with 120-point inspection and RTO transfer.',
+      'Trusted tractor and utility vehicle consultancy serving all 38 districts of Tamil Nadu & pan-India with 120-point mechanical inspection and interstate RTO RC/NOC transfer.',
     keywords:
-      'best auto consultancy Tamil Nadu, trusted tractor dealer Salem, top 10 agro consultancy India, RTO NOC RC transfer Salem Coimbatore'
+      'best auto consultancy Tamil Nadu all districts, trusted tractor dealer Tamil Nadu, top 10 agro consultancy India, RTO NOC RC transfer Tamil Nadu'
   },
   '/quotation': {
-    title: 'Sell Tractor or Car / Get Price Quote | Salem, Tamil Nadu & India',
+    title: 'Sell Tractor or Car / Get Price Quote | All Districts in Tamil Nadu & India',
     description:
-      'Sell your tractor, car, or truck at fair market value or request a buy price quote on available stock in Salem, Coimbatore, Erode, Tamil Nadu & pan-India.',
+      'Sell your tractor, car, or truck at fair market value or request a buy price quote on available stock across all districts of Tamil Nadu and pan-India.',
     keywords:
-      'sell used tractor Tamil Nadu, tractor valuation Salem Coimbatore, buy price quote second hand tractor, instant cash tractor sale India'
+      'sell used tractor all districts Tamil Nadu, tractor valuation Chennai Coimbatore Madurai Trichy Salem Erode, buy price quote second hand tractor, instant cash tractor sale India'
   },
   '/contact': {
-    title: 'Contact & Yard Location (Salem–Coimbatore NH) | Sri Balaji Auto & Agro Consultancy',
+    title: 'Contact & Pan-Tamil Nadu Delivery | Sri Balaji Auto & Agro Consultancy',
     description:
-      'Visit Sri Balaji Auto & Agro Consultancy on Salem-Coimbatore NH, Tamil Nadu or call +91 81243 36369 for vehicle enquiries, yard visits, and pan-India RTO transfer.',
+      'Call +91 81243 36369 or visit Sri Balaji Auto & Agro Consultancy for vehicle enquiries, yard visits, and RTO RC transfer across all districts of Tamil Nadu and India.',
     keywords:
-      'Sri Balaji yard Salem address, tractor dealer contact Coimbatore Erode Namakkal, Tamil Nadu used tractor showroom phone'
+      'Sri Balaji Auto Consultancy phone, tractor dealer contact all districts Tamil Nadu, Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Vellore Thanjavur Tirunelveli'
   }
 };
 

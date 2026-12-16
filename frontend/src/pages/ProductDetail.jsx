@@ -230,10 +230,11 @@ export const ProductDetail = () => {
         [
           product.title,
           product.brand,
-          `used ${product.brand} ${product.category || 'vehicle'} in Salem`,
-          `second hand ${product.brand} Tamil Nadu`,
+          `used ${product.brand} ${product.category || 'vehicle'} Tamil Nadu`,
+          `second hand ${product.brand} all districts Tamil Nadu`,
           `top 10 ${product.category || 'tractor'} dealer Tamil Nadu India`,
-          product.location || 'Salem Coimbatore Tamil Nadu',
+          'Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Vellore Thanjavur Tirunelveli',
+          product.location || 'Tamil Nadu India',
           'Sri Balaji Auto Consulting'
         ]
           .filter(Boolean)
