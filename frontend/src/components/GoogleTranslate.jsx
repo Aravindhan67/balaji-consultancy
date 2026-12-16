@@ -105,7 +105,7 @@ export const GoogleTranslate = ({ variant = 'topbar', className = '' }) => {
           onClick={() => setDropdownOpen(!dropdownOpen)}
           className={
             isNavbar
-              ? 'taste-btn inline-flex items-center gap-1.5 bg-white hover:bg-[#EAF3EB] text-[#111111] text-xs font-semibold px-3 py-2 rounded-xl border border-[#E3DBD0] hover:border-[#2E7D32]/50 transition-all cursor-pointer shadow-2xs'
+              ? 'taste-btn inline-flex items-center gap-1 sm:gap-1.5 bg-white hover:bg-[#EAF3EB] text-[#111111] text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-[#E3DBD0] hover:border-[#2E7D32]/50 transition-all cursor-pointer shadow-2xs'
               : 'taste-btn inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/25 transition-all cursor-pointer backdrop-blur-xs'
           }
           title="Translate Website / மொழியை மாற்றுக"

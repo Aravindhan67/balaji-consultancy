@@ -13,11 +13,15 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
-  body {
+  body,
+  #root {
     @apply bg-[#F5F1EB] text-[#111111] font-sans antialiased;
-    overflow-x: hidden;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5, h6 {

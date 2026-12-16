@@ -31,7 +31,7 @@ function AppContent() {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F1EB] text-[#111111] font-sans selection:bg-[#2E7D32] selection:text-white">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#F5F1EB] text-[#111111] font-sans selection:bg-[#2E7D32] selection:text-white">
       {/* Top Scroll Progress Indicator */}
       {!isAdminRoute && <ScrollProgress />}
 

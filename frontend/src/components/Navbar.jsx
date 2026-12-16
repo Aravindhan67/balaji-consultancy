@@ -25,10 +25,10 @@ export const Navbar = ({ onOpenSideDrawer }) => {
   return (
     <header className="sticky top-0 z-30 bg-[#F5F1EB]/95 backdrop-blur-md border-b border-[#E3DBD0] transition-all">
       {/* Main Navigation Bar */}
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-4">
+      <div className="w-full px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
           {/* Brand Logo */}
-          <div className="shrink-0">
+          <div className="min-w-0 flex-1 lg:flex-none">
             <Logo size="normal" showTagline={true} />
           </div>
 

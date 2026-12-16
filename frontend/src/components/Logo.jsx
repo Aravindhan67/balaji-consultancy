@@ -2,12 +2,12 @@
 import { Link } from 'react-router-dom';
 
 export const Logo = ({ size = 'normal', showTagline = true, lightMode = false, asLink = true }) => {
-  const iconSize = size === 'large' ? 'w-14 h-14' : size === 'small' ? 'w-8 h-8' : 'w-11 h-11';
-  const mainTextSize = size === 'large' ? 'text-2xl' : size === 'small' ? 'text-base' : 'text-xl';
-  const subTextSize = size === 'large' ? 'text-xs' : 'text-[11px]';
+  const iconSize = size === 'large' ? 'w-12 h-12 sm:w-14 sm:h-14' : size === 'small' ? 'w-8 h-8' : 'w-9 h-9 sm:w-11 sm:h-11';
+  const mainTextSize = size === 'large' ? 'text-xl sm:text-2xl' : size === 'small' ? 'text-base' : 'text-base sm:text-xl';
+  const subTextSize = size === 'large' ? 'text-[10px] sm:text-xs' : 'text-[9px] sm:text-[11px]';
 
   const logoGraphic = (
-    <div className="flex items-center gap-3 group select-none">
+    <div className="flex items-center gap-2 sm:gap-3 group select-none min-w-0">
       {/* Official Sri Balaji Auto Consulting Logo */}
       <div
         className={`relative ${iconSize} flex-shrink-0 flex items-center justify-center rounded-xl bg-white border border-[#E3DBD0] p-0.5 shadow-xs overflow-hidden transition-transform duration-300 group-hover:scale-105`}
