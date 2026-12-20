@@ -536,30 +536,30 @@ export const ProductDetail = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0]">
-                  <div className="text-[10px] text-[#6B665F]">Engine &amp; Compression</div>
-                  <div className="font-bold text-[#111111]">{inspectionReport.engine || 'Certified Clean'}</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
+                  <div className="text-[10px] text-[#6B665F] break-words">Engine &amp; Compression</div>
+                  <div className="font-bold text-[#111111] break-words">{inspectionReport.engine || 'Certified Clean'}</div>
                 </div>
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0]">
-                  <div className="text-[10px] text-[#6B665F]">Hydraulics / Suspension</div>
-                  <div className="font-bold text-[#111111]">{inspectionReport.hydraulics || 'Optimal Flow'}</div>
+                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
+                  <div className="text-[10px] text-[#6B665F] break-words">Hydraulics / Suspension</div>
+                  <div className="font-bold text-[#111111] break-words">{inspectionReport.hydraulics || 'Optimal Flow'}</div>
                 </div>
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0]">
-                  <div className="text-[10px] text-[#6B665F]">Gearbox &amp; Clutch</div>
-                  <div className="font-bold text-[#111111]">{inspectionReport.transmission || 'Smooth Shift'}</div>
+                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
+                  <div className="text-[10px] text-[#6B665F] break-words">Gearbox &amp; Clutch</div>
+                  <div className="font-bold text-[#111111] break-words">{inspectionReport.transmission || 'Smooth Shift'}</div>
                 </div>
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0]">
-                  <div className="text-[10px] text-[#6B665F]">Brakes &amp; Steering</div>
-                  <div className="font-bold text-[#111111]">{inspectionReport.brakes || 'Tested Positive'}</div>
+                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
+                  <div className="text-[10px] text-[#6B665F] break-words">Brakes &amp; Steering</div>
+                  <div className="font-bold text-[#111111] break-words">{inspectionReport.brakes || 'Tested Positive'}</div>
                 </div>
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0]">
-                  <div className="text-[10px] text-[#6B665F]">Tyre Life Estimated</div>
-                  <div className="font-bold text-[#111111]">{inspectionReport.tyres || '75% - 85% Life'}</div>
+                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
+                  <div className="text-[10px] text-[#6B665F] break-words">Tyre Life Estimated</div>
+                  <div className="font-bold text-[#111111] break-words">{inspectionReport.tyres || '75% - 85% Life'}</div>
                 </div>
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0]">
-                  <div className="text-[10px] text-[#6B665F]">RTO &amp; Hypothecation</div>
-                  <div className="font-bold text-[#111111]">{inspectionReport.chassisRC || 'Clear Title'}</div>
+                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
+                  <div className="text-[10px] text-[#6B665F] break-words">RTO &amp; Hypothecation</div>
+                  <div className="font-bold text-[#111111] break-words">{inspectionReport.chassisRC || 'Clear Title'}</div>
                 </div>
               </div>
             </div>
@@ -586,9 +586,9 @@ export const ProductDetail = () => {
                       'Tax Up To'
                     ].includes(label);
                     return (
-                      <div key={label} className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] flex items-center justify-between gap-3">
-                        <span className="text-[11px] text-[#6B665F] font-medium">{label}</span>
-                        <span className={`font-bold text-[#111111] text-right ${keepUntranslated ? 'notranslate' : ''}`}>{value}</span>
+                      <div key={label} className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3 min-w-0 overflow-hidden">
+                        <span className="text-[11px] text-[#6B665F] font-medium break-words">{label}</span>
+                        <span className={`font-bold text-[#111111] sm:text-right break-words ${keepUntranslated ? 'notranslate' : ''}`}>{value}</span>
                       </div>
                     );
                   })}
@@ -717,18 +717,20 @@ export const ProductDetail = () => {
                   href={`https://wa.me/919865899228?text=${waMessage}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-full shadow-sm flex items-center justify-center gap-2 transition-all"
+                  className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs uppercase tracking-wider px-4 py-3.5 rounded-full shadow-sm flex items-center justify-center gap-2 text-center leading-snug transition-all"
                 >
-                  <MessageSquare className="w-4 h-4 fill-current" />
-                  Chat on WhatsApp for Yard Inspection
+                  <MessageSquare className="w-4 h-4 shrink-0 fill-current" />
+                  <span>Chat on WhatsApp for Yard Inspection</span>
                 </a>
 
                 <a
                   href="tel:+919865899228"
-                  className="w-full bg-[#FAF8F5] hover:bg-[#2E7D32] text-[#111111] hover:text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-full border border-[#E3DBD0] hover:border-[#2E7D32] flex items-center justify-center gap-2 transition-colors"
+                  className="group w-full bg-[#FAF8F5] hover:bg-[#2E7D32] text-[#111111] hover:text-white font-bold text-xs uppercase tracking-wider px-4 py-3.5 rounded-full border border-[#E3DBD0] hover:border-[#2E7D32] flex items-center justify-center gap-2 text-center leading-snug transition-colors"
                 >
-                  <PhoneCall className="w-4 h-4 text-[#111111]" />
-                  Call Balaji Desk (+91 98658 99228 / +91 88706 88998)
+                  <PhoneCall className="w-4 h-4 shrink-0 text-[#111111] group-hover:text-white transition-colors" />
+                  <span>
+                    Call Balaji Desk <span className="notranslate inline-block">(+91 98658 99228 / +91 88706 88998)</span>
+                  </span>
                 </a>
               </div>
 
@@ -804,10 +806,10 @@ export const ProductDetail = () => {
                     <button
                       type="submit"
                       disabled={submittingEnquiry}
-                      className="w-full bg-[#2E7D32] hover:bg-[#236628] text-white font-bold text-xs uppercase tracking-wider py-3 rounded-full shadow-sm transition-colors flex items-center justify-center gap-1.5"
+                      className="w-full bg-[#2E7D32] hover:bg-[#236628] text-white font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-full shadow-sm transition-colors flex items-center justify-center gap-2 text-center leading-snug"
                     >
-                      <Send className="w-3.5 h-3.5" />
-                      {submittingEnquiry ? 'Submitting...' : 'Request Inspection Callback'}
+                      <Send className="w-3.5 h-3.5 shrink-0" />
+                      <span>{submittingEnquiry ? 'Submitting...' : 'Request Inspection Callback'}</span>
                     </button>
                   </form>
                 )}

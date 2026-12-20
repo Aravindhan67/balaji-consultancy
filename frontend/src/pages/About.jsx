@@ -176,16 +176,16 @@ export const About = () => {
                 </div>
 
                 {/* Bottom Overlay Info Banner */}
-                <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white flex items-center justify-between z-10">
-                  <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#EAE3D7]">
+                <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white flex flex-col sm:flex-row sm:items-end justify-between gap-2 z-10">
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#EAE3D7] break-words">
                       Physical Inspection Hub
                     </div>
-                    <div className="text-xs font-bold text-white">
+                    <div className="text-xs font-bold text-white break-words">
                       120-Point Multi-Brand Testing Yard
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold bg-white text-[#111111] px-2.5 py-1 rounded-full uppercase tracking-wider">
+                  <span className="self-start sm:self-auto shrink-0 whitespace-nowrap text-[10px] font-bold bg-white text-[#111111] px-3 py-1 rounded-full uppercase tracking-wider">
                     Open 7 Days
                   </span>
                 </div>
