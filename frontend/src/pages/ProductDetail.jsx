@@ -576,12 +576,22 @@ export const ProductDetail = () => {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  {Object.entries(specs).map(([label, value]) => (
-                    <div key={label} className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] flex items-center justify-between gap-3">
-                      <span className="text-[11px] text-[#6B665F] font-medium">{label}</span>
-                      <span className="font-bold text-[#111111] text-right">{value}</span>
-                    </div>
-                  ))}
+                  {Object.entries(specs).map(([label, value]) => {
+                    const keepUntranslated = [
+                      'Regn. Number',
+                      'Chassis No.',
+                      'Engine No.',
+                      'Date of Regn.',
+                      'Regn. Validity',
+                      'Tax Up To'
+                    ].includes(label);
+                    return (
+                      <div key={label} className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] flex items-center justify-between gap-3">
+                        <span className="text-[11px] text-[#6B665F] font-medium">{label}</span>
+                        <span className={`font-bold text-[#111111] text-right ${keepUntranslated ? 'notranslate' : ''}`}>{value}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -639,7 +649,7 @@ export const ProductDetail = () => {
               <div className="p-4 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] flex items-center justify-between">
                 <div>
                   <span className="text-[10px] uppercase font-bold text-[#6B665F] tracking-wider">Fixed Yard Price</span>
-                  <div className="font-heading font-black text-2xl sm:text-3xl text-[#111111]">
+                  <div className="font-heading font-black text-2xl sm:text-3xl text-[#111111] notranslate">
                     {formatINR(price)}
                   </div>
                 </div>
@@ -665,7 +675,7 @@ export const ProductDetail = () => {
                     <span className="w-5 h-5 rounded-full bg-[#111111] text-white text-[10px] font-bold flex items-center justify-center">HP</span>
                     <div>
                       <div className="text-[10px] text-[#6B665F]">Engine Power</div>
-                      <div className="font-bold text-[#111111]">{hpPower}</div>
+                      <div className="font-bold text-[#111111] notranslate">{hpPower}</div>
                     </div>
                   </div>
                 )}
@@ -685,7 +695,7 @@ export const ProductDetail = () => {
                     <MapPin className="w-4 h-4 text-[#6B665F]" />
                     <div>
                       <div className="text-[10px] text-[#6B665F]">RTO Registration</div>
-                      <div className="font-bold text-[#111111] truncate">{rtoPassing}</div>
+                      <div className="font-bold text-[#111111] truncate notranslate">{rtoPassing}</div>
                     </div>
                   </div>
                 )}

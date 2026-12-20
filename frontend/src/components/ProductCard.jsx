@@ -103,9 +103,9 @@ export const ProductCard = ({ product }) => {
           {/* Brand, Year & Verified Label */}
           <div className="flex items-center justify-between gap-2 text-xs text-[#6B665F] mb-1.5">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="font-semibold text-[#111111] truncate">{brand}</span>
+              <span className="font-semibold text-[#111111] truncate notranslate">{brand}</span>
               {modelYear && (
-                <span className="flex items-center gap-1 text-[#6B665F] shrink-0">
+                <span className="flex items-center gap-1 text-[#6B665F] shrink-0 notranslate">
                   <Calendar className="w-3 h-3" />
                   {modelYear}
                 </span>
@@ -133,7 +133,7 @@ export const ProductCard = ({ product }) => {
               </div>
             )}
             {hpPower && (
-              <div className="flex items-center gap-1.5 truncate">
+              <div className="flex items-center gap-1.5 truncate notranslate">
                 <span className="text-[10px] font-semibold text-[#5C564F] bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-[#E3DBD0] shrink-0">
                   HP
                 </span>
@@ -147,7 +147,7 @@ export const ProductCard = ({ product }) => {
               </div>
             )}
             {rtoPassing && (
-              <div className="flex items-center gap-1.5 truncate">
+              <div className="flex items-center gap-1.5 truncate notranslate">
                 <MapPin className="w-3.5 h-3.5 text-[#5C564F] shrink-0" />
                 <span className="truncate">{typeof rtoPassing === 'string' ? rtoPassing.split(' ')[0] : rtoPassing}</span>
               </div>
@@ -159,7 +159,7 @@ export const ProductCard = ({ product }) => {
         <div className="mt-4 pt-3 border-t border-[#F0EBE3] flex items-center justify-between gap-2">
           <div>
             <span className="text-[11px] text-[#6B665F] block">Yard Price</span>
-            <div className="font-heading font-bold text-lg text-[#111111]">
+            <div className="font-heading font-bold text-lg text-[#111111] notranslate">
               {formatINR(price)}
             </div>
           </div>
