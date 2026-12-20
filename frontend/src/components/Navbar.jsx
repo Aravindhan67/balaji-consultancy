@@ -1,14 +1,12 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Logo } from './Logo';
-import { PhoneCall, Menu, User } from 'lucide-react';
+import { PhoneCall, Menu } from 'lucide-react';
 import { GoogleTranslate } from './GoogleTranslate';
-import { useUserAuth } from '../context/UserAuthContext';
 
 export const Navbar = ({ onOpenSideDrawer }) => {
   const location = useLocation();
-  const { user, isUserAuthenticated } = useUserAuth();
 
   const navLinks = [
     { label: 'Home', path: '/' },
@@ -63,17 +61,6 @@ export const Navbar = ({ onOpenSideDrawer }) => {
 
           {/* Right Action CTAs & Language Switcher */}
           <div className="flex items-center gap-2 shrink-0">
-            <Link
-              to="/account"
-              title="Account / Sign in"
-              className="hidden sm:inline-flex items-center gap-1.5 bg-white hover:bg-[#EAF3EB] text-[#111111] py-2 px-3 rounded-xl text-xs font-semibold border border-[#E3DBD0] hover:border-[#2E7D32]/50 transition-colors shrink-0"
-            >
-              <User className="w-3.5 h-3.5 text-[#2E7D32] shrink-0" />
-              <span className="max-w-[90px] truncate">
-                {isUserAuthenticated && user?.name ? user.name.split(' ')[0] : 'Account'}
-              </span>
-            </Link>
-
             <GoogleTranslate variant="navbar" />
 
             <a
