@@ -10,6 +10,7 @@ import { Footer } from './components/Footer';
 import { WhatsAppPill } from './components/WhatsAppPill';
 import { ScrollToTop } from './components/ScrollToTop';
 import { SeoHead } from './components/SeoHead';
+import { GoogleAnalytics } from './components/GoogleAnalytics';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileSideDrawer } from './components/MobileSideDrawer';
 
@@ -98,6 +99,7 @@ export function App() {
             <Router>
               <ScrollToTop />
               <SeoHead />
+              <GoogleAnalytics />
               <AppContent />
             </Router>
           </LayoutGroup>
