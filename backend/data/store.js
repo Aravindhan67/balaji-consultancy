@@ -8,6 +8,7 @@ import { Quotation } from '../models/Quotation.js';
 import { Review } from '../models/Review.js';
 import { SoldAudit } from '../models/SoldAudit.js';
 import { AdminUser } from '../models/AdminUser.js';
+import { User } from '../models/User.js';
 import { initialProducts } from '../seed/initialData.js';
 import { deleteFromCloudinaryByUrl } from '../config/cloudinary.js';
 import { encryptFields, decryptFields } from '../config/encryption.js';
@@ -134,7 +135,8 @@ let fileDb = {
   quotations: [],
   reviews: [],
   soldAudits: [],
-  adminUsers: []
+  adminUsers: [],
+  users: []
 };
 
 // Check if Mongoose is connected
@@ -151,6 +153,9 @@ export const initFallbackDb = () => {
       }
       if (!Array.isArray(fileDb.adminUsers)) {
         fileDb.adminUsers = [];
+      }
+      if (!Array.isArray(fileDb.users)) {
+        fileDb.users = [];
       }
       // Encrypt any legacy plaintext sensitive PII at rest
       fileDb.enquiries = (fileDb.enquiries || []).map((e) => encryptFields(e, ENQUIRY_SENSITIVE_FIELDS));
@@ -639,5 +644,63 @@ export const DataStore = {
     fileDb.adminUsers.splice(idx, 1);
     saveFallbackDb();
     return true;
+  },
+
+  // CUSTOMER USERS
+  async findUserByEmail(email) {
+    const cleanEmail = String(email || '').toLowerCase().trim();
+    if (!cleanEmail) return null;
+    if (isMongoConnected()) {
+      return await User.findOne({ email: cleanEmail }).lean();
+    }
+    return (fileDb.users || []).find((u) => u.email === cleanEmail) || null;
+  },
+
+  async findUserById(id) {
+    if (!id) return null;
+    if (isMongoConnected()) {
+      return await User.findById(id).lean();
+    }
+    return (fileDb.users || []).find((u) => u._id === id) || null;
+  },
+
+  async createUser({ name, email, phone, passwordHash, location }) {
+    const cleanEmail = String(email || '').toLowerCase().trim();
+    if (isMongoConnected()) {
+      const user = new User({ name, email: cleanEmail, phone, passwordHash, location });
+      const saved = await user.save();
+      return saved.toObject();
+    }
+    if (!Array.isArray(fileDb.users)) fileDb.users = [];
+    const newUser = {
+      _id: `usr_${Date.now()}`,
+      name,
+      email: cleanEmail,
+      phone,
+      passwordHash,
+      role: 'customer',
+      location: location || { address: '', city: '', state: '', lat: null, lng: null, updatedAt: null },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    fileDb.users.push(newUser);
+    saveFallbackDb();
+    return newUser;
+  },
+
+  async updateUserLocation(id, location) {
+    if (isMongoConnected()) {
+      return await User.findByIdAndUpdate(
+        id,
+        { location },
+        { new: true }
+      ).lean();
+    }
+    const item = (fileDb.users || []).find((u) => u._id === id);
+    if (!item) return null;
+    item.location = location;
+    item.updatedAt = new Date().toISOString();
+    saveFallbackDb();
+    return item;
   }
 };

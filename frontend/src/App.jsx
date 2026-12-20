@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
+import { UserAuthProvider } from './context/UserAuthContext';
 import { PreloaderContext } from './context/PreloaderContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Preloader } from './components/Preloader';
@@ -20,6 +21,7 @@ import { Products } from './pages/Products';
 import { ProductDetail } from './pages/ProductDetail';
 import { Quotation } from './pages/Quotation';
 import { Contact } from './pages/Contact';
+import { Account } from './pages/Account';
 import { AdminLogin } from './pages/AdminLogin';
 import { AdminDashboard } from './pages/AdminDashboard';
 
@@ -63,6 +65,7 @@ function AppContent() {
                 <Route path="/products/:id" element={<ProductDetail />} />
                 <Route path="/quotation" element={<Quotation />} />
                 <Route path="/contact" element={<Contact />} />
+                <Route path="/account" element={<Account />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/admin" element={<AdminDashboard />} />
               </Routes>
@@ -91,19 +94,21 @@ export function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <PreloaderContext.Provider value={{ isPreloading: loading }}>
-          <LayoutGroup>
-            <AnimatePresence>
-              {loading && <Preloader key="preloader" onFinish={() => setLoading(false)} />}
-            </AnimatePresence>
-            <Router>
-              <ScrollToTop />
-              <SeoHead />
-              <GoogleAnalytics />
-              <AppContent />
-            </Router>
-          </LayoutGroup>
-        </PreloaderContext.Provider>
+        <UserAuthProvider>
+          <PreloaderContext.Provider value={{ isPreloading: loading }}>
+            <LayoutGroup>
+              <AnimatePresence>
+                {loading && <Preloader key="preloader" onFinish={() => setLoading(false)} />}
+              </AnimatePresence>
+              <Router>
+                <ScrollToTop />
+                <SeoHead />
+                <GoogleAnalytics />
+                <AppContent />
+              </Router>
+            </LayoutGroup>
+          </PreloaderContext.Provider>
+        </UserAuthProvider>
       </AuthProvider>
     </ErrorBoundary>
   );
