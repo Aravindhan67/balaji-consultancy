@@ -1,4 +1,4 @@
-﻿import React from 'react';
+﻿import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from './Logo';
 import { GoogleTranslate } from './GoogleTranslate';
@@ -19,6 +19,18 @@ import {
 
 export const MobileSideDrawer = ({ isOpen, onClose }) => {
   const location = useLocation();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -45,26 +57,27 @@ export const MobileSideDrawer = ({ isOpen, onClose }) => {
       />
 
       {/* Slide-in Panel from Left */}
-      <div className="fixed inset-y-0 left-0 w-[85%] max-w-xs bg-[#F5F1EB] shadow-2xl flex flex-col justify-between z-10 transition-transform duration-300 ease-out animate-in slide-in-from-left">
-        <div>
-          {/* Header */}
-          <div className="p-4 border-b border-[#E3DBD0] flex items-center justify-between">
-            <div>
-              <Logo size="small" showTagline={false} />
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mt-1.5 rounded-full bg-[#EAF3EB] text-[#2E7D32] text-[10px] font-bold uppercase tracking-wider border border-[#C8E0CD]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2E7D32]"></span>
-                Auto &amp; Agro Consultancy
-              </div>
+      <div className="fixed inset-y-0 left-0 w-[85%] max-w-xs h-dvh max-h-dvh bg-[#F5F1EB] shadow-2xl flex flex-col z-10 overflow-hidden transition-transform duration-300 ease-out animate-in slide-in-from-left">
+        {/* Header (pinned at top) */}
+        <div className="shrink-0 p-4 border-b border-[#E3DBD0] flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <Logo size="small" showTagline={false} />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mt-1.5 rounded-full bg-[#EAF3EB] text-[#2E7D32] text-[10px] font-bold uppercase tracking-wider border border-[#C8E0CD] max-w-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#2E7D32] shrink-0"></span>
+              <span className="truncate">Auto &amp; Agro Consultancy</span>
             </div>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-full text-[#111111] hover:bg-[#EAE3D7]"
-              aria-label="Close menu"
-            >
-              <X className="w-5 h-5" />
-            </button>
           </div>
+          <button
+            onClick={onClose}
+            className="shrink-0 p-2 rounded-full text-[#111111] hover:bg-[#EAE3D7]"
+            aria-label="Close menu"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
 
+        {/* Scrollable Middle Content */}
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain">
           {/* Google Translate Regional Language Switcher */}
           <div className="p-3 border-b border-[#E3DBD0]">
             <GoogleTranslate variant="drawer" />
@@ -79,30 +92,30 @@ export const MobileSideDrawer = ({ isOpen, onClose }) => {
               <Link
                 to="/products?category=tractor"
                 onClick={onClose}
-                className="flex items-center gap-2 p-2 rounded-xl bg-white text-[#111111] text-xs font-bold border border-[#E3DBD0] hover:bg-[#EAE3D7] transition-colors"
+                className="flex items-center gap-2 p-2 rounded-xl bg-white text-[#111111] text-xs font-bold border border-[#E3DBD0] hover:bg-[#EAE3D7] transition-colors min-w-0"
               >
-                <span>🚜 Tractors</span>
+                <span className="break-words">🚜 Tractors</span>
               </Link>
               <Link
                 to="/products?category=car"
                 onClick={onClose}
-                className="flex items-center gap-2 p-2 rounded-xl bg-white text-[#111111] text-xs font-bold border border-[#E3DBD0] hover:bg-[#EAE3D7] transition-colors"
+                className="flex items-center gap-2 p-2 rounded-xl bg-white text-[#111111] text-xs font-bold border border-[#E3DBD0] hover:bg-[#EAE3D7] transition-colors min-w-0"
               >
-                <span>🚗 Cars</span>
+                <span className="break-words">🚗 Cars</span>
               </Link>
               <Link
                 to="/products?category=truck"
                 onClick={onClose}
-                className="flex items-center gap-2 p-2 rounded-xl bg-white text-[#111111] text-xs font-bold border border-[#E3DBD0] hover:bg-[#EAE3D7] transition-colors"
+                className="flex items-center gap-2 p-2 rounded-xl bg-white text-[#111111] text-xs font-bold border border-[#E3DBD0] hover:bg-[#EAE3D7] transition-colors min-w-0"
               >
-                <span>🚚 Trucks</span>
+                <span className="break-words">🚚 Trucks</span>
               </Link>
               <Link
                 to="/products?category=agro_equipment"
                 onClick={onClose}
-                className="flex items-center gap-2 p-2 rounded-xl bg-white text-[#111111] text-xs font-bold border border-[#E3DBD0] hover:bg-[#EAE3D7] transition-colors"
+                className="flex items-center gap-2 p-2 rounded-xl bg-white text-[#111111] text-xs font-bold border border-[#E3DBD0] hover:bg-[#EAE3D7] transition-colors min-w-0"
               >
-                <span>🌾 Agro Equip.</span>
+                <span className="break-words">🌾 Agro Equip.</span>
               </Link>
             </div>
           </div>
@@ -116,7 +129,7 @@ export const MobileSideDrawer = ({ isOpen, onClose }) => {
                   key={item.path}
                   to={item.path}
                   onClick={onClose}
-                  className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                  className={`flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
                     item.highlight
                       ? 'bg-[#2E7D32] text-white hover:bg-[#236628]'
                       : isCurrent(item.path)
@@ -124,19 +137,19 @@ export const MobileSideDrawer = ({ isOpen, onClose }) => {
                       : 'text-[#6B665F] hover:bg-[#EAF3EB] hover:text-[#2E7D32]'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <IconComponent className={`w-4 h-4 ${item.highlight ? 'text-white' : isCurrent(item.path) ? 'text-[#2E7D32]' : 'text-[#8C857B]'}`} />
-                    <span>{item.label}</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <IconComponent className={`w-4 h-4 shrink-0 ${item.highlight ? 'text-white' : isCurrent(item.path) ? 'text-[#2E7D32]' : 'text-[#8C857B]'}`} />
+                    <span className="break-words">{item.label}</span>
                   </div>
-                  <ChevronRight className={`w-3 h-3 ${item.highlight ? 'text-white' : 'text-[#8C857B]'}`} />
+                  <ChevronRight className={`w-3 h-3 shrink-0 ${item.highlight ? 'text-white' : 'text-[#8C857B]'}`} />
                 </Link>
               );
             })}
           </nav>
         </div>
 
-        {/* Footer Info & Quick Call inside Drawer */}
-        <div className="p-4 border-t border-[#E3DBD0] bg-[#FAF8F5] space-y-3">
+        {/* Footer Info & Quick Call inside Drawer (pinned at bottom) */}
+        <div className="shrink-0 p-4 border-t border-[#E3DBD0] bg-[#FAF8F5] space-y-3">
           <div className="flex items-center gap-2">
             <a
               href="tel:+919865899228"
