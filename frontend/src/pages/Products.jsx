@@ -302,18 +302,20 @@ export const Products = () => {
         {/* Right Main Product Listing */}
         <div className="lg:col-span-3 space-y-4">
           {/* Top Sort & Count Control Bar */}
-          <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#E3DBD0] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="text-xs text-[#6B665F]">
+          <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#E3DBD0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 overflow-hidden">
+            <div className="text-xs text-[#6B665F] w-full sm:w-auto min-w-0 break-words">
               Showing <strong className="text-[#111111] font-bold">{filteredProducts.length}</strong> verified vehicles &amp; equipments
             </div>
 
-            <div className="flex items-center gap-2 self-end sm:self-auto">
-              <SlidersHorizontal className="w-4 h-4 text-[#8C857B]" />
-              <label className="text-xs font-semibold text-[#111111] uppercase tracking-wider">Sort By:</label>
+            <div className="w-full sm:w-auto flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 min-w-0">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <SlidersHorizontal className="w-4 h-4 text-[#8C857B] shrink-0" />
+                <label className="text-xs font-semibold text-[#111111] uppercase tracking-wider whitespace-nowrap">Sort By:</label>
+              </div>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="text-xs font-bold bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-1.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                className="w-full sm:w-auto min-w-0 max-w-full text-xs font-bold bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2 sm:py-1.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
               >
                 <option value="newest">Latest Arrivals</option>
                 <option value="price-low">Price: Low to High</option>
