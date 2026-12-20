@@ -186,7 +186,7 @@ export const Footer = () => {
 
           {/* Google Translate Quick Languages */}
           <div className="flex items-center gap-2">
-            <GoogleTranslate variant="topbar" />
+            <GoogleTranslate variant="navbar" />
           </div>
 
           <div className="flex items-center gap-4 text-[11px]">

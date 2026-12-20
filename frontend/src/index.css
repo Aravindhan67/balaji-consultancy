@@ -189,7 +189,14 @@ body {
 }
 
 #google_translate_element {
-  display: none !important;
+  position: fixed !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .goog-te-gadget {
@@ -197,10 +204,6 @@ body {
   font-size: 0px !important;
   color: transparent !important;
   line-height: 1 !important;
-}
-
-.goog-te-gadget .goog-te-combo {
-  display: none !important;
 }
 
 .goog-te-gadget span {

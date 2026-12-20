@@ -136,13 +136,15 @@
       </noscript>
     </div>
 
+    <!-- Single Persistent Google Translate Mount (outside React #root) -->
+    <div id="google_translate_element" aria-hidden="true"></div>
+
     <!-- Google Translate Script Initialization -->
     <script type="text/javascript">
       window.googleTranslateElementInit = function() {
         if (window.google && window.google.translate) {
           new window.google.translate.TranslateElement({
             pageLanguage: 'en',
-            layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
             autoDisplay: false
           }, 'google_translate_element');
         }

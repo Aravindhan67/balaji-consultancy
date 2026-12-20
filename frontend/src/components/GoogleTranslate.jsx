@@ -34,26 +34,59 @@ export const OTHER_LANGUAGES = [
   { code: 'si', name: 'Sinhala', native: 'සිංහල' }
 ];
 
+const getRootDomain = (hostname) => {
+  const parts = hostname.split('.');
+  if (parts.length > 2) {
+    return `.${parts.slice(-2).join('.')}`;
+  }
+  return `.${hostname}`;
+};
+
+const clearGoogTransCookies = () => {
+  const host = window.location.hostname;
+  const expired = 'expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+  document.cookie = `googtrans=; path=/; ${expired}`;
+  if (host !== 'localhost' && host !== '127.0.0.1') {
+    document.cookie = `googtrans=; path=/; domain=${host}; ${expired}`;
+    document.cookie = `googtrans=; path=/; domain=.${host}; ${expired}`;
+    document.cookie = `googtrans=; path=/; domain=${getRootDomain(host)}; ${expired}`;
+  }
+};
+
 export const setSiteLanguage = (langCode) => {
-  const cookieValue = `/en/${langCode}`;
-  const domain = window.location.hostname;
+  const host = window.location.hostname;
   const expires = 'expires=Fri, 31 Dec 2030 23:59:59 GMT;';
 
-  // Set cookie for current host, domain, and root path
-  document.cookie = `googtrans=${cookieValue}; path=/; ${expires}`;
-  if (domain !== 'localhost' && domain !== '127.0.0.1') {
-    document.cookie = `googtrans=${cookieValue}; path=/; domain=${domain}; ${expires}`;
-    document.cookie = `googtrans=${cookieValue}; path=/; domain=.${domain}; ${expires}`;
+  clearGoogTransCookies();
+
+  if (langCode && langCode !== 'en') {
+    const cookieValue = `/en/${langCode}`;
+    document.cookie = `googtrans=${cookieValue}; path=/; ${expires}`;
+    if (host !== 'localhost' && host !== '127.0.0.1') {
+      document.cookie = `googtrans=${cookieValue}; path=/; domain=${host}; ${expires}`;
+      document.cookie = `googtrans=${cookieValue}; path=/; domain=${getRootDomain(host)}; ${expires}`;
+    }
   }
 
-  // Update Google Translate combo box if present in DOM
-  const combo = document.querySelector('.goog-te-combo');
-  if (combo) {
-    combo.value = langCode;
-    combo.dispatchEvent(new Event('change', { bubbles: true }));
-  } else {
-    window.location.reload();
+  window.dispatchEvent(new CustomEvent('balaji-lang-change', { detail: langCode || 'en' }));
+
+  const combo = document.querySelector('#google_translate_element .goog-te-combo') || document.querySelector('.goog-te-combo');
+  if (combo && combo.options && combo.options.length > 1) {
+    const targetValue = langCode === 'en' ? '' : langCode;
+    const hasOption = Array.from(combo.options).some((opt) => opt.value === targetValue);
+    if (hasOption) {
+      combo.value = targetValue;
+      combo.dispatchEvent(new Event('change', { bubbles: true }));
+      if (langCode === 'en') {
+        // Reload cleanly when returning to original English so Google strips translated DOM wrappers
+        setTimeout(() => window.location.reload(), 120);
+      }
+      return;
+    }
   }
+
+  // Fallback: cookie is already set, reload so Google Translate initializes in the selected language
+  window.location.reload();
 };
 
 export const GoogleTranslate = ({ variant = 'topbar', className = '' }) => {
@@ -61,20 +94,28 @@ export const GoogleTranslate = ({ variant = 'topbar', className = '' }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Sync current language from cookies
+  // Sync current language from cookies & across multiple mounted pickers
   useEffect(() => {
-    const match = document.cookie.match(/googtrans=\/en\/([a-zA-Z_-]+)/);
+    const match = document.cookie.match(/googtrans=\/[a-zA-Z_-]+\/([a-zA-Z_-]+)/);
     if (match && match[1]) {
       setCurrentLang(match[1]);
     }
+
+    const handleLangSync = (e) => {
+      if (e?.detail) setCurrentLang(e.detail);
+    };
 
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setDropdownOpen(false);
       }
     };
+    window.addEventListener('balaji-lang-change', handleLangSync);
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('balaji-lang-change', handleLangSync);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
   }, []);
 
   const handleLanguageChange = (code) => {
@@ -96,9 +137,6 @@ export const GoogleTranslate = ({ variant = 'topbar', className = '' }) => {
     const isNavbar = variant === 'navbar';
     return (
       <div className={`relative inline-flex items-center gap-2 ${className}`} ref={dropdownRef}>
-        {/* Hidden Google Translate Element to prevent raw Google logo and white box */}
-        <div id="google_translate_element" className="sr-only" aria-hidden="true" />
-
         {/* Quick Language Dropdown Pill */}
         <button
           type="button"
