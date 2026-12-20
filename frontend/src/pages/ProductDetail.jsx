@@ -661,41 +661,41 @@ export const ProductDetail = () => {
               {/* Quick Specs Grid */}
               <div className="grid grid-cols-2 gap-3 text-xs">
                 {kmOrHours && (
-                  <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] flex items-center gap-2">
-                    <Gauge className="w-4 h-4 text-[#6B665F]" />
-                    <div>
-                      <div className="text-[10px] text-[#6B665F]">Usage / Run</div>
-                      <div className="font-bold text-[#111111]">{kmOrHours}</div>
+                  <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] flex items-center gap-2 min-w-0 overflow-hidden">
+                    <Gauge className="w-4 h-4 text-[#6B665F] shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] text-[#6B665F] leading-tight">Usage / Run</div>
+                      <div className="font-bold text-[#111111] leading-tight break-words notranslate">{kmOrHours}</div>
                     </div>
                   </div>
                 )}
 
                 {hpPower && (
-                  <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#111111] text-white text-[10px] font-bold flex items-center justify-center">HP</span>
-                    <div>
-                      <div className="text-[10px] text-[#6B665F]">Engine Power</div>
-                      <div className="font-bold text-[#111111] notranslate">{hpPower}</div>
+                  <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] flex items-center gap-2 min-w-0 overflow-hidden">
+                    <span className="w-5 h-5 rounded-full bg-[#111111] text-white text-[9px] font-bold flex items-center justify-center shrink-0 notranslate">HP</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] text-[#6B665F] leading-tight">Engine Power</div>
+                      <div className="font-bold text-[#111111] leading-tight break-words notranslate">{hpPower}</div>
                     </div>
                   </div>
                 )}
 
                 {fuelType && (
-                  <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] flex items-center gap-2">
-                    <Fuel className="w-4 h-4 text-[#6B665F]" />
-                    <div>
-                      <div className="text-[10px] text-[#6B665F]">Fuel Type</div>
-                      <div className="font-bold text-[#111111]">{fuelType}</div>
+                  <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] flex items-center gap-2 min-w-0 overflow-hidden">
+                    <Fuel className="w-4 h-4 text-[#6B665F] shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] text-[#6B665F] leading-tight">Fuel Type</div>
+                      <div className="font-bold text-[#111111] leading-tight break-words">{fuelType}</div>
                     </div>
                   </div>
                 )}
 
                 {rtoPassing && (
-                  <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-[#6B665F]" />
-                    <div>
-                      <div className="text-[10px] text-[#6B665F]">RTO Registration</div>
-                      <div className="font-bold text-[#111111] truncate notranslate">{rtoPassing}</div>
+                  <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] flex items-center gap-2 min-w-0 overflow-hidden">
+                    <MapPin className="w-4 h-4 text-[#6B665F] shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] text-[#6B665F] leading-tight">RTO Registration</div>
+                      <div className="font-bold text-[#111111] leading-tight break-words truncate notranslate">{rtoPassing}</div>
                     </div>
                   </div>
                 )}

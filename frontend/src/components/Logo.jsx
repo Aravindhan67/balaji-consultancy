@@ -22,21 +22,21 @@ export const Logo = ({ size = 'normal', showTagline = true, lightMode = false, a
       </div>
 
       {/* Brand Typography */}
-      <div className="flex flex-col justify-center">
-        <div className="flex items-center gap-1.5 leading-none">
+      <div className="flex flex-col justify-center min-w-0">
+        <div className="flex items-center gap-1.5 leading-none notranslate">
           <span
-            className={`font-heading font-black tracking-tight ${mainTextSize} ${
+            className={`font-heading font-black tracking-tight whitespace-nowrap ${mainTextSize} ${
               lightMode ? 'text-white' : 'text-slate-900'
             }`}
           >
             SRI BALAJI
           </span>
-          <span className="text-[9px] font-extrabold tracking-wider uppercase px-1.5 py-0.5 rounded bg-[#EAF3EB] text-[#2E7D32] border border-[#C8E0CD]">
+          <span className="hidden sm:inline-block text-[9px] font-extrabold tracking-wider uppercase px-1.5 py-0.5 rounded bg-[#EAF3EB] text-[#2E7D32] border border-[#C8E0CD] shrink-0">
             INDIA
           </span>
         </div>
         <span
-          className={`font-heading font-bold tracking-wider uppercase text-[#2E7D32] ${subTextSize} mt-0.5 leading-snug`}
+          className={`font-heading font-bold tracking-wider uppercase text-[#2E7D32] ${subTextSize} mt-0.5 leading-snug truncate`}
         >
           Auto &amp; Agro Consultancy
         </span>
