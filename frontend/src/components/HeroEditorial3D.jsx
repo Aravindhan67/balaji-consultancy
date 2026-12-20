@@ -142,12 +142,12 @@ export const HeroEditorial3D = () => {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="text-[2.7rem] sm:text-[4.8rem] md:text-[6rem] lg:text-[7.2rem] font-semibold leading-[0.94] tracking-[-0.03em] text-[#111111] select-none"
+          className="text-[2.4rem] sm:text-[4.2rem] md:text-[5.2rem] lg:text-[6.2rem] font-semibold leading-[1.2] sm:leading-[1.16] tracking-[-0.02em] text-[#111111] select-none py-1"
         >
           Balaji <span className="text-[#2E7D32] italic font-medium">Yard</span>
         </motion.h1>
 
-        <p className="text-xs sm:text-sm text-[#6B665F] max-w-md mx-auto font-medium">
+        <p className="text-xs sm:text-sm text-[#6B665F] max-w-xl mx-auto font-medium leading-relaxed">
           Pre-Owned Tractors, Utility Cars, Trucks &amp; Agro Equipments.
         </p>
       </div>
@@ -195,8 +195,8 @@ export const HeroEditorial3D = () => {
         )}
       </div>
 
-      {/* Bottom Premium Action Bar (spaced cleanly above mobile bottom nav) */}
-      <div className="relative z-20 w-full px-5 sm:px-10 pb-14 sm:pb-9 pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* Bottom Premium Action Bar (spaced cleanly above mobile bottom nav & WhatsApp pill) */}
+      <div className="relative z-20 w-full px-5 sm:px-10 pb-20 sm:pb-12 pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="text-center sm:text-left">
           <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2E7D32]">
             Auto &amp; Agro Consultancy

@@ -25,22 +25,22 @@ export const Navbar = ({ onOpenSideDrawer }) => {
   return (
     <header className="sticky top-0 z-30 bg-[#F5F1EB]/95 backdrop-blur-md border-b border-[#E3DBD0] transition-all">
       {/* Main Navigation Bar */}
-      <div className="w-full px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
+      <div className="w-full px-3 sm:px-5 lg:px-6">
+        <div className="flex items-center justify-between min-h-[4rem] sm:min-h-[5rem] py-2 gap-2 sm:gap-3">
           {/* Brand Logo */}
-          <div className="min-w-0 flex-1 lg:flex-none">
+          <div className="min-w-0 flex-1 lg:flex-none lg:shrink-0 lg:max-w-[250px] xl:max-w-[300px]">
             <Logo size="normal" showTagline={true} />
           </div>
 
-          {/* Desktop Nav Links - Gliding Spring Pill */}
-          <nav className="hidden lg:flex items-center gap-1.5 shrink-0">
+          {/* Desktop Nav Links - Wraps safely for long translated labels */}
+          <nav className="hidden lg:flex items-center justify-center flex-wrap gap-1 min-w-0 flex-1 px-1">
             {navLinks.map((item) => {
               const active = isActive(item.path);
               return (
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`relative whitespace-nowrap px-4 py-2 rounded-full text-xs xl:text-sm transition-colors duration-200 shrink-0 ${
+                  className={`relative px-2.5 xl:px-3.5 py-1.5 rounded-full text-[11px] xl:text-[13px] leading-tight text-center transition-colors duration-200 max-w-[190px] ${
                     active
                       ? 'text-white font-semibold'
                       : 'text-[#6B665F] hover:text-[#2E7D32] hover:bg-[#EAF3EB]/70 font-medium'
@@ -60,16 +60,17 @@ export const Navbar = ({ onOpenSideDrawer }) => {
           </nav>
 
           {/* Right Action CTAs & Language Switcher */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <GoogleTranslate variant="navbar" />
 
             <a
               href="tel:+919865899228"
               title="Direct Yard Call"
-              className="hidden sm:inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#236628] text-white py-2 px-4 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 bg-[#2E7D32] hover:bg-[#236628] text-white py-2 px-3 xl:px-4 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors shrink-0 notranslate"
             >
               <PhoneCall className="w-3.5 h-3.5 text-white shrink-0" />
-              <span>+91 98658 99228</span>
+              <span className="hidden xl:inline">+91 98658 99228</span>
+              <span className="xl:hidden">Call</span>
             </a>
 
             {/* Mobile Menu Trigger (Opens Side Drawer) */}

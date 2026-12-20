@@ -150,7 +150,7 @@ export const GoogleTranslate = ({ variant = 'topbar', className = '' }) => {
           aria-expanded={dropdownOpen}
         >
           <Globe className={`w-3.5 h-3.5 ${isNavbar ? 'text-[#2E7D32]' : 'text-emerald-200'}`} />
-          <span className="font-semibold">{activeLang.native || activeLang.name}</span>
+          <span className="font-semibold notranslate">{activeLang.native || activeLang.name}</span>
           <ChevronDown
             className={`w-3 h-3 ${isNavbar ? 'text-[#6B665F]' : 'text-emerald-200'} transition-transform ${
               dropdownOpen ? 'rotate-180' : ''
