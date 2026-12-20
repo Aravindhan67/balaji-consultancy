@@ -6,7 +6,7 @@ import { MapPin, Phone, Mail, Clock, ShieldCheck, HeartHandshake, CheckCircle2, 
 
 export const Footer = () => {
   return (
-    <footer className="bg-[#EFE9DF] text-[#6B665F] pt-16 pb-12 border-t border-[#E3DBD0]">
+    <footer className="bg-[#EFE9DF] text-[#6B665F] pt-16 pb-40 lg:pb-12 border-t border-[#E3DBD0]">
       <div className="w-full px-4 sm:px-6 lg:px-8">
         {/* Top Feature Pillars - Minimalist White Supro Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-12 border-b border-[#E3DBD0] mb-12">
@@ -161,14 +161,14 @@ export const Footer = () => {
               </div>
               <div className="flex items-start gap-2">
                 <Phone className="w-4 h-4 text-[#111111] flex-shrink-0 mt-0.5" />
-                <div className="flex flex-col gap-0.5">
+                <div className="flex flex-col gap-0.5 notranslate">
                   <a href="tel:+919865899228" className="hover:text-[#111111] font-semibold transition-colors">+91 98658 99228</a>
                   <a href="tel:+918870688998" className="hover:text-[#111111] font-semibold transition-colors">+91 88706 88998</a>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#111111] flex-shrink-0" />
-                <span>support@balajiconsultancy.com</span>
+                <span className="notranslate break-all">support@balajiconsultancy.com</span>
               </div>
               <div className="flex items-center gap-2 text-[#6B665F]">
                 <Clock className="w-4 h-4 text-[#111111] flex-shrink-0" />
@@ -179,19 +179,19 @@ export const Footer = () => {
         </div>
 
         {/* Bottom Copyright & Language Bar */}
-        <div className="pt-8 border-t border-[#E3DBD0] flex flex-col md:flex-row items-center justify-between text-xs text-[#6B665F] gap-4">
+        <div className="pt-8 border-t border-[#E3DBD0] flex flex-col md:flex-row items-center justify-between text-xs text-[#6B665F] text-center md:text-left gap-4">
           <div>
             © {new Date().getFullYear()} Balaji Auto &amp; Agro Consultancy. All rights reserved.
           </div>
 
           {/* Google Translate Quick Languages */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2">
             <GoogleTranslate variant="navbar" />
           </div>
 
-          <div className="flex items-center gap-4 text-[11px]">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px]">
             <span>100% Genuine Pre-Owned Machinery</span>
-            <span>•</span>
+            <span className="hidden sm:inline">•</span>
             <span>Tamil Nadu &amp; All-India Delivery</span>
           </div>
         </div>
