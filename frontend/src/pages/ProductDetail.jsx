@@ -242,7 +242,7 @@ export const ProductDetail = () => {
       );
     }
 
-    const firstImg = product.images?.[0] ? resolveImageUrl(product.images[0]) : 'https://sribalajiautoconsulting.com/sri-balaji-logo.jpg';
+    const firstImg = product.images?.[0] ? resolveImageUrl(product.images[0]) : 'https://www.sribalajiautoconsulting.com/sri-balaji-logo.jpg';
     const ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle) ogTitle.setAttribute('content', seoTitle);
     const ogDesc = document.querySelector('meta[property="og:description"]');
@@ -274,7 +274,7 @@ export const ProductDetail = () => {
             product.status === 'sold'
               ? 'https://schema.org/OutOfStock'
               : 'https://schema.org/InStock',
-          url: `https://sribalajiautoconsulting.com/products/${product._id}`
+          url: `https://www.sribalajiautoconsulting.com/products/${product._id}`
         }
       },
       {
@@ -285,19 +285,19 @@ export const ProductDetail = () => {
             '@type': 'ListItem',
             position: 1,
             name: 'Home',
-            item: 'https://sribalajiautoconsulting.com/'
+            item: 'https://www.sribalajiautoconsulting.com/'
           },
           {
             '@type': 'ListItem',
             position: 2,
             name: 'Vehicle Stock',
-            item: 'https://sribalajiautoconsulting.com/products'
+            item: 'https://www.sribalajiautoconsulting.com/products'
           },
           {
             '@type': 'ListItem',
             position: 3,
             name: product.title,
-            item: `https://sribalajiautoconsulting.com/products/${product._id}`
+            item: `https://www.sribalajiautoconsulting.com/products/${product._id}`
           }
         ]
       }

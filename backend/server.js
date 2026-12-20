@@ -97,7 +97,7 @@ app.use('/uploads', express.static(uploadsPath, {
 // Dynamic XML Sitemap for Google Search indexing (static routes + all live available vehicles)
 app.get('/sitemap.xml', async (req, res) => {
   try {
-    const baseUrl = 'https://sribalajiautoconsulting.com';
+    const baseUrl = 'https://www.sribalajiautoconsulting.com';
     const staticPages = [
       { loc: `${baseUrl}/`, changefreq: 'daily', priority: '1.0' },
       { loc: `${baseUrl}/products`, changefreq: 'daily', priority: '0.9' },
