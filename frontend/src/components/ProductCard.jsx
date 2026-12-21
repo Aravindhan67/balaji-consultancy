@@ -156,31 +156,31 @@ export const ProductCard = ({ product }) => {
         </div>
 
         {/* Price & Actions Footer */}
-        <div className="mt-4 pt-3 border-t border-[#F0EBE3] flex items-center justify-between gap-2">
-          <div>
-            <span className="text-[11px] text-[#6B665F] block">Yard Price</span>
-            <div className="font-heading font-bold text-lg text-[#111111] notranslate">
+        <div className="mt-4 pt-3 border-t border-[#F0EBE3] flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <span className="text-[11px] text-[#6B665F] block truncate">Yard Price</span>
+            <div className="font-heading font-bold text-lg text-[#111111] whitespace-nowrap notranslate">
               {formatINR(price)}
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0 ml-auto">
             <a
               href={`https://wa.me/919865899228?text=${waMessage}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 rounded-xl bg-[#FAF8F5] text-[#111111] hover:bg-[#2E7D32] hover:text-white border border-[#E3DBD0] hover:border-[#2E7D32] transition-colors"
+              className="p-2 rounded-xl bg-[#FAF8F5] text-[#111111] hover:bg-[#2E7D32] hover:text-white border border-[#E3DBD0] hover:border-[#2E7D32] flex items-center justify-center shrink-0 transition-colors"
               title="Quick WhatsApp Enquiry"
             >
-              <MessageSquare className="w-4 h-4" />
+              <MessageSquare className="w-4 h-4 shrink-0" />
             </a>
 
             <Link
               to={`/products/${_id}`}
-              className="group/btn inline-flex items-center gap-1.5 text-xs font-semibold bg-[#2E7D32] hover:bg-[#236628] text-white px-4 py-2 rounded-xl transition-colors"
+              className="group/btn inline-flex items-center justify-center gap-1.5 text-xs font-semibold bg-[#2E7D32] hover:bg-[#236628] text-white px-3.5 py-2 rounded-xl whitespace-nowrap shrink-0 transition-colors"
             >
               <span>Details</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
             </Link>
           </div>
         </div>

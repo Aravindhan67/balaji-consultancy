@@ -217,3 +217,22 @@ iframe.skiptranslate,
   visibility: hidden !important;
 }
 
+/* Keep buttons, pill CTAs, and icons evenly aligned across all languages */
+button svg,
+a svg {
+  flex-shrink: 0;
+}
+
+button font,
+a font {
+  vertical-align: inherit !important;
+}
+
+button,
+a[class*="rounded-full"],
+a[class*="rounded-xl"] {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
