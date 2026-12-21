@@ -267,32 +267,6 @@ export const initialProducts = [
     location: 'Balaji Yard'
   },
   {
-    title: 'Toyota Innova Crysta 2.4 VX (7-Seater)',
-    category: 'car',
-    subCategory: 'second_hand_vehicle',
-    brand: 'Toyota',
-    modelYear: 2018,
-    price: 1480000,
-    condition: 'Excellent',
-    kmOrHours: '88,000 km',
-    fuelType: 'Diesel',
-    rtoPassing: 'KL-07 Ernakulam',
-    ownership: '2nd Owner',
-    hpPower: '148 BHP',
-    images: ['/uploads/car-toyota-innova.jpg'],
-    featured: true,
-    status: 'available',
-    description: 'Legendary bulletproof reliability Toyota Innova Crysta 2.4 VX. Captain seat layout for unmatched long-distance touring comfort. Complete service history maintained at authorized Toyota dealership. Non-meter-tampered guarantee.',
-    specs: {
-      'Engine': '2393 cc 2GD-FTV Turbo Diesel',
-      'Transmission': '5-Speed Manual with Eco / Power Mode',
-      'Seating': '7 Captain Executive Seats',
-      'Comfort': 'Automatic Climate Control, Push Button Start',
-      'Durability': 'Engine tested up to 5,00,000 km life'
-    },
-    location: 'Balaji Premium Yard'
-  },
-  {
     title: 'Maruti Suzuki WagonR VXI 1.2 (Company CNG)',
     category: 'car',
     subCategory: 'second_hand_vehicle',
