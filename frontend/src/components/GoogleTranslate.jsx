@@ -159,7 +159,10 @@ export const GoogleTranslate = ({ variant = 'topbar', className = '' }) => {
         </button>
 
         {dropdownOpen && (
-          <div className="fixed left-1/2 -translate-x-1/2 top-16 w-[calc(100vw-24px)] max-w-xs sm:absolute sm:left-auto sm:translate-x-0 sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-white rounded-2xl shadow-2xl border border-[#E3DBD0] p-3.5 text-[#111111] z-50 text-left animate-in fade-in zoom-in-95 duration-150">
+          <div
+            translate="no"
+            className="notranslate fixed left-1/2 -translate-x-1/2 top-16 w-[calc(100vw-24px)] max-w-xs sm:absolute sm:left-auto sm:translate-x-0 sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-white rounded-2xl shadow-2xl border border-[#E3DBD0] p-3.5 text-[#111111] z-50 text-left animate-in fade-in zoom-in-95 duration-150"
+          >
             {/* Header */}
             <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-[#F0EBE3]">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
@@ -203,7 +206,7 @@ export const GoogleTranslate = ({ variant = 'topbar', className = '' }) => {
                 More Languages:
               </label>
               <select
-                value={currentLang}
+                value={OTHER_LANGUAGES.some((l) => l.code === currentLang) ? currentLang : ''}
                 onChange={(e) => handleLanguageChange(e.target.value)}
                 className="w-full text-xs font-semibold bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-2.5 py-1.5 text-[#111111] focus:outline-none focus:border-[#2E7D32] cursor-pointer"
               >
@@ -223,7 +226,7 @@ export const GoogleTranslate = ({ variant = 'topbar', className = '' }) => {
 
   // Mobile Drawer Variant
   return (
-    <div className={`p-4 bg-white rounded-2xl border border-[#E3DBD0] space-y-3 ${className}`}>
+    <div translate="no" className={`notranslate p-4 bg-white rounded-2xl border border-[#E3DBD0] space-y-3 ${className}`}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-[#EAF3EB] text-[#2E7D32] flex items-center justify-center">
