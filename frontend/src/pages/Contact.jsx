@@ -337,11 +337,11 @@ export const Contact = () => {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-[#111111]">Direct Consultant Desk</div>
-                  <p className="text-xs text-[#6B665F] mt-1 flex flex-col gap-0.5">
-                    <a href="tel:+919865899228" className="hover:text-[#111111] font-semibold">
+                  <p className="text-xs text-[#6B665F] mt-1 flex flex-col gap-0.5 notranslate">
+                    <a href="tel:+919865899228" className="hover:text-[#2E7D32] font-semibold whitespace-nowrap transition-colors">
                       +91 98658 99228
                     </a>
-                    <a href="tel:+918870688998" className="hover:text-[#111111] font-semibold">
+                    <a href="tel:+918870688998" className="hover:text-[#2E7D32] font-semibold whitespace-nowrap transition-colors">
                       +91 88706 88998
                     </a>
                   </p>

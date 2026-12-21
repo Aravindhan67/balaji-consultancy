@@ -756,11 +756,11 @@ export const Quotation = () => {
                 <div className="text-[11px] text-[#6B665F] mb-2 font-medium">Need urgent assistance?</div>
                 <a
                   href="tel:+919865899228"
-                  className="group w-full bg-[#FAF8F5] hover:bg-[#2E7D32] text-[#111111] hover:text-white font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-full border border-[#E3DBD0] hover:border-[#2E7D32] flex items-center justify-center gap-2 text-center leading-snug transition-colors"
+                  className="group w-full bg-[#FAF8F5] hover:bg-[#2E7D32] text-[#111111] hover:text-white font-bold text-xs uppercase tracking-wider px-5 py-3.5 rounded-full border border-[#E3DBD0] hover:border-[#2E7D32] flex items-center justify-center gap-3 text-center leading-snug transition-colors"
                 >
-                  <PhoneCall className="w-3.5 h-3.5 shrink-0 text-[#111111] group-hover:text-white transition-colors" />
+                  <PhoneCall className="w-4 h-4 shrink-0 text-[#2E7D32] group-hover:text-white transition-colors" />
                   <span className="flex flex-col items-center">
-                    <span>Call Valuation Desk:</span>
+                    <span>Call Valuation Desk</span>
                     <span className="notranslate flex flex-col sm:flex-row sm:items-center sm:gap-1.5">
                       <span className="whitespace-nowrap">+91 98658 99228</span>
                       <span className="hidden sm:inline">/</span>

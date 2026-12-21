@@ -449,10 +449,17 @@ export const Home = () => {
                 </Link>
                 <a
                   href="tel:+919865899228"
-                  className="inline-flex items-center gap-2 bg-[#FAF8F5] hover:bg-[#EAE3D7] text-[#111111] font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl border border-[#E3DBD0] transition-colors"
+                  className="inline-flex items-center justify-center gap-3 bg-[#FAF8F5] hover:bg-[#EAE3D7] text-[#111111] font-semibold text-xs sm:text-sm px-5 py-3 rounded-xl border border-[#E3DBD0] transition-colors text-center leading-snug"
                 >
-                  <PhoneCall className="w-4 h-4 text-[#2E7D32]" />
-                  <span>Call Yard (+91 98658 99228 / +91 88706 88998)</span>
+                  <PhoneCall className="w-4 h-4 shrink-0 text-[#2E7D32]" />
+                  <span className="flex flex-col items-center sm:items-start">
+                    <span>Call Yard</span>
+                    <span className="notranslate flex flex-col sm:flex-row sm:items-center sm:gap-1.5">
+                      <span className="whitespace-nowrap">+91 98658 99228</span>
+                      <span className="hidden sm:inline">/</span>
+                      <span className="whitespace-nowrap">+91 88706 88998</span>
+                    </span>
+                  </span>
                 </a>
               </div>
             </div>
