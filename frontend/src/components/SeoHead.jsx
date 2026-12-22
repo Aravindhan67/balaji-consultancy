@@ -7,35 +7,35 @@ const ROUTE_META = {
   '/': {
     title: 'Used Tractors, Cars & Trucks - Sri Balaji Erode',
     description:
-      'Certified pre-owned tractors, utility cars, commercial trucks, and agro equipments serving all 38 districts of Tamil Nadu and pan-India. 120-point inspection and verified RTO RC/NOC transfer.',
+      'Certified used tractors, cars, trucks & agro equipment across Tamil Nadu. 120-point inspection, fair pricing & verified RTO RC/NOC transfer.',
     keywords:
       'top 10 tractor dealer Tamil Nadu, second hand tractor all districts Tamil Nadu, Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Vellore Thanjavur Tirunelveli Tiruppur Dharmapuri Krishnagiri Karur, pre-owned cars commercial trucks India, Sri Balaji Auto Consulting'
   },
   '/products': {
     title: 'Used Vehicle Stock - Sri Balaji Auto & Agro',
     description:
-      'Browse certified pre-owned tractors, cars, trucks, and agro equipments at Sri Balaji Yard with delivery & RTO transfer across all districts of Tamil Nadu and India.',
+      'Browse certified used tractors, cars, trucks & agro equipment at Sri Balaji Yard, Erode. Fast delivery & RTO transfer across Tamil Nadu.',
     keywords:
       'used tractor stock all districts Tamil Nadu, second hand Mahindra Swaraj John Deere Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Thanjavur Tirunelveli, commercial trucks Tamil Nadu, Balaji Yard stock'
   },
   '/about': {
     title: 'About Us - Sri Balaji Auto & Agro Consultancy',
     description:
-      'Trusted tractor and utility vehicle consultancy serving all 38 districts of Tamil Nadu & pan-India with 120-point mechanical inspection and interstate RTO RC/NOC transfer.',
+      'Trusted auto & agro consultancy in Erode serving all 38 districts of Tamil Nadu with 120-point inspection and verified RTO RC/NOC transfer.',
     keywords:
       'best auto consultancy Tamil Nadu all districts, trusted tractor dealer Tamil Nadu, top 10 agro consultancy India, RTO NOC RC transfer Tamil Nadu'
   },
   '/quotation': {
     title: 'Sell Tractor or Get Quote - Sri Balaji Erode',
     description:
-      'Sell your tractor, car, or truck at fair market value or request a buy price quote on available stock across all districts of Tamil Nadu and pan-India.',
+      'Sell your tractor, car, or truck at fair market value or request a price quote on available stock across Tamil Nadu. Instant valuation.',
     keywords:
       'sell used tractor all districts Tamil Nadu, tractor valuation Chennai Coimbatore Madurai Trichy Salem Erode, buy price quote second hand tractor, instant cash tractor sale India'
   },
   '/contact': {
     title: 'Contact Erode Yard - Sri Balaji Auto & Agro',
     description:
-      'Visit Sri Balaji Auto & Agro Consultancy at Near Erode Outer Ring Rd, Rangampalayam, Erode, Tamil Nadu 638009 or call +91 98658 99228 / +91 88706 88998 for vehicle enquiries and RTO transfer across all districts of Tamil Nadu.',
+      'Visit Sri Balaji Auto & Agro Consultancy in Rangampalayam, Erode or call +91 98658 99228 for vehicle enquiries and RTO transfer support.',
     keywords:
       'Sri Balaji Auto Consultancy phone, tractor dealer contact all districts Tamil Nadu, Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Vellore Thanjavur Tirunelveli'
   }
