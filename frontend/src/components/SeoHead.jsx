@@ -5,11 +5,11 @@ const SITE_URL = 'https://www.sribalajiautoconsulting.com';
 
 const ROUTE_META = {
   '/': {
-    title: 'Used Tractors, Cars & Trucks - Sri Balaji Erode',
+    title: 'Second Hand Tractor Seller Erode | Sri Balaji',
     description:
-      'Certified used tractors, cars, trucks & agro equipment across Tamil Nadu. 120-point inspection, fair pricing & verified RTO RC/NOC transfer.',
+      'Trusted second hand tractor seller in Erode, Tamil Nadu. Buy or sell used tractors, cars & trucks with 120-point inspection & RTO RC transfer.',
     keywords:
-      'top 10 tractor dealer Tamil Nadu, second hand tractor all districts Tamil Nadu, Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Vellore Thanjavur Tirunelveli Tiruppur Dharmapuri Krishnagiri Karur, pre-owned cars commercial trucks India, Sri Balaji Auto Consulting'
+      'second hand tractor seller, used tractor seller Tamil Nadu, buy and sell old tractors Erode, top 10 tractor dealer Tamil Nadu, second hand tractor all districts Tamil Nadu, Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Vellore Thanjavur Tirunelveli Tiruppur Dharmapuri Krishnagiri Karur, pre-owned cars commercial trucks India, Sri Balaji Auto Consulting'
   },
   '/products': {
     title: 'Used Vehicle Stock - Sri Balaji Auto & Agro',
@@ -26,11 +26,11 @@ const ROUTE_META = {
       'best auto consultancy Tamil Nadu all districts, trusted tractor dealer Tamil Nadu, top 10 agro consultancy India, RTO NOC RC transfer Tamil Nadu'
   },
   '/quotation': {
-    title: 'Sell Tractor or Get Quote - Sri Balaji Erode',
+    title: 'Sell Old Tractor & Get Quote | Sri Balaji Erode',
     description:
-      'Sell your tractor, car, or truck at fair market value or request a price quote on available stock across Tamil Nadu. Instant valuation.',
+      'Looking for a second hand tractor seller or buyer? Get an instant quote to sell your old tractor, car, or truck across Tamil Nadu.',
     keywords:
-      'sell used tractor all districts Tamil Nadu, tractor valuation Chennai Coimbatore Madurai Trichy Salem Erode, buy price quote second hand tractor, instant cash tractor sale India'
+      'second hand tractor seller, sell used tractor all districts Tamil Nadu, tractor valuation Chennai Coimbatore Madurai Trichy Salem Erode, buy price quote second hand tractor, instant cash tractor sale India'
   },
   '/contact': {
     title: 'Contact Erode Yard - Sri Balaji Auto & Agro',
