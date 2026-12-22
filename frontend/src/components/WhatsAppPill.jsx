@@ -22,6 +22,7 @@ export const WhatsAppPill = ({ phoneNumber = '919865899228', defaultMessage = 'H
           >
             <button 
               onClick={() => setShowTooltip(false)}
+              aria-label="Close WhatsApp support tooltip"
               className="absolute top-2 right-2 text-slate-400 hover:text-slate-600"
             >
               <X className="w-3.5 h-3.5" />
@@ -45,14 +46,17 @@ export const WhatsAppPill = ({ phoneNumber = '919865899228', defaultMessage = 'H
           whileTap={{ scale: 0.94 }}
           className="w-12 h-12 bg-white text-emerald-800 border border-slate-200 rounded-full flex items-center justify-center shadow-lg hover:bg-slate-50 hover:shadow-xl transition-colors"
           title="Direct Call to Balaji Yard"
+          aria-label="Call Sri Balaji Auto & Agro Consultancy Yard"
         >
           <PhoneCall className="w-5 h-5" />
+          <span className="sr-only">Call Sri Balaji Auto &amp; Agro Consultancy</span>
         </motion.a>
 
         <motion.a
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label="WhatsApp Enquiry to Sri Balaji Auto & Agro Consultancy"
           onMouseEnter={() => setShowTooltip(true)}
           whileHover={{ scale: 1.05, y: -2 }}
           whileTap={{ scale: 0.96 }}

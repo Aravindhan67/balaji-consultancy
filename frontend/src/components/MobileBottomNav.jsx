@@ -48,8 +48,10 @@ export const MobileBottomNav = ({ onOpenSideDrawer }) => {
             to="/products"
             className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center border-2 border-[#F5F1EB] bg-[#2E7D32] hover:bg-[#236628] text-white transform active:scale-95 transition-all shadow-md shadow-[#2E7D32]/20"
             title="Browse Certified Vehicle Stock"
+            aria-label="Browse Certified Vehicle Stock"
           >
             <Layers className="w-5 h-5 shrink-0 text-white stroke-[2.5]" />
+            <span className="sr-only">Browse Certified Vehicle Stock</span>
           </Link>
           <span className="w-full text-center truncate text-[10px] leading-tight font-bold uppercase tracking-wide text-[#2E7D32] mt-1">Stock</span>
         </div>

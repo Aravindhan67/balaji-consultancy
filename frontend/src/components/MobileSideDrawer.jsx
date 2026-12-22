@@ -1,4 +1,4 @@
-﻿import React, { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from './Logo';
 import { GoogleTranslate } from './GoogleTranslate';
@@ -164,8 +164,10 @@ export const MobileSideDrawer = ({ isOpen, onClose }) => {
               rel="noopener noreferrer"
               className="p-3 bg-[#25D366] text-white rounded-full shadow-sm hover:bg-[#20ba59] transition-colors"
               title="WhatsApp"
+              aria-label="Chat on WhatsApp with Sri Balaji Auto & Agro Consultancy"
             >
               <MessageSquare className="w-4 h-4 fill-current" />
+              <span className="sr-only">Chat on WhatsApp</span>
             </a>
           </div>
 

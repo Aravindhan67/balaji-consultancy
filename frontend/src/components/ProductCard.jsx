@@ -64,7 +64,11 @@ export const ProductCard = ({ product }) => {
   return (
     <article className="group bg-white rounded-2xl overflow-hidden border border-[#E3DBD0] flex flex-col justify-between transition-all duration-200 hover:border-[#2E7D32]/60 hover:shadow-md">
       {/* Vehicle Photo */}
-      <Link to={`/products/${_id}`} className="relative aspect-[16/10] bg-[#FAF8F5] overflow-hidden block">
+      <Link
+        to={`/products/${_id}`}
+        aria-label={`View details for ${title}`}
+        className="relative aspect-[16/10] bg-[#FAF8F5] overflow-hidden block"
+      >
         <img
           src={imageUrl}
           alt={title}
@@ -171,8 +175,10 @@ export const ProductCard = ({ product }) => {
               rel="noopener noreferrer"
               className="p-2 rounded-xl bg-[#FAF8F5] text-[#111111] hover:bg-[#2E7D32] hover:text-white border border-[#E3DBD0] hover:border-[#2E7D32] flex items-center justify-center shrink-0 transition-colors"
               title="Quick WhatsApp Enquiry"
+              aria-label={`WhatsApp enquiry for ${title}`}
             >
               <MessageSquare className="w-4 h-4 shrink-0" />
+              <span className="sr-only">WhatsApp enquiry for {title}</span>
             </a>
 
             <Link
