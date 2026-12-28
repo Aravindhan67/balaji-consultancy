@@ -168,7 +168,16 @@ export const Quotation = () => {
         modelName: isRtoMode
           ? `${formData.regNumber.trim().toUpperCase()} (${formData.rtoService})`
           : formData.modelName.trim(),
-        notes: rtoSummary,
+        regNumber: isRtoMode ? formData.regNumber.trim().toUpperCase() : '',
+        rtoOffice: isRtoMode ? formData.rtoOffice.trim() : '',
+        ownerSerial: isRtoMode ? formData.ownerSerial : '',
+        chassisNo: isRtoMode ? formData.chassisNo.trim().toUpperCase() : '',
+        engineNo: isRtoMode ? formData.engineNo.trim().toUpperCase() : '',
+        rtoService: isRtoMode ? formData.rtoService : '',
+        hypothecationStatus: isRtoMode ? formData.hypothecationStatus : '',
+        insuranceStatus: isRtoMode ? formData.insuranceStatus : '',
+        fcValidity: isRtoMode ? formData.fcValidity.trim() : '',
+        notes: isRtoMode ? formData.notes.trim() : rtoSummary,
         photos: uploadedPhotos
       });
       if (res.success) {

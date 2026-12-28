@@ -21,6 +21,16 @@ const quotationSchema = new mongoose.Schema({
   expectedPrice: { type: String, default: '' },
   condition: { type: String, default: 'Good' },
   notes: { type: String, default: '' },
+  // Indian RTO / Valuation structured fields
+  regNumber: { type: String, default: '' },
+  rtoOffice: { type: String, default: '' },
+  ownerSerial: { type: String, default: '' },
+  chassisNo: { type: String, default: '' },
+  engineNo: { type: String, default: '' },
+  rtoService: { type: String, default: '' },
+  hypothecationStatus: { type: String, default: '' },
+  insuranceStatus: { type: String, default: '' },
+  fcValidity: { type: String, default: '' },
   photos: [{ type: String }],
   status: { 
     type: String, 

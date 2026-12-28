@@ -1159,8 +1159,12 @@ export const AdminDashboard = () => {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold text-slate-900 text-sm">{q.name}</span>
                         <span className="text-xs text-slate-400">• {formatDate(q.createdAt)}</span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 uppercase">
-                          {q.type.replace('_', ' ')}
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                          q.type === 'consultancy_valuation'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          {q.type === 'consultancy_valuation' ? 'RTO / Valuation' : q.type.replace('_', ' ')}
                         </span>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           q.status === 'pending' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'
@@ -1169,12 +1173,53 @@ export const AdminDashboard = () => {
                         </span>
                       </div>
 
-                      <div className="text-xs text-slate-700">
-                        <strong>Vehicle:</strong> {q.brand} {q.modelName} ({q.year} Model) • <strong>Expected:</strong> {q.expectedPrice || 'Open to Offer'}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        Contact: {q.phone} • City: {q.city} • Condition: {q.condition}
-                      </div>
+                      {q.type === 'consultancy_valuation' ? (
+                        <div className="space-y-2">
+                          <div className="text-xs text-slate-700">
+                            <strong>RTO Service:</strong> {q.rtoService || q.modelName} • <strong>Vehicle Class:</strong> {q.vehicleType} • <strong>Year:</strong> {q.year}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            Contact: {q.phone} • City: {q.city}
+                          </div>
+                          {(q.regNumber || q.rtoOffice || q.ownerSerial || q.hypothecationStatus || q.insuranceStatus || q.chassisNo || q.engineNo || q.fcValidity) && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 bg-[#FAF8F5] border border-[#E3DBD0] p-3 rounded-xl text-[11px]">
+                              {q.regNumber && (
+                                <div><span className="text-slate-500 block">RC Number</span><strong className="text-slate-900">{q.regNumber}</strong></div>
+                              )}
+                              {q.rtoOffice && (
+                                <div><span className="text-slate-500 block">RTO Office</span><strong className="text-slate-900">{q.rtoOffice}</strong></div>
+                              )}
+                              {q.ownerSerial && (
+                                <div><span className="text-slate-500 block">Owner Serial</span><strong className="text-slate-900">{q.ownerSerial}</strong></div>
+                              )}
+                              {q.hypothecationStatus && (
+                                <div><span className="text-slate-500 block">Hypothecation / Loan</span><strong className="text-slate-900">{q.hypothecationStatus}</strong></div>
+                              )}
+                              {q.insuranceStatus && (
+                                <div><span className="text-slate-500 block">Insurance</span><strong className="text-slate-900">{q.insuranceStatus}</strong></div>
+                              )}
+                              {q.fcValidity && (
+                                <div><span className="text-slate-500 block">FC Validity</span><strong className="text-slate-900">{q.fcValidity}</strong></div>
+                              )}
+                              {q.chassisNo && (
+                                <div><span className="text-slate-500 block">Chassis No.</span><strong className="text-slate-900">{q.chassisNo}</strong></div>
+                              )}
+                              {q.engineNo && (
+                                <div><span className="text-slate-500 block">Engine No.</span><strong className="text-slate-900">{q.engineNo}</strong></div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <>
+                          <div className="text-xs text-slate-700">
+                            <strong>Vehicle:</strong> {q.brand} {q.modelName} ({q.year} Model) • <strong>Expected:</strong> {q.expectedPrice || 'Open to Offer'}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            Contact: {q.phone} • City: {q.city} • Condition: {q.condition}
+                          </div>
+                        </>
+                      )}
                       {q.notes && (
                         <p className="text-xs text-slate-600 italic bg-[#FAF8F5] border border-[#E3DBD0] p-2.5 rounded-xl break-words">
                           "{q.notes}"
