@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
@@ -23,6 +23,16 @@ export const Products = () => {
   const [sortBy, setSortBy] = useState('newest');
   const [priceMax, setPriceMax] = useState(null); // null means all budgets, dynamic cap
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const resultsRef = useRef(null);
+
+  const scrollToResults = () => {
+    setMobileFiltersOpen(false);
+    setTimeout(() => {
+      if (resultsRef.current) {
+        resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 60);
+  };
 
   const activeFilterCount = [
     category !== 'all',
@@ -110,11 +120,13 @@ export const Products = () => {
   const handleCategorySelect = (selectedCategory) => {
     setCategory(selectedCategory);
     updateUrlParams(selectedCategory, brand, searchQuery);
+    scrollToResults();
   };
 
   const handleBrandSelect = (selectedBrand) => {
     setBrand(selectedBrand);
     updateUrlParams(category, selectedBrand, searchQuery);
+    scrollToResults();
   };
 
   const handleSearchChange = (val) => {
@@ -129,6 +141,7 @@ export const Products = () => {
     setSortBy('newest');
     setPriceMax(null);
     setSearchParams(new URLSearchParams());
+    scrollToResults();
   };
 
   // Safe array operations
@@ -320,7 +333,7 @@ export const Products = () => {
           {/* Mobile Close / Apply Button */}
           <button
             type="button"
-            onClick={() => setMobileFiltersOpen(false)}
+            onClick={scrollToResults}
             className="lg:hidden w-full bg-[#2E7D32] hover:bg-[#236628] text-white font-bold text-xs uppercase tracking-wider py-3 rounded-full transition-colors"
           >
             Show Vehicles ({filteredProducts.length})
@@ -329,7 +342,7 @@ export const Products = () => {
         </div>
 
         {/* Right Main Product Listing */}
-        <div className="lg:col-span-3 space-y-4">
+        <div ref={resultsRef} className="lg:col-span-3 space-y-4 scroll-mt-24">
           {/* Top Sort & Count Control Bar */}
           <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#E3DBD0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 overflow-hidden">
             <div className="text-xs text-[#6B665F] w-full sm:w-auto min-w-0 break-words">
