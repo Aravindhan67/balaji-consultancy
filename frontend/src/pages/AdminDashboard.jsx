@@ -1627,7 +1627,7 @@ export const AdminDashboard = () => {
                         <option value="tractor">🚜 Tractor</option>
                         <option value="car">🚗 Car</option>
                         <option value="truck">🚚 Truck</option>
-                        <option value="agro_equipment">🌾 Tractor Agro Equipment</option>
+                        <option value="agro_equipment">🌾 Agro Equipments</option>
                       </select>
                     </div>
 
