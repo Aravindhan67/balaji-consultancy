@@ -11,8 +11,8 @@ export const Navbar = ({ onOpenSideDrawer }) => {
   const navLinks = [
     { label: 'Home', path: '/' },
     { label: 'Buy Vehicle', path: '/products' },
-    { label: 'About Us', path: '/about' },
     { label: 'Sell Vehicle', path: '/quotation' },
+    { label: 'About Us', path: '/about' },
     { label: 'Contact & Enquiry', path: '/contact' }
   ];
 
