@@ -87,12 +87,6 @@ export const Footer = () => {
                   Agro Equipments
                 </Link>
               </li>
-              <li>
-                <Link to="/admin/login" className="hover:text-[#2E7D32] flex items-center gap-1 transition-colors text-[#6B665F]">
-                  <ChevronRight className="w-3 h-3 text-[#2E7D32] shrink-0" />
-                  Admin Login
-                </Link>
-              </li>
             </ul>
           </div>
 
