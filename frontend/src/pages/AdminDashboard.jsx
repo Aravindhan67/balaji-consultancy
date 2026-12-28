@@ -767,7 +767,7 @@ export const AdminDashboard = () => {
 
           <button
             onClick={() => setActiveTab('admin_users')}
-            className={`col-span-2 sm:col-span-1 w-full sm:w-auto justify-center px-2.5 sm:px-4 py-2.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+            className={`w-full sm:w-auto justify-center px-2.5 sm:px-4 py-2.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === 'admin_users'
                 ? 'bg-[#2E7D32] text-white shadow-xs'
                 : 'text-[#6B665F] hover:text-[#111111] hover:bg-[#FAF8F5]'
