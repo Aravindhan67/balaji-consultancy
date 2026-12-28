@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import { api } from '../services/api';
 import {
   validateName,
@@ -22,21 +22,34 @@ import {
   X
 } from 'lucide-react';
 
+const getInitialFormData = (type = 'sell_vehicle') => ({
+  name: '',
+  phone: '',
+  email: '',
+  city: '',
+  type,
+  vehicleType: 'tractor',
+  brand: 'Mahindra',
+  modelName: '',
+  year: 2020,
+  expectedPrice: '',
+  condition: 'Excellent',
+  notes: '',
+  // Indian RTO / Valuation specific fields
+  regNumber: '',
+  rtoOffice: '',
+  ownerSerial: '1st Owner',
+  chassisNo: '',
+  engineNo: '',
+  rtoService: 'Fair Market Valuation',
+  hypothecationStatus: 'No Loan / Clear Title',
+  insuranceStatus: 'Valid',
+  fcValidity: ''
+});
+
 export const Quotation = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    city: '',
-    type: 'sell_vehicle',
-    vehicleType: 'tractor',
-    brand: 'Mahindra',
-    modelName: '',
-    year: 2020,
-    expectedPrice: '',
-    condition: 'Excellent',
-    notes: ''
-  });
+  const [formData, setFormData] = useState(getInitialFormData('sell_vehicle'));
+  const step2Ref = useRef(null);
 
   const [uploadedPhotos, setUploadedPhotos] = useState([]);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
@@ -44,6 +57,21 @@ export const Quotation = () => {
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
+
+  const isRtoMode = formData.type === 'consultancy_valuation';
+
+  const handleRequirementSwitch = (newType) => {
+    if (newType === formData.type) return;
+    setFormData(getInitialFormData(newType));
+    setUploadedPhotos([]);
+    setFieldErrors({});
+    setErrorMsg('');
+    setTimeout(() => {
+      if (step2Ref.current) {
+        step2Ref.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 60);
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -87,14 +115,23 @@ export const Quotation = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const errors = {
-      modelName: validateText(formData.modelName, 'Model Name / HP', { required: true, min: 2, max: 100 }),
-      year: validateYear(formData.year, { required: true, min: 1980 }),
-      expectedPrice: validatePositiveNumber(formData.expectedPrice, 'Expected Price', { required: false, min: 1000 }),
-      name: validateName(formData.name, 'Full Name'),
-      phone: validateIndianPhone(formData.phone, true),
-      city: validateText(formData.city, 'City / District / State', { required: true, min: 2, max: 80 })
-    };
+    const errors = isRtoMode
+      ? {
+          regNumber: validateText(formData.regNumber, 'Registration Number (RC No.)', { required: true, min: 6, max: 20 }),
+          rtoOffice: validateText(formData.rtoOffice, 'RTO Office / Code', { required: true, min: 3, max: 80 }),
+          year: validateYear(formData.year, { required: true, min: 1980 }),
+          name: validateName(formData.name, 'Full Name'),
+          phone: validateIndianPhone(formData.phone, true),
+          city: validateText(formData.city, 'City / District / State', { required: true, min: 2, max: 80 })
+        }
+      : {
+          modelName: validateText(formData.modelName, 'Model Name / HP', { required: true, min: 2, max: 100 }),
+          year: validateYear(formData.year, { required: true, min: 1980 }),
+          expectedPrice: validatePositiveNumber(formData.expectedPrice, 'Expected Price', { required: false, min: 1000 }),
+          name: validateName(formData.name, 'Full Name'),
+          phone: validateIndianPhone(formData.phone, true),
+          city: validateText(formData.city, 'City / District / State', { required: true, min: 2, max: 80 })
+        };
 
     if (hasFormErrors(errors)) {
       setFieldErrors(errors);
@@ -106,13 +143,32 @@ export const Quotation = () => {
     setErrorMsg('');
     setFieldErrors({});
     try {
+      const rtoSummary = isRtoMode
+        ? [
+            `RTO Service: ${formData.rtoService}`,
+            `Reg. No (RC): ${formData.regNumber.trim().toUpperCase()}`,
+            `RTO Office: ${formData.rtoOffice.trim()}`,
+            `Owner Serial: ${formData.ownerSerial}`,
+            formData.chassisNo.trim() ? `Chassis No: ${formData.chassisNo.trim().toUpperCase()}` : null,
+            formData.engineNo.trim() ? `Engine No: ${formData.engineNo.trim().toUpperCase()}` : null,
+            `Hypothecation: ${formData.hypothecationStatus}`,
+            `Insurance: ${formData.insuranceStatus}`,
+            formData.fcValidity.trim() ? `FC Validity: ${formData.fcValidity.trim()}` : null,
+            formData.notes.trim() ? `Notes: ${formData.notes.trim()}` : null
+          ]
+            .filter(Boolean)
+            .join(' | ')
+        : formData.notes.trim();
+
       const res = await api.submitQuotation({
         ...formData,
         name: formData.name.trim(),
         phone: normalizeIndianPhone(formData.phone),
         city: formData.city.trim(),
-        modelName: formData.modelName.trim(),
-        notes: formData.notes.trim(),
+        modelName: isRtoMode
+          ? `${formData.regNumber.trim().toUpperCase()} (${formData.rtoService})`
+          : formData.modelName.trim(),
+        notes: rtoSummary,
         photos: uploadedPhotos
       });
       if (res.success) {
@@ -164,6 +220,7 @@ export const Quotation = () => {
                     onClick={() => {
                       setSubmitted(false);
                       setUploadedPhotos([]);
+                      setFormData(getInitialFormData(formData.type));
                     }}
                     className="bg-[#2E7D32] hover:bg-[#236628] text-white font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-full transition-colors"
                   >
@@ -195,11 +252,7 @@ export const Quotation = () => {
                       <button
                         type="button"
                         key={item.id}
-                        onClick={() => {
-                          setFormData(prev => ({ ...prev, type: item.id }));
-                          setFieldErrors({});
-                          setErrorMsg('');
-                        }}
+                        onClick={() => handleRequirementSwitch(item.id)}
                         className={`p-3 rounded-full text-xs font-bold border transition-all text-center cursor-pointer ${
                           formData.type === item.id
                             ? 'bg-[#2E7D32] text-white border-[#2E7D32]'
@@ -212,7 +265,207 @@ export const Quotation = () => {
                   </div>
                 </div>
 
-                {/* Step 2: Vehicle Details */}
+                {/* Freshly keyed Step 2 block so switching option resets all inputs cleanly */}
+                <div key={formData.type} ref={step2Ref} className="scroll-mt-24">
+                {isRtoMode ? (
+                  <div className="pt-4 border-t border-[#E3DBD0] space-y-4">
+                    <div>
+                      <h3 className="font-heading font-bold text-[#111111] text-base mb-1">
+                        Step 2: Indian RTO &amp; Valuation Details
+                      </h3>
+                      <p className="text-xs text-[#6B665F]">
+                        Enter your RC book details for accurate Indian RTO transfer, NOC, hypothecation, or fair market valuation.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">Registration Number (RC No.) *</label>
+                        <input
+                          type="text"
+                          name="regNumber"
+                          required
+                          placeholder="e.g. TN 33 AB 1234"
+                          value={formData.regNumber}
+                          onChange={(e) => {
+                            const val = e.target.value.toUpperCase();
+                            setFormData(prev => ({ ...prev, regNumber: val }));
+                            if (fieldErrors.regNumber) setFieldErrors(prev => ({ ...prev, regNumber: '' }));
+                          }}
+                          aria-invalid={Boolean(fieldErrors.regNumber)}
+                          className={`w-full text-xs uppercase notranslate bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                            fieldErrors.regNumber ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                          }`}
+                        />
+                        {fieldErrors.regNumber && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.regNumber}</p>}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">RTO Office / Code &amp; State *</label>
+                        <input
+                          type="text"
+                          name="rtoOffice"
+                          required
+                          placeholder="e.g. TN-33 Erode West, Tamil Nadu"
+                          value={formData.rtoOffice}
+                          onChange={handleChange}
+                          aria-invalid={Boolean(fieldErrors.rtoOffice)}
+                          className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                            fieldErrors.rtoOffice ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                          }`}
+                        />
+                        {fieldErrors.rtoOffice && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.rtoOffice}</p>}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">RTO Service Needed *</label>
+                        <select
+                          name="rtoService"
+                          value={formData.rtoService}
+                          onChange={handleChange}
+                          className="w-full text-xs font-medium bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        >
+                          <option value="Fair Market Valuation">Fair Market Valuation</option>
+                          <option value="RC Ownership Transfer (Form 29/30)">RC Ownership Transfer (Form 29/30)</option>
+                          <option value="Interstate NOC (Form 28)">Interstate NOC (Form 28)</option>
+                          <option value="Hypothecation Cancellation (Form 35)">Hypothecation Cancellation (Form 35)</option>
+                          <option value="Fitness Certificate (FC) Renewal">Fitness Certificate (FC) Renewal</option>
+                          <option value="Duplicate RC / Tax Status">Duplicate RC / Tax Status</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">Vehicle Class *</label>
+                        <select
+                          name="vehicleType"
+                          value={formData.vehicleType}
+                          onChange={handleChange}
+                          className="w-full text-xs font-medium bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        >
+                          <option value="tractor">Agricultural Tractor</option>
+                          <option value="car">LMV (Car / SUV)</option>
+                          <option value="truck">LGV / Commercial Truck</option>
+                          <option value="agro_equipment">Trailer / Agro Equipment</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">Owner Serial No.</label>
+                        <select
+                          name="ownerSerial"
+                          value={formData.ownerSerial}
+                          onChange={handleChange}
+                          className="w-full text-xs font-medium bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        >
+                          <option value="1st Owner">1st Owner</option>
+                          <option value="2nd Owner">2nd Owner</option>
+                          <option value="3rd Owner">3rd Owner</option>
+                          <option value="4th+ Owner">4th+ Owner</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">Registration Year *</label>
+                        <input
+                          type="number"
+                          name="year"
+                          min="1980"
+                          max={new Date().getFullYear()}
+                          value={formData.year}
+                          onChange={handleChange}
+                          aria-invalid={Boolean(fieldErrors.year)}
+                          className={`w-full text-xs bg-[#FAF8F5] border rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 ${
+                            fieldErrors.year ? 'border-red-500 focus:ring-red-500' : 'border-[#E3DBD0] focus:ring-[#111111]'
+                          }`}
+                        />
+                        {fieldErrors.year && <p className="text-[11px] text-red-600 mt-1 font-medium">{fieldErrors.year}</p>}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">Hypothecation / Loan Status</label>
+                        <select
+                          name="hypothecationStatus"
+                          value={formData.hypothecationStatus}
+                          onChange={handleChange}
+                          className="w-full text-xs font-medium bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        >
+                          <option value="No Loan / Clear Title">No Loan / Clear Title</option>
+                          <option value="Active Bank Loan">Active Bank Loan</option>
+                          <option value="Loan Closed (Pending Form 35)">Loan Closed (Pending Form 35)</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">Insurance Status</label>
+                        <select
+                          name="insuranceStatus"
+                          value={formData.insuranceStatus}
+                          onChange={handleChange}
+                          className="w-full text-xs font-medium bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        >
+                          <option value="Valid">Valid</option>
+                          <option value="Expired">Expired</option>
+                          <option value="Not Sure">Not Sure</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">Chassis No. (Optional)</label>
+                        <input
+                          type="text"
+                          name="chassisNo"
+                          placeholder="Full or last 5 digits"
+                          value={formData.chassisNo}
+                          onChange={handleChange}
+                          className="w-full text-xs uppercase notranslate bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">Engine No. (Optional)</label>
+                        <input
+                          type="text"
+                          name="engineNo"
+                          placeholder="Full or last 5 digits"
+                          value={formData.engineNo}
+                          onChange={handleChange}
+                          className="w-full text-xs uppercase notranslate bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-[#111111] mb-1">FC Validity (Optional)</label>
+                        <input
+                          type="text"
+                          name="fcValidity"
+                          placeholder="e.g. Dec 2028"
+                          value={formData.fcValidity}
+                          onChange={handleChange}
+                          className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl px-3 py-2.5 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#111111] mb-1">Additional RTO Notes (Optional)</label>
+                      <textarea
+                        rows="2"
+                        name="notes"
+                        placeholder="Mention buyer/seller state, pending tax/challan, or any special RC transfer questions..."
+                        value={formData.notes}
+                        onChange={handleChange}
+                        className="w-full text-xs bg-[#FAF8F5] border border-[#E3DBD0] rounded-xl p-3 text-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                      ></textarea>
+                    </div>
+                  </div>
+                ) : (
+                /* Step 2: Vehicle Details (Sell My Vehicle) */
                 <div className="pt-4 border-t border-[#E3DBD0]">
                   <h3 className="font-heading font-bold text-[#111111] text-base mb-1">
                     Step 2: Vehicle Specifications
@@ -345,14 +598,17 @@ export const Quotation = () => {
                     ></textarea>
                   </div>
                 </div>
+                )}
 
                 {/* Step 3: Photos Upload to Backend */}
                 <div className="pt-4 border-t border-[#E3DBD0]">
                   <h3 className="font-heading font-bold text-[#111111] text-base mb-1">
-                    Step 3: Vehicle Photos (Stored on Backend)
+                    {isRtoMode ? 'Step 3: RC Book & Document Photos (Optional)' : 'Step 3: Vehicle Photos (Optional)'}
                   </h3>
                   <p className="text-xs text-[#6B665F] mb-4">
-                    Upload clear photos of front, side, meter dashboard, engine, and tyres to get an instant higher valuation.
+                    {isRtoMode
+                      ? 'Upload clear photos of RC book (front & back), insurance copy, or vehicle number plate for faster RTO verification.'
+                      : 'Upload clear photos of front, side, meter dashboard, engine, and tyres to get an instant higher valuation.'}
                   </p>
 
                   <div className="border-2 border-dashed border-[#E3DBD0] bg-[#FAF8F5] rounded-2xl p-6 text-center hover:bg-[#EFE9DF] transition-colors relative">
@@ -394,12 +650,18 @@ export const Quotation = () => {
                   )}
                 </div>
 
+                </div>
+
                 {/* Step 4: Contact Details */}
                 <div className="pt-4 border-t border-[#E3DBD0]">
                   <h3 className="font-heading font-bold text-[#111111] text-base mb-1">
                     Step 4: Contact Information
                   </h3>
-                  <p className="text-xs text-[#6B665F] mb-4">Where should our vehicle valuation specialist send the quote?</p>
+                  <p className="text-xs text-[#6B665F] mb-4">
+                    {isRtoMode
+                      ? 'Where should our RTO & valuation specialist send your report?'
+                      : 'Where should our vehicle valuation specialist send the quote?'}
+                  </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
