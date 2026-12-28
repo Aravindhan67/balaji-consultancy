@@ -42,8 +42,8 @@ export const MobileSideDrawer = ({ isOpen, onClose }) => {
 
   const menuItems = [
     { label: 'Home', path: '/', icon: Home },
-    { label: 'Vehicle Stock', path: '/products', icon: Layers },
-    { label: 'Get Valuation / Sell', path: '/quotation', icon: FileText, highlight: true },
+    { label: 'Buy Vehicle', path: '/products', icon: Layers },
+    { label: 'Sell Vehicle', path: '/quotation', icon: FileText, highlight: true },
     { label: 'About Us', path: '/about', icon: Info },
     { label: 'Contact & Enquiry', path: '/contact', icon: Phone },
   ];
