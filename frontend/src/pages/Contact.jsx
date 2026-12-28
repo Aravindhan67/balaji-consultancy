@@ -324,21 +324,16 @@ export const Contact = () => {
               </div>
             </div>
 
-            {/* Direct WhatsApp Callout */}
-            <div className="p-4 bg-[#FAF8F5] rounded-2xl border border-[#E3DBD0] flex items-center justify-between">
-              <div>
-                <div className="text-xs font-bold text-[#111111]">Instant WhatsApp Support</div>
-                <div className="text-[11px] text-[#6B665F]">Chat directly with senior vehicle evaluator</div>
-              </div>
-              <a
-                href="https://wa.me/919865899228?text=Hello%20Balaji%20Consultancy!%20I%20would%20like%20to%20enquire%20about%20your%20services."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-[#111111] hover:bg-neutral-800 text-white p-2.5 rounded-full transition-colors"
-              >
-                <MessageSquare className="w-4 h-4 fill-current" />
-              </a>
-            </div>
+            {/* Direct WhatsApp Button */}
+            <a
+              href="https://wa.me/919865899228?text=Hello%20Balaji%20Consultancy!%20I%20would%20like%20to%20enquire%20about%20your%20services."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs uppercase tracking-wider px-5 py-3.5 rounded-full shadow-sm flex items-center justify-center gap-2.5 text-center transition-colors"
+            >
+              <MessageSquare className="w-4 h-4 shrink-0 fill-current" />
+              <span>Chat on WhatsApp</span>
+            </a>
           </div>
         </div>
       </div>
