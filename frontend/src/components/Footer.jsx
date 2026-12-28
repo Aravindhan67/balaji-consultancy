@@ -116,11 +116,11 @@ export const Footer = () => {
                 </div>
               </div>
               <a
-                href="mailto:support@balajiconsultancy.com"
+                href="mailto:info@sribalajiautoconsulting.com"
                 className="flex items-center gap-2 hover:text-[#2E7D32] transition-colors"
               >
                 <Mail className="w-4 h-4 text-[#2E7D32] shrink-0" />
-                <span className="notranslate break-all">support@balajiconsultancy.com</span>
+                <span className="notranslate break-all">info@sribalajiautoconsulting.com</span>
               </a>
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[#2E7D32] shrink-0" />

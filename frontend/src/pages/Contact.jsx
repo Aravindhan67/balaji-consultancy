@@ -317,9 +317,12 @@ export const Contact = () => {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-[#111111]">Email Desk</div>
-                  <p className="text-xs text-[#6B665F] mt-1">
-                    enquiry@balajiconsultancy.com
-                  </p>
+                  <a
+                    href="mailto:info@sribalajiautoconsulting.com"
+                    className="text-xs text-[#6B665F] hover:text-[#2E7D32] font-semibold mt-1 block notranslate break-all transition-colors"
+                  >
+                    info@sribalajiautoconsulting.com
+                  </a>
                 </div>
               </div>
             </div>
