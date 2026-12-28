@@ -1,5 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+﻿import React, { useState } from 'react';
 import { api } from '../services/api';
 import {
   validateName,
@@ -17,9 +16,7 @@ import {
   MessageSquare, 
   Send, 
   CheckCircle2, 
-  AlertCircle,
-  HelpCircle,
-  ChevronDown
+  AlertCircle
 } from 'lucide-react';
 
 export const Contact = () => {
@@ -36,7 +33,6 @@ export const Contact = () => {
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
-  const [openFaq, setOpenFaq] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -93,52 +89,6 @@ export const Contact = () => {
       setSubmitting(false);
     }
   };
-
-  const faqs = [
-    {
-      q: 'How does Balaji Consultancy ensure the tractor engine and hydraulic pump are in good condition?',
-      a: 'Every tractor entering our yard goes through a thorough mechanical inspection conducted by our senior agricultural engineers. We test the engine compression ratio, injector flow rate, hydraulic lifting pressure under real weight loads, and verify that the hour meter has not been rolled back.'
-    },
-    {
-      q: 'Can I buy a tractor or car from another state? How is RTO RC transfer handled?',
-      a: 'Yes, absolutely! We handle complete RTO interstate paperwork including Form 28 (NOC), Form 29, and Form 30. Whether you are purchasing a vehicle registered in Punjab (PB), Maharashtra (MH), Gujarat (GJ), or Tamil Nadu (TN), we ensure 100% clean title and delivery to your district RTO.'
-    },
-    {
-      q: 'How does payment and settlement work when buying or selling?',
-      a: 'We operate with 100% transparent direct yard settlements. For buyers, we provide transparent fixed pricing with verified RTO transfer and genuine documentation. For sellers, once your tractor or car clears our mechanical check, you receive immediate spot cash bank transfer on the very same day with zero broker deductions.'
-    },
-    {
-      q: 'Can I bring my own mechanic to inspect the vehicle before paying?',
-      a: 'Yes, 100%! We welcome you and your personal trusted mechanic to visit our yard, perform a thorough inspection, and take a long test drive. Complete transparency is our promise.'
-    }
-  ];
-
-  useEffect(() => {
-    const scriptId = 'balaji-faq-jsonld';
-    let scriptEl = document.getElementById(scriptId);
-    if (!scriptEl) {
-      scriptEl = document.createElement('script');
-      scriptEl.id = scriptId;
-      scriptEl.type = 'application/ld+json';
-      document.head.appendChild(scriptEl);
-    }
-    scriptEl.textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((item) => ({
-        '@type': 'Question',
-        name: item.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.a
-        }
-      }))
-    });
-    return () => {
-      const existing = document.getElementById(scriptId);
-      if (existing) existing.remove();
-    };
-  }, []);
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 sm:space-y-8 bg-[#F5F1EB] text-[#111111]">
@@ -393,54 +343,6 @@ export const Contact = () => {
         </div>
       </div>
 
-      {/* Frequently Asked Questions */}
-      <section className="bg-white p-8 sm:p-12 rounded-3xl border border-[#E3DBD0] space-y-6">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <span className="text-[10px] font-bold text-[#111111] bg-[#EAE3D7] px-3.5 py-1 rounded-full uppercase tracking-wider border border-[#DCD4C7]">
-            Clarifications
-          </span>
-          <h2 className="font-heading font-black text-2xl sm:text-3xl text-[#111111] mt-2">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-xs text-[#6B665F] mt-1">Everything you need to know about purchasing or selling through Balaji</p>
-        </div>
-
-        <div className="max-w-3xl mx-auto space-y-3">
-          {faqs.map((faq, index) => (
-            <div
-              key={index}
-              className="border border-[#E3DBD0] rounded-2xl overflow-hidden transition-all bg-[#FAF8F5]"
-            >
-              <button
-                onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                className="w-full p-4 text-left font-bold text-xs sm:text-sm text-[#111111] flex items-center justify-between gap-4 hover:bg-[#EAE3D7] transition-colors"
-              >
-                <span>{faq.q}</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-[#111111] transition-transform duration-200 flex-shrink-0 ${
-                    openFaq === index ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-              <AnimatePresence initial={false}>
-                {openFaq === index && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <div className="p-4 pt-2 text-xs text-[#6B665F] leading-relaxed border-t border-[#E3DBD0] bg-white">
-                      {faq.a}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 };
