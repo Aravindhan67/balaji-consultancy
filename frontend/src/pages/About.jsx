@@ -49,27 +49,7 @@ export const About = () => {
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <ScrollReveal delay={50}>
-            <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] h-full flex flex-col justify-between hover:border-[#2E7D32]/60 transition-colors">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-[#FAF8F5] text-[#2E7D32] flex items-center justify-center mb-4 border border-[#E3DBD0]">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <h3 className="font-heading font-bold text-[#111111] text-base mb-1.5">
-                  120-Point Inspection
-                </h3>
-                <p className="text-xs text-[#6B665F] leading-relaxed">
-                  Every engine compression, hydraulic draft lift, PTO spline, car chassis, and meter reading is tested by our mechanics.
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-[#F0EBE3] text-xs font-medium text-[#111111] flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#2E7D32]" />
-                Field-tested guarantee
-              </div>
-            </div>
-          </ScrollReveal>
-
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <ScrollReveal delay={100}>
             <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] h-full flex flex-col justify-between hover:border-[#2E7D32]/60 transition-colors">
               <div>
@@ -140,7 +120,7 @@ export const About = () => {
               In traditional Indian rural and urban markets, buying a second-hand tractor or car often comes with severe risks: tampered hour meters, hidden hydraulic lift failures, concealed accidental damage, or entangled RTO court hypothecations.
             </p>
             <p className="text-[#6B665F] text-sm leading-relaxed">
-              At <strong className="text-[#111111] font-bold">Balaji Auto &amp; Agro Consultancy</strong>, we built an institutional, transparent bridge. Every tractor and car entering our yard undergoes an exhaustive <strong>120-Point Mechanical &amp; Electrical Inspection</strong>. We inspect the compression ratio, hydraulic pump pressure, PTO output, gearbox synchronization, tyre wear, and legal RTO verification.
+              At <strong className="text-[#111111] font-bold">Balaji Auto &amp; Agro Consultancy</strong>, we built an institutional, transparent bridge. Every tractor and car entering our yard undergoes an exhaustive <strong>Mechanical &amp; Electrical Inspection</strong>. We inspect the compression ratio, hydraulic pump pressure, PTO output, gearbox synchronization, tyre wear, and legal RTO verification.
             </p>
 
             <div className="pt-2 flex flex-wrap gap-4">
@@ -182,7 +162,7 @@ export const About = () => {
                       Physical Inspection Hub
                     </div>
                     <div className="text-xs font-bold text-white break-words">
-                      120-Point Multi-Brand Testing Yard
+                      Multi-Brand Testing Yard
                     </div>
                   </div>
                   <span className="self-start sm:self-auto shrink-0 whitespace-nowrap text-[10px] font-bold bg-white text-[#111111] px-3 py-1 rounded-full uppercase tracking-wider">
@@ -194,9 +174,9 @@ export const About = () => {
           </div>
         </div>
 
-        {/* 4 Stat Metric Containers */}
+        {/* Stat Metric Containers */}
         <div className="mt-12 pt-10 border-t border-[#E3DBD0]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {/* 1. 10+ Years Industry Experience */}
             <div className="bg-white rounded-2xl overflow-hidden border border-[#E3DBD0] flex flex-col justify-between hover:border-[#2E7D32]/60 transition-colors">
               <div>
@@ -305,43 +285,6 @@ export const About = () => {
               <div className="px-5 pb-4 pt-3 border-t border-[#F0EBE3] text-xs font-medium text-[#111111] flex items-center gap-1.5">
                 <Check className="w-3.5 h-3.5 text-[#2E7D32]" />
                 <span>Form 29/30 &amp; NOC guaranteed</span>
-              </div>
-            </div>
-
-            {/* 4. 120-Point Engineering Check */}
-            <div className="bg-white rounded-2xl overflow-hidden border border-[#E3DBD0] flex flex-col justify-between hover:border-[#2E7D32]/60 transition-colors">
-              <div>
-                <div className="relative aspect-[16/10] bg-[#FAF8F5] overflow-hidden">
-                  <img
-                    src={resolveImageUrl('/static-uploads/about-stat-inspection.jpg')}
-                    alt="120-Point Engineering Check"
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                    onError={(e) => {
-                      e.target.src = resolveImageUrl('/static-uploads/tractor-mahindra-575.jpg');
-                    }}
-                  />
-                  <span className="absolute top-2.5 left-2.5 bg-white/95 text-[#111111] text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-[#E3DBD0]">
-                    Certified
-                  </span>
-                </div>
-
-                <div className="p-5">
-                  <div className="font-heading font-bold text-2xl text-[#111111] mb-1">
-                    120-Point
-                  </div>
-                  <div className="text-xs font-semibold text-[#111111]">
-                    Engineering Check
-                  </div>
-                  <p className="text-xs text-[#6B665F] leading-relaxed mt-2">
-                    Certified mechanical inspection report for engine compression, hydraulics, and PTO handed over with every key.
-                  </p>
-                </div>
-              </div>
-
-              <div className="px-5 pb-4 pt-3 border-t border-[#F0EBE3] text-xs font-medium text-[#111111] flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#2E7D32]" />
-                <span>6-Month yard warranty</span>
               </div>
             </div>
           </div>

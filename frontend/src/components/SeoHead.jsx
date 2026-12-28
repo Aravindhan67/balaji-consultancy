@@ -21,7 +21,7 @@ const ROUTE_META = {
   '/about': {
     title: 'About Us - Sri Balaji Auto & Agro Consultancy',
     description:
-      'Trusted auto & agro consultancy in Erode serving all 38 districts of Tamil Nadu with 120-point inspection and verified RTO RC/NOC transfer.',
+      'Trusted auto & agro consultancy in Erode serving all 38 districts of Tamil Nadu with verified inspections and RTO RC/NOC transfer.',
     keywords:
       'best auto consultancy Tamil Nadu all districts, trusted tractor dealer Tamil Nadu, top 10 agro consultancy India, RTO NOC RC transfer Tamil Nadu'
   },

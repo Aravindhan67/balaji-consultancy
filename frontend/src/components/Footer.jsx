@@ -9,17 +9,7 @@ export const Footer = () => {
     <footer className="bg-[#EFE9DF] text-[#6B665F] pt-16 pb-40 lg:pb-12 border-t border-[#E3DBD0]">
       <div className="w-full px-4 sm:px-6 lg:px-8">
         {/* Top Feature Pillars - Minimalist White Supro Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-12 border-b border-[#E3DBD0] mb-12">
-          <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-[#E3DBD0]">
-            <div className="w-11 h-11 rounded-full bg-[#FAF8F5] flex items-center justify-center text-[#111111] flex-shrink-0 border border-[#E3DBD0]">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-heading font-bold text-[#111111] text-sm">120-Point Inspection</h3>
-              <p className="text-xs text-[#6B665F]">Engine, hydraulics &amp; chassis verified</p>
-            </div>
-          </div>
-
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-12 border-b border-[#E3DBD0] mb-12">
           <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-[#E3DBD0]">
             <div className="w-11 h-11 rounded-full bg-[#FAF8F5] flex items-center justify-center text-[#111111] flex-shrink-0 border border-[#E3DBD0]">
               <CheckCircle2 className="w-5 h-5" />
@@ -116,12 +106,6 @@ export const Footer = () => {
               Our Services
             </h3>
             <ul className="space-y-2 text-xs">
-              <li>
-                <Link to="/about" className="hover:text-[#111111] flex items-center gap-1 transition-colors text-[#6B665F]">
-                  <ChevronRight className="w-3 h-3 text-[#111111]" />
-                  120-Point Mechanical Inspection
-                </Link>
-              </li>
               <li>
                 <Link to="/contact" className="hover:text-[#111111] flex items-center gap-1 transition-colors text-[#6B665F]">
                   <ChevronRight className="w-3 h-3 text-[#111111]" />

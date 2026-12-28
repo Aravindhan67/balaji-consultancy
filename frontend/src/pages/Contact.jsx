@@ -97,7 +97,7 @@ export const Contact = () => {
   const faqs = [
     {
       q: 'How does Balaji Consultancy ensure the tractor engine and hydraulic pump are in good condition?',
-      a: 'Every tractor entering our yard goes through a comprehensive 120-Point Mechanical Inspection conducted by our senior agricultural engineers. We test the engine compression ratio, injector flow rate, hydraulic lifting pressure under real weight loads, and verify that the hour meter has not been rolled back.'
+      a: 'Every tractor entering our yard goes through a thorough mechanical inspection conducted by our senior agricultural engineers. We test the engine compression ratio, injector flow rate, hydraulic lifting pressure under real weight loads, and verify that the hour meter has not been rolled back.'
     },
     {
       q: 'Can I buy a tractor or car from another state? How is RTO RC transfer handled?',
@@ -105,7 +105,7 @@ export const Contact = () => {
     },
     {
       q: 'How does payment and settlement work when buying or selling?',
-      a: 'We operate with 100% transparent direct yard settlements. For buyers, we provide transparent fixed pricing with verified RTO transfer and genuine documentation. For sellers, once your tractor or car clears our 120-point mechanical check, you receive immediate spot cash bank transfer on the very same day with zero broker deductions.'
+      a: 'We operate with 100% transparent direct yard settlements. For buyers, we provide transparent fixed pricing with verified RTO transfer and genuine documentation. For sellers, once your tractor or car clears our mechanical check, you receive immediate spot cash bank transfer on the very same day with zero broker deductions.'
     },
     {
       q: 'Can I bring my own mechanic to inspect the vehicle before paying?',

@@ -197,7 +197,7 @@ export const Products = () => {
             Certified Tractors &amp; Utility Cars
           </h1>
           <p className="text-[#6B665F] text-xs sm:text-sm leading-relaxed">
-            Browse multi-brand pre-owned vehicles with 120-point mechanical certification, transparent pricing in ₹, and authentic RTO paperwork.
+            Browse multi-brand pre-owned vehicles with transparent pricing in ₹ and authentic RTO paperwork.
           </p>
         </div>
       </div>
@@ -315,16 +315,6 @@ export const Products = () => {
               <span>₹50,000 (Min)</span>
               <span>{formatINR(maxCatalogPrice)} (Max)</span>
             </div>
-          </div>
-
-          {/* Trust Badge In Sidebar */}
-          <div className="p-3.5 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] text-xs text-[#111111] space-y-1">
-            <div className="font-bold flex items-center gap-1.5 text-[#111111] uppercase tracking-wider text-[11px]">
-              <ShieldCheck className="w-4 h-4 text-[#111111]" /> 120-Point Yard Guarantee
-            </div>
-            <p className="text-[11px] text-[#6B665F] leading-snug">
-              Every tractor &amp; car in stock is physically inspected with original engine compression, gearbox &amp; clean RTO papers.
-            </p>
           </div>
 
           {/* Mobile Close / Apply Button */}

@@ -92,7 +92,7 @@ export const ProductDetail = () => {
     if (!product) return undefined;
 
     const seoTitle = `${product.title} (${product.modelYear || ''}) | Sri Balaji Auto Consulting`.replace(/\(\s*\)\s*/g, '');
-    const seoDesc = `${product.title} — ${product.brand || ''} ${product.modelYear || ''} at ${formatINR(product.price)}. ${product.rtoPassing || 'Verified RTO'} • 120-point inspected at Sri Balaji Yard.`;
+    const seoDesc = `${product.title} — ${product.brand || ''} ${product.modelYear || ''} at ${formatINR(product.price)}. ${product.rtoPassing || 'Verified RTO'} • Verified at Sri Balaji Yard.`;
     document.title = seoTitle;
 
     const descTag = document.querySelector('meta[name="description"]');
@@ -396,48 +396,6 @@ export const ProductDetail = () => {
                 ))}
               </div>
             )}
-
-            {/* 120-Point Mechanical Inspection Certificate Badge Card */}
-            <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] space-y-4 shadow-sm">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E3DBD0]">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-[#111111]" />
-                  <h3 className="font-heading font-extrabold text-[#111111] text-sm uppercase tracking-wider">
-                    120-Point Mechanical Certification
-                  </h3>
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-[#EAE3D7] text-[#111111] px-3 py-1 rounded-full border border-[#DCD4C7]">
-                  PASSED
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
-                  <div className="text-[10px] text-[#6B665F] break-words">Engine &amp; Compression</div>
-                  <div className="font-bold text-[#111111] break-words">{inspectionReport.engine || 'Certified Clean'}</div>
-                </div>
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
-                  <div className="text-[10px] text-[#6B665F] break-words">Hydraulics / Suspension</div>
-                  <div className="font-bold text-[#111111] break-words">{inspectionReport.hydraulics || 'Optimal Flow'}</div>
-                </div>
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
-                  <div className="text-[10px] text-[#6B665F] break-words">Gearbox &amp; Clutch</div>
-                  <div className="font-bold text-[#111111] break-words">{inspectionReport.transmission || 'Smooth Shift'}</div>
-                </div>
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
-                  <div className="text-[10px] text-[#6B665F] break-words">Brakes &amp; Steering</div>
-                  <div className="font-bold text-[#111111] break-words">{inspectionReport.brakes || 'Tested Positive'}</div>
-                </div>
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
-                  <div className="text-[10px] text-[#6B665F] break-words">Tyre Life Estimated</div>
-                  <div className="font-bold text-[#111111] break-words">{inspectionReport.tyres || '75% - 85% Life'}</div>
-                </div>
-                <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E3DBD0] min-w-0 overflow-hidden">
-                  <div className="text-[10px] text-[#6B665F] break-words">RTO &amp; Hypothecation</div>
-                  <div className="font-bold text-[#111111] break-words">{inspectionReport.chassisRC || 'Clear Title'}</div>
-                </div>
-              </div>
-            </div>
 
             {/* Custom Specifications & Details (Added by Admin) */}
             {specs && Object.keys(specs).length > 0 && (
