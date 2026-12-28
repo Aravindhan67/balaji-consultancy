@@ -500,56 +500,5 @@ export const api = {
       console.error('deleteAdminUser failed:', err);
       return { success: false, message: err.message };
     }
-  },
-
-  // Customer Reviews
-  async getReviews(productId = null) {
-    try {
-      const url = productId ? `${API_BASE}/reviews?productId=${encodeURIComponent(productId)}` : `${API_BASE}/reviews`;
-      const res = await fetch(url);
-      const json = await safeJson(res, { success: false, data: [] });
-      if (json && Array.isArray(json.data) && json.data.length > 0) {
-        return json;
-      }
-      // Check local storage fallback
-      const local = localStorage.getItem('balaji_customer_reviews');
-      if (local) {
-        try {
-          const parsed = JSON.parse(local);
-          if (Array.isArray(parsed)) {
-            const filtered = productId ? parsed.filter(r => r.productId === productId || !r.productId) : parsed;
-            return { success: true, data: filtered };
-          }
-        } catch (_) {}
-      }
-      return json;
-    } catch (err) {
-      console.warn('getReviews failed, checking local storage:', err);
-      const local = localStorage.getItem('balaji_customer_reviews');
-      if (local) {
-        try {
-          const parsed = JSON.parse(local);
-          if (Array.isArray(parsed)) {
-            const filtered = productId ? parsed.filter(r => r.productId === productId || !r.productId) : parsed;
-            return { success: true, data: filtered };
-          }
-        } catch (_) {}
-      }
-      return { success: false, data: [] };
-    }
-  },
-
-  async createReview(reviewData) {
-    try {
-      const res = await fetch(`${API_BASE}/reviews`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(reviewData)
-      });
-      return await safeJson(res);
-    } catch (err) {
-      console.error('createReview failed:', err);
-      return { success: false, message: err.message };
-    }
   }
 };

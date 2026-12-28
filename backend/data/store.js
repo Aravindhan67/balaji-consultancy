@@ -5,7 +5,6 @@ import mongoose from 'mongoose';
 import { Product } from '../models/Product.js';
 import { Enquiry } from '../models/Enquiry.js';
 import { Quotation } from '../models/Quotation.js';
-import { Review } from '../models/Review.js';
 import { SoldAudit } from '../models/SoldAudit.js';
 import { AdminUser } from '../models/AdminUser.js';
 import { initialProducts } from '../seed/initialData.js';
@@ -91,48 +90,11 @@ const cleanupOrphanedProductImages = async (candidateImages = []) => {
   }
 };
 
-export const initialReviews = [
-  {
-    _id: 'rev_1',
-    name: 'Senthil Saravanan',
-    role: 'Sugarcane Farmer',
-    location: 'Salem (Tamil Nadu)',
-    vehicleOrService: 'Swaraj 855 FE',
-    rating: 5,
-    comment: 'I was looking for a pre-owned Swaraj 855 for my 15-acre sugarcane farm. Balaji Consultancy gave me a certified tractor with genuine hours and handled all the RTO transfer from Punjab to Tamil Nadu smoothly. Very honest service!',
-    verified: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString()
-  },
-  {
-    _id: 'rev_2',
-    name: 'Rajeshwar Patil',
-    role: 'Transport Fleet Owner',
-    location: 'Pune (Maharashtra)',
-    vehicleOrService: 'Mahindra Bolero Maxi Truck',
-    rating: 5,
-    comment: 'Sold my 2018 Mahindra Bolero through Balaji Consultancy. Within 3 days they found a buyer at my expected valuation and the payment was credited to my bank instantly. Highly recommended.',
-    verified: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 12).toISOString()
-  },
-  {
-    _id: 'rev_3',
-    name: 'Manpreet Singh Kahlon',
-    role: 'Agricultural Contractor',
-    location: 'Ludhiana (Punjab)',
-    vehicleOrService: 'Genuine OEM Spares',
-    rating: 5,
-    comment: 'Finding genuine Bosch diesel injectors and tractor clutch plates at reasonable rates was difficult in our local market. Balaji\'s spare parts division sent OEM parts with warranty. Saved me over ₹15,000!',
-    verified: true,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 20).toISOString()
-  }
-];
-
 // Memory/File-based fallback store
 let fileDb = {
   products: [],
   enquiries: [],
   quotations: [],
-  reviews: [],
   soldAudits: [],
   adminUsers: []
 };
@@ -156,12 +118,10 @@ export const initFallbackDb = () => {
       fileDb.enquiries = (fileDb.enquiries || []).map((e) => encryptFields(e, ENQUIRY_SENSITIVE_FIELDS));
       fileDb.quotations = (fileDb.quotations || []).map((q) => encryptFields(q, QUOTATION_SENSITIVE_FIELDS));
       fileDb.soldAudits = (fileDb.soldAudits || []).map((a) => encryptFields(a, AUDIT_SENSITIVE_FIELDS));
-      saveFallbackDb();
-
-      if (!Array.isArray(fileDb.reviews) || fileDb.reviews.length === 0) {
-        fileDb.reviews = [...initialReviews];
-        saveFallbackDb();
+      if (Array.isArray(fileDb.reviews)) {
+        delete fileDb.reviews;
       }
+      saveFallbackDb();
     } else {
       fileDb = {
         products: initialProducts.map((p, idx) => ({
@@ -171,8 +131,7 @@ export const initFallbackDb = () => {
           updatedAt: new Date().toISOString()
         })),
         enquiries: [],
-        quotations: [],
-        reviews: [...initialReviews]
+        quotations: []
       };
       saveFallbackDb();
     }
@@ -212,11 +171,6 @@ export const seedMongoIfEmpty = async () => {
       console.log('MongoDB connected. Seeding initial automotive & tractor inventory...');
       await Product.insertMany(initialProducts);
       console.log(`Seeded ${initialProducts.length} items to MongoDB.`);
-    }
-    const reviewCount = await Review.countDocuments();
-    if (reviewCount === 0) {
-      await Review.insertMany(initialReviews.map(({ _id, ...r }) => r));
-      console.log(`Seeded ${initialReviews.length} initial reviews to MongoDB.`);
     }
   } catch (err) {
     console.error('Failed to seed MongoDB:', err.message);
@@ -526,36 +480,6 @@ export const DataStore = {
       return decryptFields(item, QUOTATION_SENSITIVE_FIELDS);
     }
     return null;
-  },
-
-  // REVIEWS
-  async getReviews() {
-    if (isMongoConnected()) {
-      return await Review.find().sort({ createdAt: -1 });
-    }
-    if (!fileDb.reviews || fileDb.reviews.length === 0) {
-      fileDb.reviews = [...initialReviews];
-      saveFallbackDb();
-    }
-    return [...fileDb.reviews].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  },
-
-  async createReview(data) {
-    if (isMongoConnected()) {
-      const rev = new Review(data);
-      return await rev.save();
-    }
-    if (!fileDb.reviews) fileDb.reviews = [...initialReviews];
-    const newRev = {
-      _id: `rev_${Date.now()}`,
-      rating: Number(data.rating) || 5,
-      verified: true,
-      ...data,
-      createdAt: new Date().toISOString()
-    };
-    fileDb.reviews.unshift(newRev);
-    saveFallbackDb();
-    return newRev;
   },
 
   // STATS
