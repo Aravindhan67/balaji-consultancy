@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from './Logo';
-import { GoogleTranslate } from './GoogleTranslate';
 import { 
   X, 
   Home, 
@@ -78,11 +77,6 @@ export const MobileSideDrawer = ({ isOpen, onClose }) => {
 
         {/* Scrollable Middle Content */}
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain">
-          {/* Google Translate Regional Language Switcher */}
-          <div className="p-3 border-b border-[#E3DBD0]">
-            <GoogleTranslate variant="drawer" />
-          </div>
-
           {/* Quick Categories Bar */}
           <div className="p-4 border-b border-[#E3DBD0] space-y-2 bg-[#FAF8F5]">
             <div className="text-[10px] uppercase font-bold text-[#8C857B] tracking-wider">
