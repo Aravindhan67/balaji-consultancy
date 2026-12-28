@@ -208,7 +208,7 @@ export const HeroEditorial3D = () => {
 
         <Link to="/products">
           <ShimmerButton variant="primary" className="py-3 px-7 text-xs shadow-md">
-            <span>Explore Certified Stock</span>
+            <span>Buy Vehicle</span>
             <ArrowRight className="w-4 h-4" />
           </ShimmerButton>
         </Link>

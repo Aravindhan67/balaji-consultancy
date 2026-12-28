@@ -290,7 +290,7 @@ export const ProductDetail = () => {
           {
             '@type': 'ListItem',
             position: 2,
-            name: 'Vehicle Stock',
+            name: 'Buy Vehicle',
             item: 'https://www.sribalajiautoconsulting.com/products'
           },
           {

@@ -12,7 +12,7 @@ const ROUTE_META = {
       'second hand tractor seller, used tractor seller Tamil Nadu, buy and sell old tractors Erode, top 10 tractor dealer Tamil Nadu, second hand tractor all districts Tamil Nadu, Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Vellore Thanjavur Tirunelveli Tiruppur Dharmapuri Krishnagiri Karur, pre-owned cars commercial trucks India, Sri Balaji Auto Consulting'
   },
   '/products': {
-    title: 'Used Vehicle Stock - Sri Balaji Auto & Agro',
+    title: 'Buy Vehicle - Sri Balaji Auto & Agro',
     description:
       'Browse certified used tractors, cars, trucks & agro equipment at Sri Balaji Yard, Erode. Fast delivery & RTO transfer across Tamil Nadu.',
     keywords:

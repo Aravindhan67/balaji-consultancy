@@ -104,7 +104,7 @@ export const Footer = () => {
               <li>
                 <Link to="/quotation" className="hover:text-[#111111] flex items-center gap-1 transition-colors text-[#6B665F]">
                   <ChevronRight className="w-3 h-3 text-[#111111]" />
-                  Sell Your Vehicle / Free Quote
+                  Sell Vehicle
                 </Link>
               </li>
             </ul>

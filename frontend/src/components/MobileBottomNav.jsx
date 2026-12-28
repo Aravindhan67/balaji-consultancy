@@ -31,7 +31,7 @@ export const MobileBottomNav = ({ onOpenSideDrawer }) => {
           <span className="w-full text-center truncate text-[10px] leading-tight mt-1 uppercase tracking-wide">Home</span>
         </Link>
 
-        {/* 2. Valuation / Sell */}
+        {/* 2. Sell Vehicle */}
         <Link
           to="/quotation"
           className={`flex flex-col items-center justify-center py-1 min-w-0 rounded-xl transition-all ${
@@ -39,21 +39,21 @@ export const MobileBottomNav = ({ onOpenSideDrawer }) => {
           }`}
         >
           <FileText className={`w-5 h-5 shrink-0 ${isCurrent('/quotation') ? 'stroke-[2.5]' : 'stroke-2'}`} />
-          <span className="w-full text-center truncate text-[10px] leading-tight mt-1 uppercase tracking-wide">Valuation</span>
+          <span className="w-full text-center truncate text-[10px] leading-tight mt-1 uppercase tracking-wide">Sell</span>
         </Link>
 
-        {/* 3. Center Elevated Action: Stock (Inventory) */}
+        {/* 3. Center Elevated Action: Buy Vehicle */}
         <div className="flex flex-col items-center min-w-0 -mt-5">
           <Link
             to="/products"
             className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center border-2 border-[#F5F1EB] bg-[#2E7D32] hover:bg-[#236628] text-white transform active:scale-95 transition-all shadow-md shadow-[#2E7D32]/20"
-            title="Browse Certified Vehicle Stock"
-            aria-label="Browse Certified Vehicle Stock"
+            title="Buy Vehicle"
+            aria-label="Buy Vehicle"
           >
             <Layers className="w-5 h-5 shrink-0 text-white stroke-[2.5]" />
-            <span className="sr-only">Browse Certified Vehicle Stock</span>
+            <span className="sr-only">Buy Vehicle</span>
           </Link>
-          <span className="w-full text-center truncate text-[10px] leading-tight font-bold uppercase tracking-wide text-[#2E7D32] mt-1">Stock</span>
+          <span className="w-full text-center truncate text-[10px] leading-tight font-bold uppercase tracking-wide text-[#2E7D32] mt-1">Buy</span>
         </div>
 
         {/* 4. Contact */}
