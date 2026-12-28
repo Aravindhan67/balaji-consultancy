@@ -2,7 +2,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
-import { Search, Filter, SlidersHorizontal, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Search, Filter, SlidersHorizontal, RotateCcw, ShieldCheck, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatINR } from '../utils/formatters';
 
 export const Products = () => {
@@ -22,6 +22,14 @@ export const Products = () => {
   const [searchQuery, setSearchQuery] = useState(urlSearch);
   const [sortBy, setSortBy] = useState('newest');
   const [priceMax, setPriceMax] = useState(null); // null means all budgets, dynamic cap
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const activeFilterCount = [
+    category !== 'all',
+    brand !== 'all',
+    Boolean(searchQuery.trim()),
+    priceMax !== null
+  ].filter(Boolean).length;
 
   // Sync state when URL searchParams change (e.g. Back/Forward navigation or search from Home)
   useEffect(() => {
@@ -196,21 +204,42 @@ export const Products = () => {
 
       {/* Main Filter & Content Area */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 items-start">
-        {/* Left Sidebar Filters */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E3DBD0] space-y-4 lg:sticky lg:top-24 shadow-xs">
-          <div className="flex items-center justify-between pb-4 border-b border-[#E3DBD0]">
-            <h3 className="font-heading font-bold text-[#111111] text-sm uppercase tracking-wider flex items-center gap-2">
-              <Filter className="w-4 h-4 text-[#111111]" />
-              Filter Stock
-            </h3>
+        {/* Left Sidebar Filters (Collapsible on mobile, always open on desktop) */}
+        <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#E3DBD0] lg:sticky lg:top-24 shadow-xs">
+          {/* Header / Mobile Toggle */}
+          <div className={`flex items-center justify-between gap-2 ${mobileFiltersOpen ? 'pb-4 border-b border-[#E3DBD0]' : 'lg:pb-4 lg:border-b lg:border-[#E3DBD0]'}`}>
             <button
-              onClick={handleClearFilters}
-              className="text-xs text-[#6B665F] hover:text-[#111111] flex items-center gap-1 font-semibold transition-colors uppercase tracking-wider"
+              type="button"
+              onClick={() => setMobileFiltersOpen((prev) => !prev)}
+              aria-expanded={mobileFiltersOpen}
+              className="lg:pointer-events-none flex items-center gap-2 text-left min-w-0 flex-1"
             >
-              <RotateCcw className="w-3 h-3" />
+              <Filter className="w-4 h-4 text-[#2E7D32] lg:text-[#111111] shrink-0" />
+              <span className="font-heading font-bold text-[#111111] text-sm uppercase tracking-wider truncate">
+                Filter Stock
+              </span>
+              {activeFilterCount > 0 && (
+                <span className="lg:hidden inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#2E7D32] text-white text-[10px] font-bold shrink-0">
+                  {activeFilterCount}
+                </span>
+              )}
+              <span className="lg:hidden ml-auto mr-1 text-[#6B665F] shrink-0">
+                {mobileFiltersOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="text-xs text-[#6B665F] hover:text-[#111111] flex items-center gap-1 font-semibold transition-colors uppercase tracking-wider shrink-0"
+            >
+              <RotateCcw className="w-3 h-3 shrink-0" />
               Reset
             </button>
           </div>
+
+          {/* Filter Body (Hidden by default on mobile) */}
+          <div className={`${mobileFiltersOpen ? 'block mt-4' : 'hidden'} lg:block lg:mt-4 space-y-4`}>
 
           {/* Search bar inside sidebar */}
           <div>
@@ -296,6 +325,16 @@ export const Products = () => {
             <p className="text-[11px] text-[#6B665F] leading-snug">
               Every tractor &amp; car in stock is physically inspected with original engine compression, gearbox &amp; clean RTO papers.
             </p>
+          </div>
+
+          {/* Mobile Close / Apply Button */}
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen(false)}
+            className="lg:hidden w-full bg-[#2E7D32] hover:bg-[#236628] text-white font-bold text-xs uppercase tracking-wider py-3 rounded-full transition-colors"
+          >
+            Show Vehicles ({filteredProducts.length})
+          </button>
           </div>
         </div>
 
