@@ -1,7 +1,6 @@
 ﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from './Logo';
-import { GoogleTranslate } from './GoogleTranslate';
 import { MapPin, Phone, Mail, Clock, ChevronRight } from 'lucide-react';
 
 export const Footer = () => {
@@ -131,16 +130,11 @@ export const Footer = () => {
           </div>
         </div>
 
-        {/* Bottom Copyright & Language Bar */}
-        <div className="pt-6 border-t border-[#E3DBD0] flex flex-col md:flex-row items-center justify-between text-xs text-[#6B665F] text-center md:text-left gap-4">
+        {/* Bottom Copyright Bar */}
+        <div className="pt-6 border-t border-[#E3DBD0] flex flex-col items-center justify-center text-xs text-[#6B665F] text-center gap-1.5">
           <div>
             © {new Date().getFullYear()} Sri Balaji Auto &amp; Agro Consultancy. All rights reserved.
           </div>
-
-          <div className="flex items-center justify-center">
-            <GoogleTranslate variant="navbar" />
-          </div>
-
           <div className="text-[11px] font-medium text-[#6B665F]">
             Tamil Nadu &amp; All-India Delivery
           </div>
