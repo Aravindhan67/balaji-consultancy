@@ -232,7 +232,7 @@ export const Preloader = ({ onFinish }) => {
         {/* Shared-Element Hero Car: Smooth Wide Side Sweep */}
         <div className="relative w-full flex items-center justify-center py-2">
           <motion.div
-            layoutId="hero-bmw-car"
+            layoutId="hero-innova-car"
             initial={{ opacity: 0, x: '-72vw', scale: 0.86, rotate: -2 }}
             animate={{
               opacity: [0, 1, 1, 1],
@@ -245,7 +245,7 @@ export const Preloader = ({ onFinish }) => {
               times: [0, 0.65, 1],
               ease: [0.22, 1, 0.36, 1]
             }}
-            className="relative w-full max-w-[260px] sm:max-w-[340px]"
+            className="relative w-full max-w-[260px] sm:max-w-[330px]"
           >
             {/* Soft Floor Contact Shadow */}
             <div
@@ -254,10 +254,10 @@ export const Preloader = ({ onFinish }) => {
             />
 
             <img
-              src={resolveImageUrl('/static-uploads/hero-studio-bmw-front.png')}
-              alt="Balaji Certified Vehicle"
-              width="702"
-              height="537"
+              src={resolveImageUrl('/static-uploads/hero-studio-innova-front.png')}
+              alt="Sri Balaji Certified Toyota Innova Crysta"
+              width="739"
+              height="655"
               decoding="async"
               draggable={false}
               className="relative z-10 w-full h-auto object-contain select-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)]"

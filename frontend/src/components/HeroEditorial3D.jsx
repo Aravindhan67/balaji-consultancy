@@ -157,11 +157,11 @@ export const HeroEditorial3D = () => {
         {isPreloading ? (
           <div
             aria-hidden="true"
-            className="relative w-full max-w-[270px] sm:max-w-[380px] lg:max-w-[440px] aspect-[702/537]"
+            className="relative w-full max-w-[270px] sm:max-w-[360px] lg:max-w-[410px] aspect-[739/655]"
           />
         ) : (
           <motion.div
-            layoutId="hero-bmw-car"
+            layoutId="hero-innova-car"
             style={{
               rotateX: vehicleRotateX,
               rotateY: vehicleRotateY,
@@ -169,7 +169,7 @@ export const HeroEditorial3D = () => {
               transformStyle: 'preserve-3d'
             }}
             transition={{ type: 'spring', stiffness: 120, damping: 20, mass: 0.9 }}
-            className="relative w-full max-w-[270px] sm:max-w-[380px] lg:max-w-[440px]"
+            className="relative w-full max-w-[270px] sm:max-w-[360px] lg:max-w-[410px]"
           >
             {/* Realistic Soft Floor Contact Shadow */}
             <div
@@ -178,10 +178,10 @@ export const HeroEditorial3D = () => {
             />
 
             <img
-              src={resolveImageUrl('/static-uploads/hero-studio-bmw-front.png')}
-              alt="Balaji Certified Vehicle"
-              width="702"
-              height="537"
+              src={resolveImageUrl('/static-uploads/hero-studio-innova-front.png')}
+              alt="Sri Balaji Certified Toyota Innova Crysta"
+              width="739"
+              height="655"
               fetchPriority="high"
               decoding="async"
               draggable={false}

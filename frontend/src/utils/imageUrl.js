@@ -29,6 +29,7 @@ const STATIC_SEEDS = new Set([
   'hero-studio-bmw-car.jpg',
   'hero-studio-bmw-front.jpg',
   'hero-studio-bmw-front.png',
+  'hero-studio-innova-front.png',
   'truck-tata-407.jpg',
   'truck-dost-pro.jpg',
   'equip-rotavator.jpg',
