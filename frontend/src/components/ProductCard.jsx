@@ -57,8 +57,11 @@ export const ProductCard = ({ product }) => {
     category === 'truck' ? 'Truck' :
     category === 'agro_equipment' ? 'Agro Equipment' : 'Vehicle';
 
+  const isEquipment = category === 'agro_equipment';
   const waMessage = encodeURIComponent(
-    `Hello Balaji Consultancy! I am interested in: ${title} (${hpPower ? hpPower + ' • ' : ''}${formatINR(price, false)}). Is it currently available for inspection at your yard?`
+    isEquipment
+      ? `Hello Balaji Consultancy! I am interested in: ${title} (${brand}). Is it currently available at your yard?`
+      : `Hello Balaji Consultancy! I am interested in: ${title} (${hpPower ? hpPower + ' • ' : ''}${formatINR(price, false)}). Is it currently available for inspection at your yard?`
   );
 
   return (
@@ -108,7 +111,7 @@ export const ProductCard = ({ product }) => {
           <div className="flex items-center justify-between gap-2 text-xs text-[#6B665F] mb-1.5">
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-semibold text-[#111111] truncate notranslate">{brand}</span>
-              {modelYear && (
+              {!isEquipment && modelYear && (
                 <span className="flex items-center gap-1 text-[#6B665F] shrink-0 notranslate">
                   <Calendar className="w-3 h-3" />
                   {modelYear}
@@ -128,7 +131,8 @@ export const ProductCard = ({ product }) => {
             </h3>
           </Link>
 
-          {/* Key Specs */}
+          {/* Key Specs (Vehicles only) */}
+          {!isEquipment && (
           <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-3 pt-3 border-t border-[#F0EBE3] text-xs text-[#5C564F]">
             {kmOrHours && (
               <div className="flex items-center gap-1.5 truncate">
@@ -157,16 +161,23 @@ export const ProductCard = ({ product }) => {
               </div>
             )}
           </div>
+          )}
         </div>
 
         {/* Price & Actions Footer */}
         <div className="mt-4 pt-3 border-t border-[#F0EBE3] flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0">
-            <span className="text-[11px] text-[#6B665F] block truncate">Yard Price</span>
-            <div className="font-heading font-bold text-lg text-[#111111] whitespace-nowrap notranslate">
-              {formatINR(price)}
+          {!isEquipment ? (
+            <div className="min-w-0">
+              <span className="text-[11px] text-[#6B665F] block truncate">Yard Price</span>
+              <div className="font-heading font-bold text-lg text-[#111111] whitespace-nowrap notranslate">
+                {formatINR(price)}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-[#2E7D32] truncate block">Enquire for Price</span>
+            </div>
+          )}
 
           <div className="flex items-center gap-2 shrink-0 ml-auto">
             <a

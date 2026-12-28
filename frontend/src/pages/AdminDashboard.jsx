@@ -409,13 +409,16 @@ export const AdminDashboard = () => {
 
   const handleSaveProduct = async (e) => {
     e.preventDefault();
+    const isEquip = productForm.category === 'agro_equipment';
     const errors = {
-      title: validateText(productForm.title, 'Title', { required: true, min: 3, max: 140 }),
+      title: validateText(productForm.title, 'Product Name', { required: true, min: 3, max: 140 }),
       brand: validateText(productForm.brand, 'Brand', { required: true, min: 2, max: 60 }),
-      price: validatePositiveNumber(productForm.price, 'Price', { required: true, min: 1000 }),
-      modelYear: validateYear(productForm.modelYear, { required: false, min: 1980 }),
+      ...(isEquip ? {} : {
+        price: validatePositiveNumber(productForm.price, 'Price', { required: true, min: 1000 }),
+        modelYear: validateYear(productForm.modelYear, { required: false, min: 1980 })
+      }),
       images: !productForm.images || productForm.images.length === 0
-        ? 'Please upload or add at least 1 photo for this vehicle.'
+        ? 'Please upload or add at least 1 photo.'
         : ''
     };
 
@@ -430,23 +433,25 @@ export const AdminDashboard = () => {
 
     try {
       const specsObj = {};
-      if (productForm.regnNumber?.trim()) specsObj['Regn. Number'] = productForm.regnNumber.trim().toUpperCase();
-      if (productForm.regnDate?.trim()) specsObj['Date of Regn.'] = productForm.regnDate.trim();
-      if (productForm.regnValidity?.trim()) specsObj['Regn. Validity'] = productForm.regnValidity.trim();
-      if (productForm.ownership?.trim()) specsObj['Owner Serial'] = productForm.ownership.trim();
-      if (productForm.ownerName?.trim()) specsObj['Owner Name'] = productForm.ownerName.trim();
-      if (productForm.chassisNo?.trim()) specsObj['Chassis No.'] = productForm.chassisNo.trim().toUpperCase();
-      if (productForm.engineNo?.trim()) specsObj['Engine No.'] = productForm.engineNo.trim().toUpperCase();
-      if (productForm.fuelType?.trim()) specsObj['Fuel Used'] = productForm.fuelType.trim();
-      if (productForm.taxValidity?.trim()) specsObj['Tax Up To'] = productForm.taxValidity.trim();
+      if (!isEquip) {
+        if (productForm.regnNumber?.trim()) specsObj['Regn. Number'] = productForm.regnNumber.trim().toUpperCase();
+        if (productForm.regnDate?.trim()) specsObj['Date of Regn.'] = productForm.regnDate.trim();
+        if (productForm.regnValidity?.trim()) specsObj['Regn. Validity'] = productForm.regnValidity.trim();
+        if (productForm.ownership?.trim()) specsObj['Owner Serial'] = productForm.ownership.trim();
+        if (productForm.ownerName?.trim()) specsObj['Owner Name'] = productForm.ownerName.trim();
+        if (productForm.chassisNo?.trim()) specsObj['Chassis No.'] = productForm.chassisNo.trim().toUpperCase();
+        if (productForm.engineNo?.trim()) specsObj['Engine No.'] = productForm.engineNo.trim().toUpperCase();
+        if (productForm.fuelType?.trim()) specsObj['Fuel Used'] = productForm.fuelType.trim();
+        if (productForm.taxValidity?.trim()) specsObj['Tax Up To'] = productForm.taxValidity.trim();
 
-      (productForm.customFields || []).forEach(({ label, value }) => {
-        const cleanLabel = (label || '').trim();
-        const cleanValue = (value || '').trim();
-        if (cleanLabel && cleanValue) {
-          specsObj[cleanLabel] = cleanValue;
-        }
-      });
+        (productForm.customFields || []).forEach(({ label, value }) => {
+          const cleanLabel = (label || '').trim();
+          const cleanValue = (value || '').trim();
+          if (cleanLabel && cleanValue) {
+            specsObj[cleanLabel] = cleanValue;
+          }
+        });
+      }
 
       const {
         customFields,
@@ -459,15 +464,26 @@ export const AdminDashboard = () => {
         taxValidity,
         ...restForm
       } = productForm;
-      const payload = {
-        ...restForm,
-        title: productForm.title.trim(),
-        brand: productForm.brand.trim(),
-        specs: specsObj,
-        status: productForm.status || 'available',
-        price: Number(productForm.price),
-        modelYear: productForm.modelYear ? Number(productForm.modelYear) : undefined
-      };
+      const payload = isEquip
+        ? {
+            title: productForm.title.trim(),
+            category: 'agro_equipment',
+            brand: productForm.brand.trim(),
+            images: productForm.images,
+            status: productForm.status || 'available',
+            featured: Boolean(productForm.featured),
+            price: 0,
+            specs: {}
+          }
+        : {
+            ...restForm,
+            title: productForm.title.trim(),
+            brand: productForm.brand.trim(),
+            specs: specsObj,
+            status: productForm.status || 'available',
+            price: Number(productForm.price),
+            modelYear: productForm.modelYear ? Number(productForm.modelYear) : undefined
+          };
 
       if (editingProduct) {
         const res = await api.updateProduct(editingProduct._id, payload);
@@ -1665,6 +1681,12 @@ export const AdminDashboard = () => {
                     </div>
                   </div>
 
+                  {productForm.category === 'agro_equipment' ? (
+                    <div className="p-3.5 rounded-xl bg-[#EAF3EB] border border-[#C8E0CD] text-xs text-[#2E7D32] font-medium">
+                      Agro Equipments only require <strong>Product Name</strong>, <strong>Brand</strong>, and <strong>Images</strong>. Customers will see direct Contact &amp; Enquiry buttons.
+                    </div>
+                  ) : (
+                  <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">Price (₹) *</label>
@@ -1843,9 +1865,12 @@ export const AdminDashboard = () => {
                       </div>
                     </div>
                   </div>
+                  </>
+                  )}
                 </div>
 
-                {/* Custom Specifications / Label & Value Fields */}
+                {/* Custom Specifications / Label & Value Fields (Vehicles only) */}
+                {productForm.category !== 'agro_equipment' && (
                 <div className="bg-white rounded-2xl border border-[#E3DBD0] p-5 sm:p-6 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#F0EBE3]">
                     <div>
@@ -1901,6 +1926,7 @@ export const AdminDashboard = () => {
                     <p className="text-xs text-[#8C857B]">No custom fields added yet. Click "+ Add Field" to add extra specs.</p>
                   )}
                 </div>
+                )}
               </div>
 
               {/* Right Column: Product Photos (Max 10 MB) + Mobile Actions */}

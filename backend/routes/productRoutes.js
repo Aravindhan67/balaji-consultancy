@@ -31,10 +31,28 @@ router.get('/:id', async (req, res) => {
 router.post('/', verifyAdmin, async (req, res) => {
   try {
     const { title, category, price, brand } = req.body;
-    if (!title || !category || !price || !brand) {
-      return res.status(400).json({ success: false, message: 'Title, category, brand, and price are required' });
+    const isEquipment = category === 'agro_equipment';
+    if (!title || !category || !brand || (!isEquipment && !price)) {
+      return res.status(400).json({
+        success: false,
+        message: isEquipment
+          ? 'Title, category, and brand are required for Agro Equipments'
+          : 'Title, category, brand, and price are required'
+      });
     }
-    const product = await DataStore.createProduct(req.body);
+    const payload = isEquipment
+      ? {
+          title: req.body.title,
+          category: 'agro_equipment',
+          brand: req.body.brand,
+          images: Array.isArray(req.body.images) ? req.body.images : [],
+          status: req.body.status || 'available',
+          featured: Boolean(req.body.featured),
+          price: 0,
+          specs: {}
+        }
+      : req.body;
+    const product = await DataStore.createProduct(payload);
     res.status(201).json({ success: true, message: 'Item created successfully', data: product });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

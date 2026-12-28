@@ -593,29 +593,14 @@
       "_id": "prod_equip_1",
       "title": "Shaktiman 6-Feet Heavy Duty Tractor Rotavator (42 Blades)",
       "category": "agro_equipment",
-      "subCategory": "agro_implement",
       "brand": "Shaktiman",
-      "modelYear": 2023,
-      "price": 88000,
-      "condition": "Like New",
-      "kmOrHours": "Minimal Field Use",
-      "fuelType": "PTO Driven (45-55 HP)",
-      "rtoPassing": "Yard Verified Implement",
-      "ownership": "1st Owner",
-      "hpPower": "45-55 HP",
       "images": [
         "https://res.cloudinary.com/sembr85a/image/upload/v1795758221/Sribalajiautoconsulting/uploads/equip-rotavator.jpg"
       ],
       "featured": true,
       "status": "available",
-      "description": "Genuine Shaktiman 6-feet multi-speed rotavator with boron-steel L-blades, heavy-duty bevel gearbox, and universal PTO shaft. Suitable for 45 HP to 55 HP tractors.",
-      "specs": {
-        "Working Width": "6 Feet (180 cm)",
-        "Blades": "42 Boron Steel L-Type Blades",
-        "Gearbox": "Multi-Speed Heavy Duty",
-        "PTO Compatibility": "540 / 1000 RPM"
-      },
-      "location": "Balaji Yard, Salem-Coimbatore NH",
+      "price": 0,
+      "specs": {},
       "createdAt": "2026-11-26T05:22:00.000Z",
       "updatedAt": "2026-11-26T05:22:00.000Z"
     },
@@ -623,29 +608,14 @@
       "_id": "prod_equip_2",
       "title": "5-Ton Hydraulic Tipping Tractor Trailer & 9-Tyne Cultivator",
       "category": "agro_equipment",
-      "subCategory": "agro_implement",
       "brand": "Mahindra",
-      "modelYear": 2023,
-      "price": 145000,
-      "condition": "Excellent",
-      "kmOrHours": "Yard Inspected",
-      "fuelType": "Hydraulic + 3-Point Hitch",
-      "rtoPassing": "Agri Implement Bill Included",
-      "ownership": "1st Owner",
-      "hpPower": "40+ HP",
       "images": [
         "https://res.cloudinary.com/sembr85a/image/upload/v1795758222/Sribalajiautoconsulting/uploads/equip-trailer-cultivator.jpg"
       ],
       "featured": true,
       "status": "available",
-      "description": "Heavy-gauge steel 5-ton hydraulic tipping trolley paired with a spring-loaded 9-tyne agricultural cultivator. Zero chassis rust, leak-free hydraulic jack, and heavy tractor tyres.",
-      "specs": {
-        "Trailer Capacity": "5 Ton Hydraulic Tipping",
-        "Cultivator": "9-Tyne Spring Loaded Heavy Frame",
-        "Hydraulic Cylinder": "High-Pressure Single Acting",
-        "Tyres": "9.00-16 Heavy Duty"
-      },
-      "location": "Balaji Yard, Salem-Coimbatore NH",
+      "price": 0,
+      "specs": {},
       "createdAt": "2026-11-26T05:23:00.000Z",
       "updatedAt": "2026-11-26T05:23:00.000Z"
     }

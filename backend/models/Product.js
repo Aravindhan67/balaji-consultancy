@@ -10,7 +10,13 @@ const productSchema = new mongoose.Schema({
   subCategory: { type: String, default: 'second_hand_vehicle' },
   brand: { type: String, required: true },
   modelYear: { type: Number, default: new Date().getFullYear() },
-  price: { type: Number, required: true },
+  price: {
+    type: Number,
+    default: 0,
+    required: function () {
+      return this.category !== 'agro_equipment';
+    }
+  },
   condition: { 
     type: String, 
     default: 'Excellent',

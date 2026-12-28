@@ -397,8 +397,8 @@ export const ProductDetail = () => {
               </div>
             )}
 
-            {/* Custom Specifications & Details (Added by Admin) */}
-            {specs && Object.keys(specs).length > 0 && (
+            {/* Custom Specifications & Details (Vehicles only) */}
+            {category !== 'agro_equipment' && specs && Object.keys(specs).length > 0 && (
               <div className="bg-white p-6 rounded-2xl border border-[#E3DBD0] space-y-4 shadow-sm">
                 <div className="flex items-center justify-between pb-3 border-b border-[#E3DBD0]">
                   <div className="flex items-center gap-2">
@@ -439,7 +439,7 @@ export const ProductDetail = () => {
                   <span>Auto &amp; Agro Consultancy Certified</span>
                   <span className="text-[#E3DBD0]">•</span>
                   <span>{brand}</span>
-                  {modelYear && <span>• {modelYear} Model</span>}
+                  {category !== 'agro_equipment' && modelYear && <span>• {modelYear} Model</span>}
                   {product.status && product.status !== 'available' && (
                     <span className={`ml-2 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                       product.status === 'sold'
@@ -478,6 +478,9 @@ export const ProductDetail = () => {
                 </div>
               )}
 
+              {/* Price, Quick Specs & Description (Vehicles only — Agro Equipments show only Name, Brand, Images, Contact & Enquiry) */}
+              {category !== 'agro_equipment' && (
+              <>
               {/* Price Box */}
               <div className="p-4 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0] flex items-center justify-between">
                 <div>
@@ -547,6 +550,8 @@ export const ProductDetail = () => {
                   {description || 'This machine has been fully verified at Balaji Inspection Yard. Tested under operational loads with clear title documents and instant RTO transfer support.'}
                 </p>
               </div>
+              </>
+              )}
 
               {/* Direct Instant Action CTAs */}
               <div className="space-y-3 pt-2">
