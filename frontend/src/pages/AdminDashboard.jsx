@@ -54,6 +54,7 @@ export const AdminDashboard = () => {
   const [products, setProducts] = useState([]);
   const [enquiries, setEnquiries] = useState([]);
   const [quotations, setQuotations] = useState([]);
+  const [quoteFilter, setQuoteFilter] = useState('all');
   const [soldAudits, setSoldAudits] = useState([]);
   const [soldAuditTotal, setSoldAuditTotal] = useState(0);
   const [adminUsers, setAdminUsers] = useState([]);
@@ -1144,16 +1145,89 @@ export const AdminDashboard = () => {
         </div>
       )}
 
-      {/* TAB 3: QUOTATION REQUESTS */}
-      {activeTab === 'quotations' && (
-        <div className="space-y-4">
-          <h2 className="font-heading font-bold text-[#111111] text-lg">Vehicle Valuation &amp; Sell Quotes</h2>
-          <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E3DBD0] shadow-xs overflow-hidden">
-            {quotations.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500">No quotation requests yet.</div>
+      {/* TAB 3: QUOTATION REQUESTS (Split into Sell, Buy & RTO Valuation sections) */}
+      {activeTab === 'quotations' && (() => {
+        const sellQuotes = quotations.filter((q) => q.type === 'sell_vehicle');
+        const buyQuotes = quotations.filter((q) => q.type === 'buy_quotation');
+        const rtoQuotes = quotations.filter((q) => q.type === 'consultancy_valuation');
+
+        const sections = [
+          {
+            id: 'sell_vehicle',
+            title: 'Sell Requests',
+            subtitle: 'Owners looking to sell their tractor, car, truck, or agro equipment',
+            items: sellQuotes,
+            badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+            emptyText: 'No sell vehicle requests yet.'
+          },
+          {
+            id: 'buy_quotation',
+            title: 'Buy Requests',
+            subtitle: 'Customers requesting buy price quotes from available stock',
+            items: buyQuotes,
+            badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+            emptyText: 'No buy quotation requests yet.'
+          },
+          {
+            id: 'consultancy_valuation',
+            title: 'RTO / Valuation Requests',
+            subtitle: 'RC transfer, interstate NOC, hypothecation, FC renewal & valuation requests',
+            items: rtoQuotes,
+            badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            emptyText: 'No RTO / valuation requests yet.'
+          }
+        ];
+
+        const visibleSections = quoteFilter === 'all'
+          ? sections
+          : sections.filter((s) => s.id === quoteFilter);
+
+        return (
+        <div className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 className="font-heading font-bold text-[#111111] text-lg">Sell, Buy &amp; RTO Valuations</h2>
+
+            {/* Filter Pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { id: 'all', label: `All (${quotations.length})` },
+                { id: 'sell_vehicle', label: `Sell (${sellQuotes.length})` },
+                { id: 'buy_quotation', label: `Buy (${buyQuotes.length})` },
+                { id: 'consultancy_valuation', label: `RTO / Valuation (${rtoQuotes.length})` }
+              ].map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setQuoteFilter(pill.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                    quoteFilter === pill.id
+                      ? 'bg-[#2E7D32] text-white border-[#2E7D32]'
+                      : 'bg-white text-[#111111] border-[#E3DBD0] hover:border-[#2E7D32] hover:text-[#2E7D32]'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {visibleSections.map((section) => (
+          <div key={section.id} className="bg-white rounded-2xl sm:rounded-3xl border border-[#E3DBD0] shadow-xs overflow-hidden">
+            <div className="px-4 sm:px-5 py-3.5 bg-[#FAF8F5] border-b border-[#E3DBD0] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-heading font-bold text-[#111111] text-sm sm:text-base">{section.title}</h3>
+                <p className="text-[11px] text-[#6B665F]">{section.subtitle}</p>
+              </div>
+              <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${section.badgeClass}`}>
+                {section.items.length} {section.items.length === 1 ? 'Request' : 'Requests'}
+              </span>
+            </div>
+
+            {section.items.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-500">{section.emptyText}</div>
             ) : (
               <div className="divide-y divide-[#F0EBE3]">
-                {quotations.map((q) => (
+                {section.items.map((q) => (
                   <div key={q._id} className="p-4 sm:p-5 flex flex-col md:flex-row justify-between gap-4">
                     <div className="space-y-2 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -1282,8 +1356,10 @@ export const AdminDashboard = () => {
               </div>
             )}
           </div>
+          ))}
         </div>
-      )}
+        );
+      })()}
 
       {/* TAB 5: ADMIN USERS */}
       {activeTab === 'admin_users' && (
