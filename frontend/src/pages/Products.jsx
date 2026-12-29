@@ -195,7 +195,7 @@ export const Products = () => {
     { id: 'tractor', label: '🚜 Tractors', count: brandSourceProducts.filter((p) => p.category === 'tractor').length },
     { id: 'car', label: '🚗 Cars', count: brandSourceProducts.filter((p) => p.category === 'car').length },
     { id: 'truck', label: '🚚 Trucks', count: brandSourceProducts.filter((p) => p.category === 'truck').length },
-    { id: 'agro_equipment', label: '🌾 Agro Equipments', count: brandSourceProducts.filter((p) => p.category === 'agro_equipment').length }
+    { id: 'agro_equipment', label: '🌾 Agriculture Equipment', count: brandSourceProducts.filter((p) => p.category === 'agro_equipment').length }
   ];
 
   return (

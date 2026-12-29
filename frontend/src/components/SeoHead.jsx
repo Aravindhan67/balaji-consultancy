@@ -14,7 +14,7 @@ const ROUTE_META = {
   '/products': {
     title: 'Buy Vehicle - Sri Balaji Auto & Agro',
     description:
-      'Browse certified used tractors, cars, trucks & agro equipment at Sri Balaji Yard, Erode. Fast delivery & RTO transfer across Tamil Nadu.',
+      'Browse certified used tractors, cars, trucks & agriculture equipment at Sri Balaji Yard, Erode. Fast delivery & RTO transfer across Tamil Nadu.',
     keywords:
       'used tractor stock all districts Tamil Nadu, second hand Mahindra Swaraj John Deere Chennai Coimbatore Madurai Trichy Salem Erode Namakkal Thanjavur Tirunelveli, commercial trucks Tamil Nadu, Balaji Yard stock'
   },

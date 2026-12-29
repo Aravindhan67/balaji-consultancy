@@ -356,7 +356,7 @@ export const Quotation = () => {
                           <option value="tractor">Agricultural Tractor</option>
                           <option value="car">LMV (Car / SUV)</option>
                           <option value="truck">LGV / Commercial Truck</option>
-                          <option value="agro_equipment">Trailer / Agro Equipment</option>
+                          <option value="agro_equipment">Trailer / Agriculture Equipment</option>
                         </select>
                       </div>
 
@@ -494,7 +494,7 @@ export const Quotation = () => {
                         <option value="tractor">🚜 Tractor</option>
                         <option value="car">🚗 Car / Utility</option>
                         <option value="truck">🚚 Truck / Commercial</option>
-                        <option value="agro_equipment">🌾 Agro Equipments</option>
+                        <option value="agro_equipment">🌾 Agriculture Equipment</option>
                       </select>
                     </div>
 

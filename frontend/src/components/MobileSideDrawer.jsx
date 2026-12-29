@@ -109,7 +109,7 @@ export const MobileSideDrawer = ({ isOpen, onClose }) => {
                 onClick={onClose}
                 className="flex items-center gap-2 p-2 rounded-xl bg-white text-[#111111] text-xs font-bold border border-[#E3DBD0] hover:bg-[#EAE3D7] transition-colors min-w-0"
               >
-                <span className="break-words">🌾 Agro Equip.</span>
+                <span className="break-words">🌾 Agriculture Equip.</span>
               </Link>
             </div>
           </div>

@@ -879,7 +879,7 @@ export const AdminDashboard = () => {
                               <div className="text-[11px] text-[#6B665F]">{audit.brand} • {audit.modelYear || 'N/A'}</div>
                             </td>
                             <td className="py-3 px-4 capitalize text-[#111111] font-medium">
-                              {audit.category === 'agro_equipment' ? 'Agro Equipment' : audit.category}
+                              {audit.category === 'agro_equipment' ? 'Agriculture Equipment' : audit.category}
                             </td>
                             <td className="py-3 px-4 font-bold text-[#2E7D32]">{formatINR(audit.soldPrice)}</td>
                             <td className="py-3 px-4 text-[#6B665F]">
@@ -941,7 +941,7 @@ export const AdminDashboard = () => {
                         prod.category === 'agro_equipment' ? 'bg-emerald-100 text-emerald-800' :
                         'bg-teal-100 text-teal-800'
                       }`}>
-                        {prod.category === 'agro_equipment' ? 'Agro Equipment' : prod.category}
+                        {prod.category === 'agro_equipment' ? 'Agriculture Equipment' : prod.category}
                       </span>
                       <span className="text-[11px] font-bold text-[#2E7D32]">{formatINR(prod.price)}</span>
                     </div>
@@ -1033,7 +1033,7 @@ export const AdminDashboard = () => {
                           prod.category === 'agro_equipment' ? 'bg-emerald-100 text-emerald-800' :
                           'bg-teal-100 text-teal-800'
                         }`}>
-                          {prod.category === 'agro_equipment' ? 'Agro Equipment' : prod.category}
+                          {prod.category === 'agro_equipment' ? 'Agriculture Equipment' : prod.category}
                         </span>
                       </td>
                       <td className="py-3 px-4 font-bold text-blue-800">
@@ -1171,7 +1171,7 @@ export const AdminDashboard = () => {
           {
             id: 'sell_vehicle',
             title: 'Sell Requests',
-            subtitle: 'Owners looking to sell their tractor, car, truck, or agro equipment',
+            subtitle: 'Owners looking to sell their tractor, car, truck, or agriculture equipment',
             items: sellQuotes,
             badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
             emptyText: 'No sell vehicle requests yet.'
@@ -1643,7 +1643,7 @@ export const AdminDashboard = () => {
                         <option value="tractor">🚜 Tractor</option>
                         <option value="car">🚗 Car</option>
                         <option value="truck">🚚 Truck</option>
-                        <option value="agro_equipment">🌾 Agro Equipments</option>
+                        <option value="agro_equipment">🌾 Agriculture Equipment</option>
                       </select>
                     </div>
 
@@ -1683,7 +1683,7 @@ export const AdminDashboard = () => {
 
                   {productForm.category === 'agro_equipment' ? (
                     <div className="p-3.5 rounded-xl bg-[#EAF3EB] border border-[#C8E0CD] text-xs text-[#2E7D32] font-medium">
-                      Agro Equipments only require <strong>Product Name</strong>, <strong>Brand</strong>, and <strong>Images</strong>. Customers will see direct Contact &amp; Enquiry buttons.
+                      Agriculture Equipment only require <strong>Product Name</strong>, <strong>Brand</strong>, and <strong>Images</strong>. Customers will see direct Contact &amp; Enquiry buttons.
                     </div>
                   ) : (
                   <>

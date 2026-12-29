@@ -36,7 +36,7 @@ router.post('/', verifyAdmin, async (req, res) => {
       return res.status(400).json({
         success: false,
         message: isEquipment
-          ? 'Title, category, and brand are required for Agro Equipments'
+          ? 'Title, category, and brand are required for Agriculture Equipment'
           : 'Title, category, brand, and price are required'
       });
     }

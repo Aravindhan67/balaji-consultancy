@@ -278,7 +278,7 @@ export const ProductDetail = () => {
           <Link to="/" className="hover:text-[#111111]">Home</Link>
           <span>/</span>
           <Link to={`/products?category=${category}`} className="hover:text-[#111111] capitalize">
-            {category === 'agro_equipment' ? 'Agro Equipments' : category === 'truck' ? 'Trucks' : `${category}s`}
+            {category === 'agro_equipment' ? 'Agriculture Equipment' : category === 'truck' ? 'Trucks' : `${category}s`}
           </Link>
           <span>/</span>
           <span className="text-[#111111] font-bold truncate max-w-xs">{title}</span>

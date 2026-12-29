@@ -55,7 +55,7 @@ export const ProductCard = ({ product }) => {
     category === 'tractor' ? 'Tractor' :
     category === 'car' ? 'Car' :
     category === 'truck' ? 'Truck' :
-    category === 'agro_equipment' ? 'Agro Equipment' : 'Vehicle';
+    category === 'agro_equipment' ? 'Agriculture Equipment' : 'Vehicle';
 
   const isEquipment = category === 'agro_equipment';
   const waMessage = encodeURIComponent(

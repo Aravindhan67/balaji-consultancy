@@ -13,7 +13,7 @@ export const Footer = () => {
           <div className="space-y-3">
             <Logo size="normal" showTagline={true} lightMode={false} />
             <p className="text-xs text-[#6B665F] leading-relaxed max-w-xs">
-              Certified pre-owned tractors, cars, trucks &amp; agro equipments with transparent pricing and verified RTO transfer.
+              Certified pre-owned tractors, cars, trucks &amp; agriculture equipment with transparent pricing and verified RTO transfer.
             </p>
           </div>
 
@@ -83,7 +83,7 @@ export const Footer = () => {
               <li>
                 <Link to="/products?category=agro_equipment" className="hover:text-[#2E7D32] flex items-center gap-1 transition-colors text-[#6B665F]">
                   <ChevronRight className="w-3 h-3 text-[#2E7D32] shrink-0" />
-                  Agro Equipments
+                  Agriculture Equipment
                 </Link>
               </li>
             </ul>

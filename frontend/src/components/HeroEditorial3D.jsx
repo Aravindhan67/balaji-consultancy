@@ -148,7 +148,7 @@ export const HeroEditorial3D = () => {
         </motion.h1>
 
         <p className="text-xs sm:text-sm text-[#6B665F] max-w-xl mx-auto font-medium leading-relaxed">
-          Pre-Owned Tractors, Utility Cars, Trucks &amp; Agro Equipments.
+          Pre-Owned Tractors, Utility Cars, Trucks &amp; Agriculture Equipment.
         </p>
       </div>
 

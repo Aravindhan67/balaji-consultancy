@@ -20,7 +20,7 @@ export const AdminAnalytics = ({ products = [], enquiries = [], quotations = [] 
     { key: 'tractor', label: 'Tractors', color: '#2E7D32', bg: 'bg-[#EAF3EB] text-[#2E7D32]' },
     { key: 'car', label: 'Cars', color: '#2563EB', bg: 'bg-blue-50 text-blue-700' },
     { key: 'truck', label: 'Trucks', color: '#D97706', bg: 'bg-amber-50 text-amber-700' },
-    { key: 'agro_equipment', label: 'Agro Equipments', color: '#111111', bg: 'bg-[#EAE3D7] text-[#111111]' }
+    { key: 'agro_equipment', label: 'Agriculture Equipment', color: '#111111', bg: 'bg-[#EAE3D7] text-[#111111]' }
   ];
 
   const activeProducts = products.filter((p) => p && p.category !== 'spare_part');
