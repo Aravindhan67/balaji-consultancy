@@ -135,7 +135,7 @@ export const Quotation = () => {
 
     if (hasFormErrors(errors)) {
       setFieldErrors(errors);
-      setErrorMsg('Please fix the highlighted fields before submitting.');
+      setErrorMsg('Please fill in the required fields.');
       return;
     }
 
@@ -740,7 +740,7 @@ export const Quotation = () => {
                   className="w-full bg-[#2E7D32] hover:bg-[#236628] disabled:bg-slate-300 text-white font-semibold py-3.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <FileCheck className="w-4 h-4 text-white" />
-                  <span>{submitting ? 'Submitting Valuation Request...' : 'Get Instant Market Price Valuation'}</span>
+                  <span>{submitting ? 'Submitting...' : isRtoMode ? 'Submit RTO Request' : 'Submit Request'}</span>
                 </button>
               </form>
             )}
