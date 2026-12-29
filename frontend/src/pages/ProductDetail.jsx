@@ -473,7 +473,7 @@ export const ProductDetail = () => {
                       : 'ℹ️ Notice: This vehicle is currently undergoing mechanical inspection.'}
                   </span>
                   <Link to="/products" className="underline hover:text-black shrink-0">
-                    Browse Available Stock &rarr;
+                    View Stock &rarr;
                   </Link>
                 </div>
               )}
@@ -562,7 +562,7 @@ export const ProductDetail = () => {
                   className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs uppercase tracking-wider px-4 py-3.5 rounded-full shadow-sm flex items-center justify-center gap-2 text-center leading-snug transition-all"
                 >
                   <MessageSquare className="w-4 h-4 shrink-0 fill-current" />
-                  <span>Chat on WhatsApp for Yard Inspection</span>
+                  <span>WhatsApp Us</span>
                 </a>
 
                 <a
@@ -571,7 +571,7 @@ export const ProductDetail = () => {
                 >
                   <PhoneCall className="w-4 h-4 shrink-0 text-[#2E7D32] group-hover:text-white transition-colors" />
                   <span className="flex flex-col items-center">
-                    <span>Call Balaji Desk</span>
+                    <span>Call Us</span>
                     <span className="notranslate flex flex-col sm:flex-row sm:items-center sm:gap-1.5">
                       <span className="whitespace-nowrap">+91 98658 99228</span>
                       <span className="hidden sm:inline">/</span>
@@ -656,7 +656,7 @@ export const ProductDetail = () => {
                       className="w-full bg-[#2E7D32] hover:bg-[#236628] text-white font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-full shadow-sm transition-colors flex items-center justify-center gap-2 text-center leading-snug"
                     >
                       <Send className="w-3.5 h-3.5 shrink-0" />
-                      <span>{submittingEnquiry ? 'Submitting...' : 'Request Inspection Callback'}</span>
+                      <span>{submittingEnquiry ? 'Submitting...' : 'Request Callback'}</span>
                     </button>
                   </form>
                 )}

@@ -165,7 +165,7 @@ export const Home = () => {
                   to="/quotation"
                   className="inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#236628] text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors"
                 >
-                  <span>Request Free Quotation</span>
+                  <span>Sell Vehicle</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a

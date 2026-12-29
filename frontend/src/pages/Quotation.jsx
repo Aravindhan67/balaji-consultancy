@@ -233,7 +233,7 @@ export const Quotation = () => {
                     }}
                     className="bg-[#2E7D32] hover:bg-[#236628] text-white font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-full transition-colors"
                   >
-                    Submit Another Vehicle
+                    Submit Another
                   </button>
                   <a
                     href={`https://wa.me/919865899228?text=Hi%20Balaji%20Consultancy,%20I%20just%20submitted%20a%20valuation%20for%20my%20${formData.brand}%20${formData.modelName}`}
@@ -241,7 +241,7 @@ export const Quotation = () => {
                     rel="noopener noreferrer"
                     className="bg-[#25D366] text-white font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-full hover:bg-[#20ba59] shadow-sm"
                   >
-                    Confirm on WhatsApp
+                    WhatsApp Us
                   </a>
                 </div>
               </div>
@@ -799,7 +799,7 @@ export const Quotation = () => {
                 >
                   <PhoneCall className="w-4 h-4 shrink-0 text-[#2E7D32] group-hover:text-white transition-colors" />
                   <span className="flex flex-col items-center">
-                    <span>Call Valuation Desk</span>
+                    <span>Call Us</span>
                     <span className="notranslate flex flex-col sm:flex-row sm:items-center sm:gap-1.5">
                       <span className="whitespace-nowrap">+91 98658 99228</span>
                       <span className="hidden sm:inline">/</span>
